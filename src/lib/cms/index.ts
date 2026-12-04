@@ -49,8 +49,19 @@ export const cms: CmsRepository = {
   getFooter: () => firstOf(() => api.getFooter(), () => fallback.getFooter()),
   getTheme: () => firstOf(() => api.getTheme(), () => fallback.getTheme()),
   getGlobalSettings: () => firstOf(() => api.getGlobalSettings(), () => fallback.getGlobalSettings()),
-  getPortfolio: () => listOf(() => api.getPortfolio(), () => fallback.getPortfolio()),
-  getPortfolioProject: (slug) => firstOf(() => api.getPortfolioProject(slug), () => fallback.getPortfolioProject(slug)),
+  getPortfolio: async () => {
+    if (process.env.DATABASE_URL) {
+      // Database is authoritative when connected: deliberately unpublished projects never get overridden by static fallback.
+      return api.getPortfolio();
+    }
+    return listOf(() => api.getPortfolio(), () => fallback.getPortfolio());
+  },
+  getPortfolioProject: async (slug) => {
+    if (process.env.DATABASE_URL) {
+      return api.getPortfolioProject(slug);
+    }
+    return firstOf(() => api.getPortfolioProject(slug), () => fallback.getPortfolioProject(slug));
+  },
   getArticles: () => listOf(() => api.getArticles(), () => fallback.getArticles()),
   getArticle: (slug) => firstOf(() => api.getArticle(slug), () => fallback.getArticle(slug)),
 };
@@ -61,4 +72,17 @@ export const getFooterConfig = cache(async (): Promise<FooterConfig> => (await c
 export const getThemeConfig = cache(async (): Promise<ThemeConfig> => resolveTheme(await cms.getTheme()));
 export const getSettings = cache(async (): Promise<GlobalSettings> => (await cms.getGlobalSettings()) ?? (await fallback.getGlobalSettings())!);
 export const getPortfolioProjects = cache(async (): Promise<ProjectDocument[]> => cms.getPortfolio());
+export const getFeaturedHomepageProjects = cache(async (limit = 6): Promise<ProjectDocument[]> => {
+  const all = await getPortfolioProjects();
+  const explicit = all
+    .filter((p) => p.featuredOnHomepage)
+    .sort((a, b) => (a.featuredOrder ?? a.displayOrder ?? 999) - (b.featuredOrder ?? b.displayOrder ?? 999));
+  if (explicit.length > 0) return explicit.slice(0, limit);
+  // If admin hasn't explicitly flagged featured items yet, prioritize REAL PROJECT -> STAGING -> IN DEVELOPMENT -> PROTOTYPE (exclude CONCEPT)
+  const rank: Record<string, number> = { "REAL PROJECT": 0, STAGING: 1, "IN DEVELOPMENT": 2, PROTOTYPE: 3, CONCEPT: 4 };
+  return all
+    .filter((p) => p.projectStatus !== "CONCEPT")
+    .sort((a, b) => (rank[a.projectStatus] ?? 9) - (rank[b.projectStatus] ?? 9) || (a.displayOrder ?? 999) - (b.displayOrder ?? 999))
+    .slice(0, limit);
+});
 export const getPublishedArticles = cache(async (): Promise<ArticleDocument[]> => cms.getArticles());

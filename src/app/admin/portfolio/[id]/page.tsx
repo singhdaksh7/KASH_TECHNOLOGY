@@ -480,8 +480,34 @@ export default function PortfolioEditorPage() {
               </div>
             </div>
 
-            {/* Featured Homepage Image */}
-            <div className="p-4 rounded-xl border border-[#E8E5E2] bg-stone-50/40 space-y-3">
+            {/* Featured Homepage Controls & Optional Image Override */}
+            <div className="p-4 rounded-xl border border-[#E8E5E2] bg-stone-50/40 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-[#E8E5E2]">
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(project.featuredOnHomepage)}
+                    onChange={(e) => setProject({ ...project, featuredOnHomepage: e.target.checked })}
+                    className="rounded border-[#E8E5E2] text-[#FF5A00] focus:ring-[#FF5A00]"
+                  />
+                  <div>
+                    <span className="font-bold text-[#0B0B0F] block">Featured on Homepage</span>
+                    <span className="text-[11px] text-stone-500">Show this published project in the homepage 6-project showcase</span>
+                  </div>
+                </label>
+                <div className="flex items-center gap-2">
+                  <label className="text-[11px] font-semibold text-stone-600">Featured Order</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={999}
+                    value={project.featuredOrder ?? 0}
+                    onChange={(e) => setProject({ ...project, featuredOrder: Number(e.target.value) || 0 })}
+                    className="w-20 px-2.5 py-1 border border-[#E8E5E2] rounded-lg text-xs bg-white font-mono"
+                  />
+                </div>
+              </div>
+
               <label className="block font-bold text-[#0B0B0F]">Featured Homepage Image (Optional Override)</label>
               <div className="flex flex-col sm:flex-row items-start gap-4">
                 <div className="w-40 aspect-video bg-stone-100 rounded-lg overflow-hidden relative border border-[#E8E5E2] shrink-0">

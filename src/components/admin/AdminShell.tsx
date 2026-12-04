@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { CommandPalette } from "@/components/admin/CommandPalette";
 import { ToastProvider } from "@/components/admin/ToastContext";
+import { markInternalBrowserTraffic } from "@/lib/analytics/config";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -17,6 +18,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     }
   });
   const pathname = usePathname();
+
+  useEffect(() => {
+    // Automatically flag admin team browsers as internal traffic so visits to public pages do not pollute GA4
+    markInternalBrowserTraffic();
+  }, []);
 
   useEffect(() => {
     const toggle = () => setMobileSidebarOpen((o) => !o);

@@ -56,7 +56,7 @@ export function HeroDiagonal({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center min-h-[420px]">
           
           {/* Left Column: Eyebrow, Heading, Paragraph, Buttons */}
-          <div className="lg:col-span-7 space-y-5 text-left max-w-2xl">
+          <div className="lg:col-span-6 space-y-5 text-left max-w-xl">
             {badge && (
               <div className="inline-block">
                 <span className="text-[11px] font-bold tracking-wider text-[#FF5A00] bg-[#FFF3E9] px-3 py-1 rounded-md uppercase">
@@ -137,13 +137,13 @@ export function HeroDiagonal({
           </div>
 
           {/* Right Column: Hero Showcase Visual */}
-          <div className="lg:col-span-5 flex items-center justify-center relative">
-            <div className="relative w-full max-w-[440px] aspect-4/3 rounded-2xl overflow-hidden shadow-2xl border border-white/40">
+          <div className="lg:col-span-6 flex items-center justify-center relative">
+            <div className="relative w-full max-w-[540px] aspect-video rounded-2xl overflow-hidden shadow-2xl border border-white/40 bg-[#0B0B0F]">
               <Image
                 src={heroImageSrc}
                 alt={heroImageAlt}
                 fill
-                sizes="(max-width: 1024px) 100vw, 440px"
+                sizes="(max-width: 1024px) 100vw, 540px"
                 className="object-cover"
                 priority
               />

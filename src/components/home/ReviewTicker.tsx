@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Star, Pause, Play, X, Quote } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 interface RawReview {
   id?: string;
@@ -187,6 +188,11 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
   const loopDuration = Math.max(18, Math.round(totalWidth / (settings.speed * 2)));
 
   const handleOpenReview = (r: RawReview) => {
+    trackEvent("client_review_open", {
+      client_country: r.countryCode || "IN",
+      review_source: r.source || "verified_delivery",
+      button_location: "homepage_review_ticker",
+    });
     setSelectedReview({
       name: r.clientName || r.name || "Client",
       company: r.companyName || r.company,

@@ -223,6 +223,7 @@ export interface ProjectDocument {
   status: PublishStatus;
   projectStatus: ProjectStatus;
   category: string;
+  industry?: string;
   thumbnail?: string;
   coverAlt?: string;
   featuredImage?: string;
@@ -232,6 +233,8 @@ export interface ProjectDocument {
   mobileScreenshots?: ProjectMediaAsset[];
   gallery?: string[];
   displayOrder?: number;
+  featuredOnHomepage?: boolean;
+  featuredOrder?: number;
   description: string;
   fullDescription?: string;
   technologies?: string[];

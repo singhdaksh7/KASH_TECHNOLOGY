@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { ARCHITECTURE_CONFIGS } from "./technology-stack/architecture-config";
+import { trackEvent } from "@/lib/analytics";
 
 const TechnologyStack3D = dynamic(
   () =>
@@ -166,6 +167,7 @@ function getDesktopServerSnapshot() {
 
 export function TechnologyStack() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const completedTrackedRef = useRef(false);
   const [activeStage, setActiveStage] = useState(0);
   const [stageProgress, setStageProgress] = useState(0);
   const [overallProgress, setOverallProgress] = useState(0);
@@ -196,6 +198,13 @@ export function TechnologyStack() {
 
     if (stageIdx !== activeStage) {
       setActiveStage(stageIdx);
+    }
+    if (stageIdx === 4 && !completedTrackedRef.current) {
+      completedTrackedRef.current = true;
+      trackEvent("technology_stack_complete", {
+        stages_viewed: 5,
+        interaction_mode: "scroll",
+      });
     }
     setStageProgress(subProgress);
   });

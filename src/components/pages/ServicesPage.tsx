@@ -7,15 +7,27 @@ import { SectionHeading, StudioButton } from "@/components/public-ui";
 
 const BUILD_SERVICES = [
   {
-    title: "Website & Web App Development",
+    title: "Website Development",
     slug: "/website-development",
     description:
-      "Fast, mobile-friendly business websites, customer portals and web applications built with Next.js and React.",
+      "Custom business websites, WordPress setups, responsive web design and SEO-friendly websites built to represent your brand online.",
     features: [
-      "Clean, responsive design across desktop and mobile",
-      "Easy content management so your team can edit pages",
-      "Contact forms connected straight to email and CRM",
-      "Solid SEO foundations built in from the start",
+      "Business, corporate, custom and WordPress websites",
+      "Mobile-responsive design across phones, tablets and desktops",
+      "SEO-friendly structure and fast loading pages",
+      "Direct consultation, launch setup and ongoing maintenance",
+    ],
+  },
+  {
+    title: "E-commerce Development",
+    slug: "/ecommerce-development",
+    description:
+      "Online stores with organized product catalogs, shopping carts, order tracking and secure payment integration.",
+    features: [
+      "Clean category browsing and product search",
+      "Shopping cart, coupons and mobile-friendly checkout",
+      "UPI, card and Cash on Delivery payment options",
+      "Admin catalog and order management dashboard",
     ],
   },
   {
@@ -52,18 +64,6 @@ const BUILD_SERVICES = [
       "Invoicing, payments and expense records",
       "Stock and shift reconciliation workflows",
       "Simple dashboards for business owners",
-    ],
-  },
-  {
-    title: "SaaS Application Development",
-    slug: "/saas-development",
-    description:
-      "Multi-organization web products with separate workspaces, user permissions, billing flows and APIs.",
-    features: [
-      "Separate data per customer organization",
-      "Payment gateway and subscription integration",
-      "Onboarding flows and automated emails",
-      "Organized cloud hosting setup",
     ],
   },
   {
@@ -206,9 +206,10 @@ export function ServicesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {BUILD_SERVICES.map((s) => (
-              <div
+              <Link
                 key={s.title}
-                className="bg-[#FFF9F4] rounded-3xl border border-[#E8E5E2] p-8 flex flex-col justify-between hover:border-[#FF5A00]/50 transition-all group"
+                href={s.slug}
+                className="bg-[#FFF9F4] rounded-3xl border border-[#E8E5E2] p-8 flex flex-col justify-between hover:border-[#FF5A00]/50 hover:shadow-lg transition-all group"
               >
                 <div className="space-y-4">
                   <h3 className="text-xl font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
@@ -227,15 +228,12 @@ export function ServicesPage() {
                   </ul>
                 </div>
                 <div className="pt-6 mt-6 border-t border-[#E8E5E2]/80">
-                  <Link
-                    href={s.slug}
-                    className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] hover:text-[#0B0B0F] transition-colors"
-                  >
-                    <span>Learn More</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] group-hover:text-[#0B0B0F] transition-colors">
+                    <span>Explore {s.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </Container>
@@ -261,9 +259,10 @@ export function ServicesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {CREATE_SERVICES.map((s) => (
-              <div
+              <Link
                 key={s.title}
-                className="bg-white rounded-3xl border border-[#E8E5E2] p-8 flex flex-col justify-between hover:border-[#FF5A00]/50 transition-all group"
+                href={s.slug}
+                className="bg-white rounded-3xl border border-[#E8E5E2] p-8 flex flex-col justify-between hover:border-[#FF5A00]/50 hover:shadow-lg transition-all group"
               >
                 <div className="space-y-4">
                   <h3 className="text-xl font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
@@ -282,15 +281,12 @@ export function ServicesPage() {
                   </ul>
                 </div>
                 <div className="pt-6 mt-6 border-t border-[#E8E5E2]/80">
-                  <Link
-                    href={s.slug}
-                    className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] hover:text-[#0B0B0F] transition-colors"
-                  >
-                    <span>Learn More</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] group-hover:text-[#0B0B0F] transition-colors">
+                    <span>Explore {s.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </Container>
@@ -316,9 +312,10 @@ export function ServicesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {GROW_SERVICES.map((s) => (
-              <div
+              <Link
                 key={s.title}
-                className="bg-[#FFF9F4] rounded-3xl border border-[#E8E5E2] p-8 flex flex-col justify-between hover:border-[#FF5A00]/50 transition-all group"
+                href={s.slug}
+                className="bg-[#FFF9F4] rounded-3xl border border-[#E8E5E2] p-8 flex flex-col justify-between hover:border-[#FF5A00]/50 hover:shadow-lg transition-all group"
               >
                 <div className="space-y-4">
                   <h3 className="text-xl font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
@@ -337,15 +334,12 @@ export function ServicesPage() {
                   </ul>
                 </div>
                 <div className="pt-6 mt-6 border-t border-[#E8E5E2]/80">
-                  <Link
-                    href={s.slug}
-                    className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] hover:text-[#0B0B0F] transition-colors"
-                  >
-                    <span>Learn More</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] group-hover:text-[#0B0B0F] transition-colors">
+                    <span>Explore {s.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </Container>

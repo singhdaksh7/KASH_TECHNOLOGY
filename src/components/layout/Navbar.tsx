@@ -56,16 +56,17 @@ export function Navbar({ config = FALLBACK_HEADER }: NavbarProps) {
   const SERVICE_GROUPS = [
     {
       pillar: "BUILD",
-      desc: "Engineered platforms, high-speed software & apps",
+      desc: "Websites, e-commerce stores, custom software & apps",
       icon: Code2,
       accent: "text-blue-600 bg-blue-50 border-blue-200",
       services: [
-        { label: "Website Development", href: "/website-development", desc: "Next.js & high-converting platforms" },
-        { label: "Custom Software & CRM", href: "/custom-software-development", desc: "Tailored business logic & tools" },
-        { label: "Mobile App Development", href: "/mobile-app-development", desc: "iOS, Android & cross-platform" },
-        { label: "ERP / CRM Systems", href: "/erp-development", desc: "Operations & inventory pipelines" },
-        { label: "SaaS Development", href: "/saas-development", desc: "Multi-tenant software & cloud" },
-        { label: "AI & Automation", href: "/ai-automation", desc: "Autonomous workflows & smart LLMs" },
+        { label: "Website Development", href: "/website-development", desc: "Business, custom, WordPress & SEO-friendly sites" },
+        { label: "E-commerce Development", href: "/ecommerce-development", desc: "Online stores with catalog & payment integration" },
+        { label: "Custom Software & CRM", href: "/custom-software-development", desc: "Tailored business logic & internal tools" },
+        { label: "Mobile App Development", href: "/mobile-app-development", desc: "iOS, Android & cross-platform apps" },
+        { label: "ERP / CRM Systems", href: "/erp-development", desc: "Operations, inventory & billing workflows" },
+        { label: "SaaS Development", href: "/saas-development", desc: "Multi-tenant cloud software & portals" },
+        { label: "AI & Automation", href: "/ai-automation", desc: "Practical workflows & document automation" },
       ],
     },
     {
@@ -81,13 +82,14 @@ export function Navbar({ config = FALLBACK_HEADER }: NavbarProps) {
     },
     {
       pillar: "GROW",
-      desc: "Performance marketing, high-intent SEO & social",
+      desc: "Performance marketing, local SEO & lead generation",
       icon: TrendingUp,
       accent: "text-[#FF5A00] bg-[#FFF3E9] border-[#FF5A00]/20",
       services: [
-        { label: "Digital Marketing", href: "/digital-marketing", desc: "Multi-channel paid campaigns" },
-        { label: "Social Media Management", href: "/social-media-management", desc: "Active community distribution" },
-        { label: "SEO Services", href: "/seo-services", desc: "Technical & regional SERP dominance" },
+        { label: "Digital Marketing", href: "/digital-marketing", desc: "Multi-channel paid & organic campaigns" },
+        { label: "SEO Services", href: "/seo-services", desc: "Technical & local search visibility" },
+        { label: "Social Media Management", href: "/social-media-management", desc: "Consistent publishing & brand engagement" },
+        { label: "Lead Generation", href: "/lead-generation", desc: "Campaign funnels & automated CRM capture" },
       ],
     },
   ];
@@ -95,10 +97,10 @@ export function Navbar({ config = FALLBACK_HEADER }: NavbarProps) {
   return (
     <header
       className={cn(
-        "top-0 left-0 right-0 w-full z-50 transition-all duration-300 border-b",
+        "top-0 left-0 right-0 w-full z-[60] transition-all duration-300 border-b",
         config.sticky === false ? "absolute" : "fixed",
         scrolled
-          ? "bg-[#FFF9F4]/90 backdrop-blur-xl border-[#E8E5E2] py-3 shadow-xs"
+          ? "bg-[#FFF9F4]/95 backdrop-blur-xl border-[#E8E5E2] py-3 shadow-xs"
           : "bg-[#FFF9F4] border-[#E8E5E2]/80 py-4"
       )}
     >
@@ -126,34 +128,45 @@ export function Navbar({ config = FALLBACK_HEADER }: NavbarProps) {
             onMouseEnter={() => setServicesOpen(true)}
             onMouseLeave={() => setServicesOpen(false)}
           >
-            <Link
-              href="/services"
-              className={cn(
-                "inline-flex items-center gap-1.5 text-sm font-semibold transition-colors duration-200 hover:text-[#FF5A00]",
-                pathname.startsWith("/services") || pathname.includes("-development") || pathname.includes("-marketing")
-                  ? "text-[#FF5A00]"
-                  : "text-[#0B0B0F]"
-              )}
-            >
-              <span>Services</span>
-              <ChevronDown
+            <div className="inline-flex items-center gap-1">
+              <Link
+                href="/services"
+                onClick={() => setServicesOpen(false)}
                 className={cn(
-                  "w-4 h-4 text-stone-400 group-hover:text-[#FF5A00] transition-transform duration-200",
-                  servicesOpen && "rotate-180 text-[#FF5A00]"
+                  "text-sm font-semibold transition-colors duration-200 hover:text-[#FF5A00]",
+                  pathname.startsWith("/services") || pathname.includes("-development") || pathname.includes("-marketing")
+                    ? "text-[#FF5A00]"
+                    : "text-[#0B0B0F]"
                 )}
-              />
-            </Link>
+              >
+                Services
+              </Link>
+              <button
+                type="button"
+                aria-label="Toggle Services menu"
+                aria-expanded={servicesOpen}
+                onClick={() => setServicesOpen((prev) => !prev)}
+                className="p-0.5 text-stone-400 hover:text-[#FF5A00] transition-colors cursor-pointer"
+              >
+                <ChevronDown
+                  className={cn(
+                    "w-4 h-4 transition-transform duration-200",
+                    servicesOpen && "rotate-180 text-[#FF5A00]"
+                  )}
+                />
+              </button>
+            </div>
 
             {/* Services Mega-Menu Panel */}
             <div
               className={cn(
-                "absolute top-full -left-20 pt-3 w-[840px] transition-all duration-200 z-50",
+                "absolute top-full -left-20 pt-3 w-[840px] transition-[opacity,transform] duration-150 z-[70]",
                 servicesOpen
-                  ? "opacity-100 translate-y-0 pointer-events-auto"
-                  : "opacity-0 translate-y-2 pointer-events-none"
+                  ? "opacity-100 translate-y-0 pointer-events-auto visible"
+                  : "opacity-0 translate-y-1 pointer-events-none invisible"
               )}
             >
-              <div className="bg-white border border-[#E8E5E2] rounded-2xl p-6 shadow-2xl grid grid-cols-3 gap-6">
+              <div className="bg-white border border-[#E8E5E2] rounded-2xl p-6 shadow-[0_24px_64px_rgba(11,11,15,0.16)] grid grid-cols-3 gap-6">
                 {SERVICE_GROUPS.map((group) => {
                   const Icon = group.icon;
                   return (
@@ -174,6 +187,7 @@ export function Navbar({ config = FALLBACK_HEADER }: NavbarProps) {
                           <Link
                             key={item.href}
                             href={item.href}
+                            onClick={() => setServicesOpen(false)}
                             className="block p-2 rounded-lg hover:bg-[#FFF9F4] group/item transition-colors"
                           >
                             <p className="text-xs font-bold text-[#0B0B0F] group-hover/item:text-[#FF5A00] transition-colors">
@@ -291,7 +305,8 @@ export function Navbar({ config = FALLBACK_HEADER }: NavbarProps) {
                         <Link
                           key={s.href}
                           href={s.href}
-                          className="text-xs text-[#4B5563] hover:text-[#FF5A00] py-1 block"
+                          onClick={() => setMobileOpen(false)}
+                          className="text-xs text-[#4B5563] hover:text-[#FF5A00] py-1.5 block"
                         >
                           {s.label}
                         </Link>

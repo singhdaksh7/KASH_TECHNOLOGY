@@ -46,6 +46,7 @@ export const ADMIN_NAVIGATION: NavGroupConfig[] = [
     title: "MARKETING",
     collapsible: true,
     items: [
+      { label: "Analytics", permission: "seo.view", href: "/admin/analytics", iconName: "BarChart3" },
       { label: "Leads", permission: "leads.view", href: "/admin/leads", iconName: "Users" },
       { label: "Forms", permission: "forms.view", href: "/admin/forms", iconName: "CheckSquare" },
       { label: "SEO", permission: "seo.view", href: "/admin/seo", iconName: "Search" },

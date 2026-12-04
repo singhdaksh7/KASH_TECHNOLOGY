@@ -408,7 +408,7 @@ async function syncPortfolio() {
     const contentPayload = {
       projectType: p.statusType,
       category: p.category,
-      industry: cs?.category ?? p.category,
+      industry: p.industry ?? cs?.industry ?? cs?.category ?? p.category,
       shortDescription: p.description,
       fullDescription: cs?.description ?? p.description,
       thumbnail: p.image,
@@ -416,11 +416,13 @@ async function syncPortfolio() {
       featuredImage: p.image,
       heroImage: p.image,
       heroAlt: p.coverAlt ?? cs?.coverAlt ?? `${p.title} — ${p.category}`,
-      desktopScreenshots: [],
-      mobileScreenshots: [],
+      desktopScreenshots: cs?.desktopScreenshots ?? [],
+      mobileScreenshots: cs?.mobileScreenshots ?? [],
       gallery: [],
       displayOrder: i + 1,
-      featured: i < 4,
+      featured: Boolean(p.featuredOnHomepage),
+      featuredOnHomepage: Boolean(p.featuredOnHomepage),
+      featuredOrder: p.featuredOrder ?? (p.featuredOnHomepage ? i + 1 : 0),
       technologies: cs?.technologies ?? [],
       services: [],
       problem: cs?.problem ?? [],
@@ -432,7 +434,7 @@ async function syncPortfolio() {
         label: a.label,
         description: a.description ?? "",
       })),
-      externalUrl: cs?.externalUrl ?? "",
+      externalUrl: p.externalUrl ?? cs?.externalUrl ?? "",
       caseStudyUrl: p.href,
       clickBehaviour: "Open Case Study",
       seo: {
@@ -441,7 +443,7 @@ async function syncPortfolio() {
         slug,
         canonicalUrl: p.href,
         focusKeyword: p.title,
-        secondaryKeywords: `${p.category}, KASH Technology`,
+        secondaryKeywords: `${p.category}, ${p.industry ?? ""}, KASH Technology`.replace(/,\s*,/g, ","),
         ogTitle: seoTitle,
         ogDescription: p.description,
         ogImage: p.image,
@@ -597,7 +599,39 @@ async function syncGlobalSettings() {
     }
     await prisma.globalSetting.update({ where: { key: "footer" }, data: { value: json(val) } });
   }
-  console.log("GlobalSettings sync: header logoUrl and footer description/sitemap.xml updated");
+  const nav = await prisma.globalSetting.findUnique({ where: { key: "navigation" } });
+  if (nav && Array.isArray(nav.value)) {
+    const items = (nav.value as Array<Record<string, unknown>>).map((item) => {
+      if (item.url === "/services" && Array.isArray(item.children)) {
+        const children = item.children as Array<{ url?: string; label?: string; id?: string; visible?: boolean; openNewTab?: boolean }>;
+        const hasEcom = children.some((c) => c.url === "/ecommerce-development");
+        const hasLead = children.some((c) => c.url === "/lead-generation");
+        const nextChildren = [...children];
+        if (!hasEcom) {
+          nextChildren.splice(1, 0, {
+            id: "nav-2-ecom",
+            label: "E-commerce Development",
+            url: "/ecommerce-development",
+            visible: true,
+            openNewTab: false,
+          });
+        }
+        if (!hasLead) {
+          nextChildren.push({
+            id: "nav-2-lead",
+            label: "Lead Generation",
+            url: "/lead-generation",
+            visible: true,
+            openNewTab: false,
+          });
+        }
+        return { ...item, children: nextChildren };
+      }
+      return item;
+    });
+    await prisma.globalSetting.update({ where: { key: "navigation" }, data: { value: json(items) } });
+  }
+  console.log("GlobalSettings sync: navigation, header logoUrl and footer description/sitemap.xml updated");
 }
 
 async function main() {

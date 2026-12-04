@@ -11,15 +11,20 @@ const tagFor = (category: string) =>
     : "Software / SaaS";
 
 /** Canonical project -> portfolio card shape. */
-export function toPortfolioCard(p: ProjectDocument): Project {
+export function toPortfolioCard(p: ProjectDocument, preferFeaturedImage = false): Project {
   return {
+    slug: p.slug,
     title: p.title,
     category: p.category || "Project",
+    industry: p.industry,
     tag: tagFor(p.category),
     statusType: p.projectStatus,
     description: p.description,
-    image: p.thumbnail || p.hero || "/images/projects/fuelops-cover.webp",
+    image: (preferFeaturedImage ? p.featuredImage || p.thumbnail : p.thumbnail) || p.hero || "/images/projects/fuelops-cover.webp",
     coverAlt: p.coverAlt || `${p.title} — ${p.category}`,
     href: p.internalHref || `/work/${p.slug}`,
+    featuredOnHomepage: p.featuredOnHomepage,
+    featuredOrder: p.featuredOrder,
+    externalUrl: p.externalUrl,
   };
 }

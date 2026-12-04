@@ -57,12 +57,12 @@ export const SITE_CONFIG = {
     { label: "Contact", href: "/contact" },
   ],
   servicesList: [
-    { name: "Web Development", href: "/services" },
-    { name: "Mobile Apps", href: "/services" },
-    { name: "Custom Software", href: "/services" },
-    { name: "AI Automation", href: "/services" },
-    { name: "ERP / CRM Systems", href: "/services" },
-    { name: "E-commerce Solutions", href: "/services" },
+    { name: "Website Development", href: "/website-development" },
+    { name: "Mobile Apps", href: "/mobile-app-development" },
+    { name: "Custom Software", href: "/custom-software-development" },
+    { name: "AI Automation", href: "/ai-automation" },
+    { name: "ERP / CRM Systems", href: "/erp-development" },
+    { name: "E-commerce Solutions", href: "/ecommerce-development" },
   ],
   products: {
     exora: {

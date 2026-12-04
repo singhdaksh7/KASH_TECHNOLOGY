@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { PublicSiteChrome } from "@/components/layout/PublicSiteChrome";
@@ -8,6 +7,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { ThemeStyle } from "@/components/cms/ThemeStyle";
 import { getFooterConfig, getHeaderConfig, getSettings } from "@/lib/cms";
 import { serializeJsonLd, siteGraph } from "@/lib/seo/schema";
+import { getPublicAnalyticsConfig } from "@/lib/server/analytics-settings";
+import { isStagingEnvironmentServer } from "@/lib/analytics/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,70 +20,80 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const gaId = process.env.NEXT_PUBLIC_GA_ID;
-const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
+export async function generateMetadata(): Promise<Metadata> {
+  const analytics = await getPublicAnalyticsConfig().catch(() => null);
+  const gscVerification =
+    process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim() ||
+    analytics?.gscVerificationToken?.trim() ||
+    "";
+  const isStaging = isStagingEnvironmentServer();
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || SITE_CONFIG.websiteUrl),
-  title: {
-    default: "KASH Technology | Websites, Mobile Apps, Custom Software & Digital Marketing",
-    template: `%s | ${SITE_CONFIG.companyName}`,
-  },
-  description: "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing. Serving Delhi NCR, Western UP and clients globally.",
-  keywords: [
-    "KASH Technology",
-    "Full-Service Digital Agency",
-    "Custom Software Development",
-    "Web Development",
-    "Mobile Apps",
-    "Social Media Management",
-    "Content Creation",
-    "Video Editing",
-    "Digital Marketing",
-    "Performance Marketing",
-    "Lead Generation",
-    "SEO Services",
-    "AI Automation",
-    "ERP Systems",
-    "CRM Systems"
-  ],
-  authors: [{ name: SITE_CONFIG.companyName }],
-  creator: SITE_CONFIG.companyName,
-  verification: gscVerification ? { google: gscVerification } : undefined,
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: SITE_CONFIG.websiteUrl,
-    title: "KASH Technology | Web, Software, Social Media & Digital Marketing Agency",
-    description: "KASH Technology helps businesses build websites, apps and custom software, create video and social content, and grow through digital marketing, SEO, lead generation and automation.",
-    siteName: SITE_CONFIG.companyName,
-    images: [
-      {
-        url: `${SITE_CONFIG.websiteUrl}/images/logo/kash-logo-emblem.jpg`,
-        width: 1200,
-        height: 630,
-        alt: `${SITE_CONFIG.companyName} — ${SITE_CONFIG.tagline}`,
-      },
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || SITE_CONFIG.websiteUrl),
+    title: {
+      default: "KASH Technology | Websites, Mobile Apps, Custom Software & Digital Marketing",
+      template: `%s | ${SITE_CONFIG.companyName}`,
+    },
+    description: "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing. Serving Delhi NCR, Western UP and clients globally.",
+    keywords: [
+      "KASH Technology",
+      "Full-Service Digital Agency",
+      "Custom Software Development",
+      "Web Development",
+      "Mobile Apps",
+      "Social Media Management",
+      "Content Creation",
+      "Video Editing",
+      "Digital Marketing",
+      "Performance Marketing",
+      "Lead Generation",
+      "SEO Services",
+      "AI Automation",
+      "ERP Systems",
+      "CRM Systems",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "KASH Technology | Web, Software, Social Media & Digital Marketing Agency",
-    description: "Custom software, high-speed websites, video content, social media management, and automated lead generation.",
-    images: [`${SITE_CONFIG.websiteUrl}/images/logo/kash-logo-emblem.jpg`],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  }
-};
+    authors: [{ name: SITE_CONFIG.companyName }],
+    creator: SITE_CONFIG.companyName,
+    verification: gscVerification ? { google: gscVerification } : undefined,
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: SITE_CONFIG.websiteUrl,
+      title: "KASH Technology | Web, Software, Social Media & Digital Marketing Agency",
+      description: "KASH Technology helps businesses build websites, apps and custom software, create video and social content, and grow through digital marketing, SEO, lead generation and automation.",
+      siteName: SITE_CONFIG.companyName,
+      images: [
+        {
+          url: `${SITE_CONFIG.websiteUrl}/images/logo/kash-logo-emblem.jpg`,
+          width: 1200,
+          height: 630,
+          alt: `${SITE_CONFIG.companyName} — ${SITE_CONFIG.tagline}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "KASH Technology | Web, Software, Social Media & Digital Marketing Agency",
+      description: "Custom software, high-speed websites, video content, social media management, and automated lead generation.",
+      images: [`${SITE_CONFIG.websiteUrl}/images/logo/kash-logo-emblem.jpg`],
+    },
+    robots: isStaging
+      ? { index: false, follow: false }
+      : { index: true, follow: true },
+  };
+}
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [header, footer, settings] = await Promise.all([getHeaderConfig(), getFooterConfig(), getSettings()]);
+  const [header, footer, settings, analytics] = await Promise.all([
+    getHeaderConfig(),
+    getFooterConfig(),
+    getSettings(),
+    getPublicAnalyticsConfig(),
+  ]);
   const jsonLd = siteGraph(settings, "Build. Create. Grow. with KASH Technology");
   return (
     <html
@@ -103,25 +114,7 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
-        {gaId && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-              strategy="afterInteractive"
-            />
-            <Script id="google-analytics" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${gaId}', {
-                  page_path: window.location.pathname,
-                });
-              `}
-            </Script>
-          </>
-        )}
-        <PublicSiteChrome header={header} footer={footer}>
+        <PublicSiteChrome header={header} footer={footer} analytics={analytics}>
           {children}
         </PublicSiteChrome>
         {process.env.VERCEL === "1" && <Analytics />}

@@ -22,7 +22,7 @@ export function FloatingContactButton() {
   }, []);
 
   const handleClick = () => {
-    trackEvent("whatsapp_click", { location: "floating_whatsapp_button" });
+    trackEvent("whatsapp_click", { button_location: "floating_whatsapp_button" });
   };
 
   const hoverAnimation = shouldReduceMotion
@@ -55,6 +55,7 @@ export function FloatingContactButton() {
             href={SITE_CONFIG.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-analytics-tracked="true"
             onClick={handleClick}
             className="group flex items-center gap-2.5 bg-[#050708]/95 hover:bg-[#0b0d0e] border border-[#f36b21]/40 hover:border-[#f36b21] rounded-full py-2.5 px-4 shadow-[0_8px_30px_rgba(0,0,0,0.7),0_0_15px_rgba(243,107,33,0.25)] backdrop-blur-md cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-[#f36b21]"
             aria-label="Chat with KASH Technology on WhatsApp"

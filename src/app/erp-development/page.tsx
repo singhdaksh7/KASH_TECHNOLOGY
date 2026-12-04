@@ -6,6 +6,7 @@ import { TechStackStrip } from "@/components/sections/TechStackStrip";
 import { WhyChooseUs } from "@/components/sections/WhyChooseUs";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsShowcase";
 import { Container } from "@/components/ui/Container";
 import { CheckCircle2 } from "lucide-react";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
@@ -230,6 +231,14 @@ function ServicePage() {
           </div>
         </Container>
       </section>
+
+      {/* Relevant ERP Projects */}
+      <ServiceProjectsShowcase
+        slugs={["fuelops", "schoolsync", "contractor-erp", "manufacturing-erp"]}
+        badge="ERP SYSTEMS"
+        title="Custom ERP & Operations Software"
+        description="Operational software built for fuel stations, schools, construction contractors and manufacturing teams."
+      />
 
       {/* 7. FAQs */}
       <FaqAccordion

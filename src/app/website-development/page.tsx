@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   Building2,
@@ -22,10 +21,9 @@ import { HeroDiagonal } from "@/components/sections/HeroDiagonal";
 import { ProcessSteps, type ProcessStep } from "@/components/sections/ProcessSteps";
 import { FaqAccordion, type FaqItem } from "@/components/sections/FaqAccordion";
 import { Container } from "@/components/ui/Container";
-import { ProjectStatusBadge } from "@/components/portfolio/ProjectStatusBadge";
+import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsShowcase";
 import { JsonLd } from "@/components/cms/JsonLd";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
-import { APPROVED_PROJECTS } from "@/data/approved-projects";
 import { SITE_CONFIG } from "@/lib/constants";
 import { getSettings } from "@/lib/cms";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "@/lib/seo/schema";
@@ -60,7 +58,7 @@ const baseMetadata: Metadata = {
     url: "https://kash-technology.com/website-development",
     images: [
       {
-        url: "/images/projects/ratna-ivf-cover.webp",
+        url: "/images/projects/icds-cover.webp",
         width: 1600,
         height: 900,
         alt: "Custom website development by KASH Technology in Baghpat",
@@ -71,7 +69,7 @@ const baseMetadata: Metadata = {
     card: "summary_large_image",
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
-    images: ["/images/projects/ratna-ivf-cover.webp"],
+    images: ["/images/projects/icds-cover.webp"],
   },
 };
 
@@ -210,17 +208,14 @@ const WEBSITE_FAQS: FaqItem[] = [
 ];
 
 const RELEVANT_PROJECT_SLUGS = [
+  "dr-tanu-raghav",
+  "nims-medical-portal",
+  "icds-learning-platform",
   "dr-ratna-saxena-ivf",
-  "fuelops",
-  "schoolsync",
-  "digitalclik",
 ] as const;
 
 async function WebsiteDevelopmentPage() {
   const settings = await getSettings();
-  const relevantProjects = RELEVANT_PROJECT_SLUGS.map((slug) =>
-    APPROVED_PROJECTS.find((p) => p.slug === slug)
-  ).filter((p): p is (typeof APPROVED_PROJECTS)[number] => Boolean(p));
 
   const schemas = [
     breadcrumbSchema([
@@ -263,8 +258,8 @@ async function WebsiteDevelopmentPage() {
         primaryCtaHref="/contact"
         secondaryCtaText="View Our Portfolio"
         secondaryCtaHref="/portfolio"
-        heroImageSrc="/images/projects/ratna-ivf-cover.webp"
-        heroImageAlt="Responsive healthcare and business website developed by KASH Technology"
+        heroImageSrc="/images/projects/icds-cover.webp"
+        heroImageAlt="ICDS Learning Platform and custom business website developed by KASH Technology"
         locationChips={[
           { label: "Baghpat", href: "/baghpat" },
           { label: "Baraut", href: "/baraut" },
@@ -446,73 +441,13 @@ async function WebsiteDevelopmentPage() {
         steps={DEVELOPMENT_PROCESS}
       />
 
-      {/* 6. Relevant Portfolio Projects */}
-      <section className="py-16 md:py-24 bg-[#FFF9F4] text-[#0B0B0F] border-b border-[#E8E5E2]">
-        <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-            <div className="space-y-2 max-w-2xl">
-              <span className="inline-block text-[11px] font-bold tracking-wider text-[#FF5A00] bg-[#FFF3E9] px-3 py-1 rounded-md uppercase">
-                RELEVANT WORK
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B0B0F]">
-                Relevant Portfolio Projects
-              </h2>
-              <p className="text-sm sm:text-base text-[#4B5563]">
-                Examples of live client websites, staging web platforms, and software portals built
-                by KASH Technology.
-              </p>
-            </div>
-            <Link
-              href="/portfolio"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#FF5A00] hover:text-[#e04f00] transition-colors shrink-0"
-            >
-              <span>View Full Portfolio</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-            {relevantProjects.map((project) => (
-              <Link
-                key={project.slug}
-                href={project.href}
-                className="group bg-white rounded-2xl border border-[#E8E5E2] overflow-hidden shadow-2xs hover:shadow-xl hover:border-[#FF5A00]/40 transition-all duration-300 flex flex-col"
-              >
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B0B0F]">
-                  <Image
-                    src={project.image}
-                    alt={project.coverAlt || `${project.title} — ${project.subtitle || project.category}`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-semibold text-[#6B7280] bg-[#F3F4F6] px-2.5 py-0.5 rounded-md">
-                        {project.category}
-                      </span>
-                      <ProjectStatusBadge status={project.statusType} />
-                    </div>
-                    <h3 className="text-xl font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                      {project.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#E8E5E2] flex items-center justify-between text-xs font-bold text-[#0B0B0F]">
-                    <span>Read Project Overview</span>
-                    <ArrowRight className="w-4 h-4 text-[#FF5A00] group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
+      {/* 6. Relevant Portfolio Projects (CMS Single Source of Truth) */}
+      <ServiceProjectsShowcase
+        slugs={RELEVANT_PROJECT_SLUGS}
+        badge="RELEVANT WORK"
+        title="Relevant Portfolio Projects"
+        description="Verified healthcare websites, institutional portals and teaching platforms built by KASH Technology."
+      />
 
       {/* 7. Frequently Asked Questions */}
       <FaqAccordion
@@ -608,28 +543,28 @@ async function WebsiteDevelopmentPage() {
               </h3>
               <ul className="space-y-2.5 text-[#9CA3AF]">
                 <li>
-                  <Link href="/work/dr-ratna-saxena-ivf" className="hover:text-white transition-colors">
-                    Dr. Ratna Saxena IVF — Fertility Clinic Website →
+                  <Link href="/work/dr-tanu-raghav" className="hover:text-white transition-colors">
+                    Dr. Tanu Raghav — Dantveda Clinic Website →
                   </Link>
                 </li>
                 <li>
-                  <Link href="/work/fuelops" className="hover:text-white transition-colors">
-                    FuelOps — Fuel Station Management Platform →
+                  <Link href="/work/icds-learning-platform" className="hover:text-white transition-colors">
+                    ICDS — Online Teaching &amp; Learning Platform →
                   </Link>
                 </li>
                 <li>
-                  <Link href="/work/schoolsync" className="hover:text-white transition-colors">
-                    SchoolSync — School Management Portal →
+                  <Link href="/work/nims-medical-portal" className="hover:text-white transition-colors">
+                    NIMS — Central Council of Electropathy Portal →
                   </Link>
                 </li>
                 <li>
-                  <Link href="/work/digitalclik" className="hover:text-white transition-colors">
-                    DigitalClik — Agency Operations Platform →
+                  <Link href="/work/aadya-vocational" className="hover:text-white transition-colors">
+                    Aadya Vocational (Tushaqsa) — E-commerce Store →
                   </Link>
                 </li>
                 <li>
                   <Link href="/portfolio" className="hover:text-white transition-colors">
-                    Explore All Projects →
+                    Explore All 16 Projects →
                   </Link>
                 </li>
               </ul>

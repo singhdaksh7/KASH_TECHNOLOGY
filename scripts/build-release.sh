@@ -4,7 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf release .next
 npx prisma generate >/dev/null
-env -u DATABASE_URL NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://kash-technology.com}" npm run build
+env -u DATABASE_URL \
+  NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://kash-technology.com}" \
+  NEXT_PUBLIC_GTM_ID="${NEXT_PUBLIC_GTM_ID:-GTM-53MSFJ3X}" \
+  npm run build
 npx esbuild prisma/seed.ts --bundle --platform=node --target=node22 --outfile=dist/seed.cjs --external:@prisma/client --external:bcryptjs --log-level=warning
 npx esbuild scripts/sync-v5-cms.ts --bundle --platform=node --target=node22 --outfile=dist/sync-v5-cms.cjs --external:@prisma/client --log-level=warning
 mkdir -p release/deploy

@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { SectionHeading, StudioButton, CaseStudyRow } from "@/components/public-ui";
+import { SectionHeading, StudioButton } from "@/components/public-ui";
+import { ProjectStatusBadge } from "@/components/portfolio/ProjectStatusBadge";
+import type { Project } from "@/data/approved-projects";
+import { APPROVED_PROJECTS } from "@/data/approved-projects";
 import { HeroTypewriter } from "./HeroTypewriter";
 import { ReviewTicker } from "./ReviewTicker";
 import { ClientLogoMarquee } from "./ClientLogoMarquee";
@@ -13,59 +17,16 @@ import { ConnectedDigitalEcosystem } from "./ConnectedDigitalEcosystem";
 import { InteractiveIndustrySolutions } from "./InteractiveIndustrySolutions";
 import { EngineeringInfrastructure } from "./EngineeringInfrastructure";
 
-export function HomePage() {
-  const FEATURED_STUDIES = [
-    {
-      number: "01",
-      title: "FuelOps",
-      category: "Fuel Station Management Software",
-      tagline: "Manage daily fuel sales, nozzle readings, stock, staff shifts and settlements from one system.",
-      challenge: "Fuel station owners often rely on paper registers and disconnected spreadsheets to track shift sales, credit customers and daily tank stock.",
-      solution: "We built a web and mobile operations system covering shift-level nozzle readings, credit tracking, stock logs and daily settlement summaries.",
-      capabilities: ["Operations Software", "Web & Mobile", "Shift Settlements", "Stock Tracking"],
-      image: "/images/projects/fuelops-cover.webp",
-      href: "/work/fuelops",
-      statusType: "STAGING" as const,
-    },
-    {
-      number: "02",
-      title: "SchoolSync",
-      category: "School Management Software",
-      tagline: "A simpler way for schools to manage student records, admissions, attendance, fees and everyday administration.",
-      challenge: "Many schools juggle separate registers, fee books and messaging groups for admissions, attendance and parent updates.",
-      solution: "We designed a multi-tenant school management prototype giving administrators, teachers and parents dedicated workspaces in one place.",
-      capabilities: ["School Software", "Role Workspaces", "Attendance & Fees", "Parent Portal"],
-      image: "/images/projects/schoolsync-cover.webp",
-      href: "/work/schoolsync",
-      statusType: "PROTOTYPE" as const,
-      reverse: true,
-    },
-    {
-      number: "03",
-      title: "TaxiSegrator",
-      category: "B2B Taxi Marketplace",
-      tagline: "Connecting travel agents and verified taxi operators in one organized network.",
-      challenge: "Travel agents and fleet drivers still coordinate most outstation and local bookings over scattered phone calls and chat groups.",
-      solution: "We are building a mobile and admin platform for driver onboarding, document verification, vehicle listings and membership management.",
-      capabilities: ["Mobile Apps", "Driver Onboarding", "Admin Console", "Marketplace"],
-      image: "/images/projects/taxisegrator-cover.webp",
-      href: "/work/taxisegrator",
-      statusType: "IN DEVELOPMENT" as const,
-    },
-    {
-      number: "04",
-      title: "DigitalClik CRM & ERP",
-      category: "Agency Operations Software",
-      tagline: "Clients, tasks, invoicing, payments and team tracking organized in one connected workspace.",
-      challenge: "Service teams lose time switching between spreadsheets, chat threads, billing tools and separate client trackers.",
-      solution: "We built a multi-tenant operations platform covering client records, packages, tasks, content schedules, invoicing, expenses and a client portal.",
-      capabilities: ["Custom CRM", "Invoicing & Expenses", "Team Tasks", "Client Portal"],
-      image: "/images/projects/digitalclik-cover.webp",
-      href: "/work/digitalclik",
-      statusType: "STAGING" as const,
-      reverse: true,
-    },
-  ];
+interface HomePageProps {
+  featuredProjects?: Project[];
+}
+
+const DEFAULT_FEATURED: Project[] = APPROVED_PROJECTS.filter((p) => p.featuredOnHomepage)
+  .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
+  .slice(0, 6);
+
+export function HomePage({ featuredProjects }: HomePageProps) {
+  const projects = featuredProjects ?? DEFAULT_FEATURED;
 
   const PROCESS_STEPS = [
     {
@@ -127,46 +88,76 @@ export function HomePage() {
       {/* 5. CONNECTED BUSINESS TOOLS */}
       <ConnectedDigitalEcosystem />
 
-      {/* 6. FEATURED PROJECTS */}
-      <section className="py-24 lg:py-32 bg-[#0B0B0F] text-white border-t border-white/10 relative overflow-hidden">
+      {/* 6. FEATURED PROJECTS (CMS SINGLE SOURCE OF TRUTH — 6-CARD RESPONSIVE GRID) */}
+      <section className="py-24 lg:py-28 bg-[#0B0B0F] text-white border-t border-white/10 relative overflow-hidden">
         <Container className="relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-20">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FF5A00] text-xs font-mono font-bold tracking-widest uppercase mb-3">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FF5A00] text-xs font-mono font-bold tracking-widest uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A00]" />
-                Selected Projects
+                Selected Work
               </div>
-              <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight">
-                Recent work from our team.
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
+                Some of our recent work.
               </h2>
             </div>
             <p className="text-stone-400 text-sm sm:text-base max-w-md font-normal leading-relaxed">
-              Practical software, websites and mobile applications built for real operational problems. Each project clearly notes its current stage.
+              Explore the websites, applications and business software we&apos;ve built across different industries.
             </p>
           </div>
 
-          <div className="space-y-24 lg:space-y-32">
-            {FEATURED_STUDIES.map((study) => (
-              <CaseStudyRow
-                key={study.title}
-                number={study.number}
-                title={study.title}
-                category={study.category}
-                tagline={study.tagline}
-                challenge={study.challenge}
-                solution={study.solution}
-                capabilities={study.capabilities}
-                image={study.image}
-                href={study.href}
-                reverse={study.reverse}
-              />
-            ))}
-          </div>
+          {projects.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {projects.map((project) => (
+                <Link
+                  key={project.slug || project.title}
+                  href={project.href}
+                  className="group rounded-2xl bg-[#13141B] border border-white/10 overflow-hidden flex flex-col hover:border-[#FF5A00]/50 hover:-translate-y-1 transition-all duration-300 shadow-xl"
+                >
+                  <div className="relative aspect-video w-full overflow-hidden bg-[#07070B]">
+                    <Image
+                      src={project.image}
+                      alt={project.coverAlt || `${project.title} — ${project.category}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] font-semibold text-stone-300 bg-white/10 px-2.5 py-0.5 rounded-md">
+                          {project.category}
+                        </span>
+                        <ProjectStatusBadge status={project.statusType} />
+                      </div>
+                      <h3 className="text-xl font-bold text-white group-hover:text-[#FF8A3D] transition-colors">
+                        {project.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-stone-400 leading-relaxed line-clamp-3">
+                        {project.description}
+                      </p>
+                    </div>
+                    <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-bold text-[#FF8A3D] group-hover:text-white transition-colors">
+                      <span>View Project</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-white/10 bg-[#13141B] p-10 text-center text-sm text-stone-400">
+              Featured projects are managed from the KASH Technology CMS. Visit the portfolio page to view published work.
+            </div>
+          )}
 
-          <div className="mt-20 pt-12 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="mt-14 pt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div>
-              <h3 className="text-xl font-bold text-white">Have a project in mind?</h3>
-              <p className="text-sm text-stone-400">Tell us what you want to build and we will share a clear plan and timeline.</p>
+              <h3 className="text-xl font-bold text-white">Want to see more of our work?</h3>
+              <p className="text-sm text-stone-400">
+                Browse live client websites, e-commerce platforms, custom ERPs and mobile apps across industries.
+              </p>
             </div>
             <StudioButton href="/portfolio" variant="secondary" size="lg">
               View All Projects

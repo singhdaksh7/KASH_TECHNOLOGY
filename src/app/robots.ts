@@ -1,8 +1,19 @@
 import { MetadataRoute } from 'next';
 import { SITE_CONFIG } from '@/lib/constants';
+import { isStagingEnvironmentServer } from '@/lib/analytics/config';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || SITE_CONFIG.websiteUrl;
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || SITE_CONFIG.websiteUrl).replace(/\/+$/, '');
+
+  // Staging and preview environments are always excluded from search indexing
+  if (isStagingEnvironmentServer()) {
+    return {
+      rules: {
+        userAgent: '*',
+        disallow: '/',
+      },
+    };
+  }
 
   return {
     rules: {

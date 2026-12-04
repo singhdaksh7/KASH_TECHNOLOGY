@@ -17,11 +17,11 @@ export function CapabilityShowcaseInteractive() {
       description:
         "We build fast websites, customer portals, mobile apps and internal business software using proven tools like Next.js, React, Node.js and PostgreSQL.",
       services: [
-        { label: "Website Development", href: "/website-development", desc: "Fast, mobile-friendly business websites and portals" },
+        { label: "Website Development", href: "/website-development", desc: "Business, custom, WordPress and SEO-friendly websites" },
+        { label: "E-commerce Development", href: "/ecommerce-development", desc: "Online stores with product catalogs, carts and payments" },
         { label: "Custom Software", href: "/custom-software-development", desc: "Software tailored to replace manual spreadsheets and paperwork" },
         { label: "ERP & CRM Systems", href: "/erp-development", desc: "Billing, inventory, staff shifts and customer tracking in one place" },
         { label: "Mobile App Development", href: "/mobile-app-development", desc: "Android and iOS apps for customers, staff and field teams" },
-        { label: "SaaS Applications", href: "/saas-development", desc: "Multi-organization web platforms with role-based access" },
         { label: "AI & Workflow Automation", href: "/ai-automation", desc: "Practical automation for documents, follow-ups and routine tasks" },
       ],
       highlights: [

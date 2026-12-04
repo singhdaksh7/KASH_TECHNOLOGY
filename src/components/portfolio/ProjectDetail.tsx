@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, Info } from "lucide-react";
 import type { ProjectDocument } from "@/lib/cms/types";
-import { CmsLink } from "@/components/cms/CmsLink";
 import { RichText } from "@/components/cms/RichText";
 import { SafeImage } from "@/components/cms/SafeImage";
 import { safeImageSrc } from "@/lib/cms/url-safety";
 import { ProjectStatusBadge } from "./ProjectStatusBadge";
+import {
+  ProjectViewTracker,
+  TrackedExternalProjectLink,
+} from "@/components/analytics/AnalyticsProvider";
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -21,15 +24,23 @@ export function ProjectDetail({
   project,
   statusNote,
   isPromotionalCover,
+  relatedServices,
 }: {
   project: ProjectDocument;
   statusNote?: string;
   isPromotionalCover?: boolean;
+  relatedServices?: Array<{ label: string; href: string }>;
 }) {
   const heroSrc = safeImageSrc(project.hero ?? project.thumbnail);
 
   return (
     <article className="bg-[#FFF9F4] pb-24 pt-28 text-[#0B0B0F]">
+      <ProjectViewTracker
+        projectName={project.title}
+        projectSlug={project.slug}
+        projectCategory={project.category}
+        projectStatus={project.projectStatus}
+      />
       <div className="mx-auto max-w-4xl space-y-12 px-6 sm:px-8">
         <div>
           <Link
@@ -46,6 +57,11 @@ export function ProjectDetail({
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#FF5A00]">
               {project.category}
             </span>
+            {project.industry && (
+              <span className="text-xs font-medium text-[#4B5563] bg-white border border-[#E8E5E2] px-2.5 py-0.5 rounded-full">
+                {project.industry}
+              </span>
+            )}
             <ProjectStatusBadge status={project.projectStatus} />
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-[#0B0B0F]">
@@ -62,12 +78,15 @@ export function ProjectDetail({
 
           {project.externalUrl && (
             <div className="pt-1">
-              <CmsLink
+              <TrackedExternalProjectLink
                 href={project.externalUrl}
+                projectName={project.title}
+                projectSlug={project.slug}
+                buttonLocation="case_study_header"
                 className="inline-flex items-center gap-1.5 font-semibold text-sm text-[#FF5A00] hover:underline underline-offset-4"
               >
                 Visit live website &rarr;
-              </CmsLink>
+              </TrackedExternalProjectLink>
             </div>
           )}
         </header>
@@ -206,6 +225,23 @@ export function ProjectDetail({
                 </li>
               ))}
             </ul>
+          </Block>
+        )}
+
+        {!!relatedServices?.length && (
+          <Block title="Related Services">
+            <div className="flex flex-wrap gap-3">
+              {relatedServices.map((svc) => (
+                <Link
+                  key={svc.href}
+                  href={svc.href}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E8E5E2] text-xs font-bold text-[#0B0B0F] hover:border-[#FF5A00] hover:text-[#FF5A00] transition-colors"
+                >
+                  <span>{svc.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#FF5A00]" />
+                </Link>
+              ))}
+            </div>
           </Block>
         )}
 

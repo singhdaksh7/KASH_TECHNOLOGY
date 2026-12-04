@@ -32,6 +32,8 @@ export const portfolioSchema = z.object({
   mobileScreenshots: z.array(mediaAssetSchema).max(20).optional(),
   gallery: z.array(z.string().max(2048)).max(40).default([]),
   displayOrder: z.number().int().min(0).max(9999).optional(),
+  featuredOnHomepage: z.boolean().optional(),
+  featuredOrder: z.number().int().min(0).max(9999).optional(),
   videoUrl: z.string().max(2048).optional(), technologies: z.array(z.string().max(80)).max(40).default([]), services: z.array(z.string().max(80)).max(40).default([]),
   problem: z.array(z.string().max(2000)).max(30).default([]), solution: z.array(z.string().max(2000)).max(30).default([]),
   features: z.array(z.object({ title: z.string().max(200), description: z.string().max(1000) })).max(40).default([]),

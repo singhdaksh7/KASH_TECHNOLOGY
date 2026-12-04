@@ -1,3 +1,5 @@
+import { trackLeadGenerated } from "@/lib/analytics";
+
 /**
  * Client-side submission boundary for CMS forms.
  *   POST /api/forms/<formSlug>/submit   body: flat JSON of field values (+ honeypot, landingPage, utm*)
@@ -33,6 +35,11 @@ export async function submitCmsForm(formSlug: string, fields: Record<string, str
     });
     const json = (await res.json().catch(() => ({}))) as { error?: { message?: string }; data?: { successMessage?: string | null; successRedirectUrl?: string | null } };
     if (res.ok) {
+      trackLeadGenerated({
+        formName: formSlug,
+        serviceName: fields.service || fields.serviceInterested || "CMS Form Enquiry",
+        leadSource: "cms_form",
+      });
       const r = json.data?.successRedirectUrl;
       const safe = r && ((r.startsWith("/") && !r.startsWith("//")) || /^https:\/\//i.test(r)) ? r : undefined;
       return { ok: true, message: json.data?.successMessage ?? successMessage ?? "Thank you — we'll be in touch shortly.", redirectUrl: safe };

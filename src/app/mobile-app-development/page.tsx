@@ -6,6 +6,7 @@ import { TechStackStrip } from "@/components/sections/TechStackStrip";
 import { WhyChooseUs } from "@/components/sections/WhyChooseUs";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsShowcase";
 import { Container } from "@/components/ui/Container";
 import { CheckCircle2 } from "lucide-react";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
@@ -230,6 +231,14 @@ function ServicePage() {
           </div>
         </Container>
       </section>
+
+      {/* Relevant Mobile App Projects */}
+      <ServiceProjectsShowcase
+        slugs={["mapango-pizza", "taxisegrator", "fuelops"]}
+        badge="MOBILE APPS"
+        title="Mobile Applications & Companion Platforms"
+        description="Android and cross-platform apps built for food delivery, B2B taxi operations and field management."
+      />
 
       {/* 7. FAQs */}
       <FaqAccordion

@@ -228,6 +228,7 @@ function toProject(p: ProjectRowFull): ProjectDocument {
   const internal = behaviour === "Open Case Study" && typeof c.caseStudyUrl === "string" && c.caseStudyUrl.startsWith("/") ? c.caseStudyUrl : undefined;
   return {
     id: p.id, title: p.title, slug: p.slug, status: "published", projectStatus: kind, category: p.category?.name ?? String(c.category ?? ""),
+    industry: (c.industry as string) || undefined,
     thumbnail: (c.thumbnail as string) || undefined,
     coverAlt: (c.coverAlt as string) || undefined,
     featuredImage: (c.featuredImage as string) || undefined,
@@ -237,6 +238,8 @@ function toProject(p: ProjectRowFull): ProjectDocument {
     mobileScreenshots: arr<{ url: string; alt?: string; caption?: string }>(c.mobileScreenshots),
     gallery: arr<string>(c.gallery),
     displayOrder: typeof c.displayOrder === "number" ? c.displayOrder : undefined,
+    featuredOnHomepage: Boolean(c.featuredOnHomepage ?? c.featured),
+    featuredOrder: typeof c.featuredOrder === "number" ? c.featuredOrder : undefined,
     description: p.summary ?? String(c.shortDescription ?? ""),
     fullDescription: (c.fullDescription as string) || undefined,
     technologies: arr<string>(c.technologies), services: arr<string>(c.services),

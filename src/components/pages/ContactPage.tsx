@@ -13,6 +13,7 @@ import {
 import { Container } from "@/components/ui/Container";
 import { StudioButton } from "@/components/public-ui";
 import { SITE_CONFIG } from "@/lib/constants";
+import { trackLeadGenerated } from "@/lib/analytics";
 
 export function ContactPage() {
   const [formData, setFormData] = useState({
@@ -50,6 +51,11 @@ export function ContactPage() {
       }
 
       setSubmitted(true);
+      trackLeadGenerated({
+        formName: "contact_page_form",
+        serviceName: formData.serviceInterested || "General Enquiry",
+        leadSource: "contact_page",
+      });
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Something went wrong. Please reach out directly.");
     } finally {

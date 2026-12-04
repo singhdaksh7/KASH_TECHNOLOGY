@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPageLayout title="Privacy Policy" lastUpdated="July 2026">
+    <LegalPageLayout title="Privacy Policy" lastUpdated="December 2026">
       <div className="space-y-8">
         <section className="space-y-4">
           <p className="text-slate-300">
@@ -53,34 +53,31 @@ export default function PrivacyPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-black text-white">3. Email Processing and Infrastructure</h2>
           <p className="text-slate-300">
-            Our contact form submissions and automated client acknowledgement emails are delivered and processed using **Resend**, a third-party transactional email service. All transmissions between our servers and Resend are encrypted using secure protocols.
+            Our contact form submissions and automated client acknowledgement emails are delivered and processed using <strong>Resend</strong>, a third-party transactional email service. All transmissions between our servers and Resend are encrypted using secure protocols.
           </p>
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-2xl font-black text-white">4. Website Analytics</h2>
+          <h2 className="text-2xl font-black text-white">4. Website Analytics, Cookies &amp; Consent Mode</h2>
           <p className="text-slate-300">
-            We use **Vercel Web Analytics** to analyze traffic trends, visitor interactions, and overall website usability. This service measures:
+            We use <strong>Google Tag Manager (GTM)</strong>, <strong>Google Analytics 4 (GA4)</strong>, and <strong>Google Search Console</strong> to understand website traffic, page performance, and search visibility. Analytics scripts are loaded asynchronously and respect your cookie preferences via <strong>Google Consent Mode</strong>.
           </p>
           <ul className="list-disc pl-6 space-y-2 text-slate-300">
-            <li>Page visits and time spent on routes.</li>
-            <li>General traffic source referrers.</li>
-            <li>Anonymized website interactions (such as clicking demo links or starting the contact form).</li>
-            <li>Conversion events (such as successful form submissions or consultation clicks).</li>
+            <li><strong>What we measure:</strong> Page visits, client-side navigation, traffic sources, general geographic regions (country and city), device categories, service and portfolio engagement, and non-personal conversion actions (such as successful form submissions, WhatsApp clicks, phone clicks, email clicks, and consultation requests).</li>
+            <li><strong>Your consent controls:</strong> When you visit our website, you can choose <strong>Accept</strong>, <strong>Reject</strong>, or <strong>Manage Preferences</strong>. You can update or withdraw your consent at any time using the <strong>Cookie Preferences</strong> link in the website footer.</li>
+            <li><strong>No default ad personalization:</strong> Advertising storage and advertising personalization remain disabled by default unless you explicitly enable them in Manage Preferences.</li>
+            <li><strong>Zero personal information in analytics:</strong> Our tracking code strictly filters and blocks personal data. Your name, email address, phone number, company details, and enquiry message contents are never transmitted to Google Tag Manager or Google Analytics.</li>
           </ul>
-          <p className="text-slate-300">
-            <strong>Important:</strong> Our analytics configuration strictly enforces that no personal or identifying information (such as your name, email, phone number, company, or message contents) is sent to, or stored by, Vercel Web Analytics.
-          </p>
         </section>
 
         <section className="space-y-4">
           <h2 className="text-2xl font-black text-white">5. Data Sharing and Service Providers</h2>
           <p className="text-slate-300">
-            {SITE_CONFIG.companyName} does not sell, lease, or trade your personal information to third parties. We may share information only with trusted service providers necessary to operate our website and services, including:
+            {SITE_CONFIG.companyName} does not sell, lease, or trade your personal information to third parties. We share limited technical or operational data only with trusted service providers necessary to operate our website and respond to your requests, including:
           </p>
           <ul className="list-disc pl-6 space-y-2 text-slate-300">
-            <li><strong>Vercel:</strong> For hosting, cloud computing infrastructure, and anonymized web analytics.</li>
-            <li><strong>Resend:</strong> For processing transactional project emails.</li>
+            <li><strong>Google (Google Tag Manager, Google Analytics 4 &amp; Google Search Console):</strong> For aggregated, consent-respecting website measurement and search performance reporting.</li>
+            <li><strong>Resend:</strong> For processing transactional project enquiry emails and confirmations.</li>
           </ul>
         </section>
 

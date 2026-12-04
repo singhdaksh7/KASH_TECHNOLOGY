@@ -466,6 +466,8 @@ export interface PortfolioItem {
   mobileScreenshots?: PortfolioMediaAsset[];
   gallery: string[];
   displayOrder?: number;
+  featuredOnHomepage?: boolean;
+  featuredOrder?: number;
   videoUrl?: string;
   technologies: string[];
   services: string[];

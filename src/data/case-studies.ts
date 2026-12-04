@@ -2,15 +2,391 @@ import { CaseStudy } from "@/types/case-study";
 
 export interface ExtendedCaseStudy extends CaseStudy {
   subtitle: string;
+  industry?: string;
   status: "REAL PROJECT" | "STAGING" | "IN DEVELOPMENT" | "PROTOTYPE" | "CONCEPT";
   statusNote: string;
   coverImage: string;
   coverAlt: string;
   isPromotionalCover?: boolean;
   externalUrl?: string;
+  desktopScreenshots?: Array<{ url: string; alt: string; caption?: string }>;
+  mobileScreenshots?: Array<{ url: string; alt: string; caption?: string }>;
+  relatedServices?: Array<{ label: string; href: string }>;
 }
 
 export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
+  "icds-learning-platform": {
+    slug: "icds-learning-platform",
+    title: "ICDS Learning Platform",
+    subtitle: "Institute of Cosmetology & Dental Sciences",
+    industry: "Medical & Clinical Education",
+    category: "EdTech / LMS",
+    status: "REAL PROJECT",
+    statusNote:
+      "Live production teaching and learning platform operated by the Institute of Cosmetology & Dental Sciences (ICDS) for online masterclasses and clinical training.",
+    coverImage: "/images/projects/icds-cover.webp",
+    coverAlt: "ICDS online teaching and learning platform desktop and mobile showcase",
+    isPromotionalCover: false,
+    externalUrl: "https://icds.drtanuraghav.in",
+    desktopScreenshots: [
+      {
+        url: "/images/projects/screenshots/icds-desktop.webp",
+        alt: "ICDS Learning Platform live desktop homepage",
+        caption: "Live desktop landing page featuring featured masterclasses, course catalog navigation and student enrollment",
+      },
+    ],
+    mobileScreenshots: [
+      {
+        url: "/images/projects/screenshots/icds-mobile.webp",
+        alt: "ICDS Learning Platform live mobile homepage",
+        caption: "Responsive mobile learning portal designed for clinicians and students browsing on phones",
+      },
+    ],
+    relatedServices: [
+      { label: "Custom Software Development", href: "/custom-software-development" },
+      { label: "Website Development", href: "/website-development" },
+      { label: "E-commerce Development", href: "/ecommerce-development" },
+    ],
+    description:
+      "Launched online teaching and learning platform for the Institute of Cosmetology & Dental Sciences (founded by Dr. Tanu Raghav), enabling dental and aesthetics professionals to browse courses, enroll online and learn through structured video masterclasses.",
+    problem: [
+      "Specialists wanting to deliver structured dental and cosmetology training online often struggle with generic third-party course platforms that limit branding, course layouts and payment flows.",
+      "Prospective learners need a clear syllabus, instructor profile, course search and simple mobile-friendly enrollment before committing to a clinical masterclass.",
+    ],
+    solution: [
+      "Built and launched a custom teaching and learning platform tailored to ICDS's clinical training programs and visual identity.",
+      "Implemented course catalog pages, featured masterclass banners, online registration and payment flows, student account access and structured course content delivery.",
+    ],
+    features: [
+      { title: "Course Catalog & Search", description: "Organized course listings covering prosthodontics, implantology, cosmetology and clinical masterclasses." },
+      { title: "Pre-Recorded Video Masterclasses", description: "Dedicated learning experience for structured online clinical training modules." },
+      { title: "Student Accounts & Enrollment", description: "Direct sign-up, login and online enrollment workflows built for desktop and mobile." },
+      { title: "Instructor & Curriculum Pages", description: "Clear faculty credentials, FAQs, syllabus details and direct inquiry support." },
+    ],
+    architecture: [
+      { label: "Application Server", description: "Node.js and Express web application with server-rendered views and Prisma ORM." },
+      { label: "Database & Media", description: "MySQL 8.4 database with structured course storage and media management." },
+      { label: "Production Deployment", description: "Containerized Docker deployment behind Traefik HTTPS on icds.drtanuraghav.in." },
+    ],
+    security: [
+      "HTTPS encryption across all course and enrollment routes",
+      "Protected student authentication and server-side session handling",
+    ],
+    technologies: ["Node.js", "Express", "Prisma", "MySQL", "Docker", "Traefik"],
+    decisions: [
+      { title: "Owned LMS Platform", description: "Built a dedicated platform on the institute's own domain so ICDS controls branding, pricing and student relationships directly." },
+      { title: "Mobile-Ready Course Discovery", description: "Optimized course pages and enrollment buttons for working clinicians browsing between appointments." },
+    ],
+  },
+  "aadya-vocational": {
+    slug: "aadya-vocational",
+    title: "Aadya Vocational (Tushaqsa)",
+    subtitle: "Handcrafted Home Decor E-commerce Store",
+    industry: "Handcrafted Home Decor & Lifestyle",
+    category: "E-commerce",
+    status: "REAL PROJECT",
+    statusNote:
+      "Live production e-commerce website operated by Aadya Vocational for the Tushaqsa handcrafted home decor and lifestyle brand.",
+    coverImage: "/images/projects/aadya-vocational-cover.webp",
+    coverAlt: "Aadya Vocational Tushaqsa handcrafted home decor e-commerce storefront",
+    isPromotionalCover: false,
+    externalUrl: "https://aadyavocational.com",
+    desktopScreenshots: [
+      {
+        url: "/images/projects/screenshots/aadya-vocational-desktop.webp",
+        alt: "Aadya Vocational Tushaqsa live desktop storefront",
+        caption: "Live desktop storefront showcasing curated artisan home decor categories, search and seasonal drops",
+      },
+    ],
+    mobileScreenshots: [
+      {
+        url: "/images/projects/screenshots/aadya-vocational-mobile.webp",
+        alt: "Aadya Vocational Tushaqsa live mobile storefront",
+        caption: "Mobile-first browsing experience with circular category navigation, search and quick cart access",
+      },
+    ],
+    relatedServices: [
+      { label: "E-commerce Development", href: "/ecommerce-development" },
+      { label: "Website Development", href: "/website-development" },
+      { label: "SEO Services", href: "/seo-services" },
+    ],
+    description:
+      "Custom online store for Aadya Vocational's Tushaqsa brand, presenting handcrafted Indian home decor, dining accessories, bags, stationery and artisan pieces with responsive browsing, wishlist, cart and order tracking.",
+    problem: [
+      "Handcrafted decor brands rely heavily on photography and storytelling, which generic store themes often crowd with cluttered UI elements.",
+      "The team needed an easy way to manage product categories, crop product imagery cleanly and publish new artisan collections without slowing down mobile shoppers.",
+    ],
+    solution: [
+      "Built a custom React and Vite e-commerce storefront paired with a dedicated Node.js backend API and PostgreSQL database.",
+      "Designed warm editorial category browsing (Home Decor, Dining, Bags and Stationery, Dolls, Aura & Essence), product search, wishlist, cart, order tracking and admin catalog management with image cropping.",
+    ],
+    features: [
+      { title: "Visual Category & Collection Discovery", description: "Clean category bubbles, hero banners and new-drop highlights built around artisan photography." },
+      { title: "Search, Wishlist & Shopping Cart", description: "Fast product lookup, saved favorites and straightforward checkout flows." },
+      { title: "Order Tracking & Customer Accounts", description: "Self-service order tracking, return policies and account management." },
+      { title: "Admin Catalog & Image Cropping", description: "Built-in catalog management tools with image cropping and automated sitemap generation." },
+    ],
+    architecture: [
+      { label: "Frontend Storefront", description: "React 19, Vite, React Router and Tailwind CSS served via Nginx." },
+      { label: "Backend API", description: "Dedicated Node.js API container handling products, orders and customer accounts." },
+      { label: "Database & Deployment", description: "PostgreSQL database deployed via Docker Compose with HTTPS routing on aadyavocational.com." },
+    ],
+    security: [
+      "HTML sanitization via DOMPurify on dynamic content",
+      "HTTPS encryption across storefront and API endpoints",
+    ],
+    technologies: ["React 19", "Vite", "Tailwind CSS", "Node.js", "PostgreSQL", "Docker", "Nginx"],
+    decisions: [
+      { title: "Photography-First Storefront", description: "Kept navigation and typography restrained so handcrafted product photography leads the shopping experience." },
+      { title: "Automated Sitemap & SEO Setup", description: "Added pre-build sitemap generation and structured metadata so collections stay discoverable." },
+    ],
+  },
+  "dr-tanu-raghav": {
+    slug: "dr-tanu-raghav",
+    title: "Dr. Tanu Raghav Clinic",
+    subtitle: "Dantveda Dental, Hair & Skin Clinic Website",
+    industry: "Dental, Cosmetology & Healthcare",
+    category: "Healthcare Website",
+    status: "REAL PROJECT",
+    statusNote:
+      "Live production clinical website for Dr. Tanu Raghav (MDS Prosthodontist & Implantologist) at Dantveda Dental, Hair & Skin Clinic in Meerut.",
+    coverImage: "/images/projects/dr-tanu-raghav-cover.webp",
+    coverAlt: "Dr. Tanu Raghav Dantveda clinic live website on desktop and mobile",
+    isPromotionalCover: false,
+    externalUrl: "https://drtanuraghav.in",
+    desktopScreenshots: [
+      {
+        url: "/images/projects/screenshots/dr-tanu-raghav-desktop.webp",
+        alt: "Dr. Tanu Raghav live desktop website",
+        caption: "Live desktop clinic homepage featuring appointment booking, clinic hours, address and treatment navigation",
+      },
+    ],
+    mobileScreenshots: [
+      {
+        url: "/images/projects/screenshots/dr-tanu-raghav-mobile.webp",
+        alt: "Dr. Tanu Raghav live mobile website",
+        caption: "Mobile-friendly clinical layout with direct phone link, clinic timings and dual links to clinic and ICDS courses",
+      },
+    ],
+    relatedServices: [
+      { label: "Website Development", href: "/website-development" },
+      { label: "SEO Services", href: "/seo-services" },
+      { label: "Digital Marketing", href: "/digital-marketing" },
+    ],
+    description:
+      "Official clinical website for Dr. Tanu Raghav (MDS Prosthodontist & Implantologist, Founder of ICDS), serving patients at Dantveda Dental, Hair & Skin Clinic in Meerut with treatment guides, gallery and direct appointment booking.",
+    problem: [
+      "Patients looking for specialized prosthodontic, dental implant, skin or hair care in Meerut needed a trustworthy website presenting Dr. Tanu Raghav's qualifications, treatments, clinic hours and direct booking options.",
+      "The website also needed to bridge clinical patients and practitioners interested in ICDS training courses without confusing either audience.",
+    ],
+    solution: [
+      "Built and deployed a clear, responsive healthcare website with dedicated sections for Dantveda Dental, Hair & Skin Clinic and links to the Institute of Cosmetology & Dental Sciences (ICDS).",
+      "Included structured treatment menus, clinic timings, direct phone/appointment buttons, photo gallery and a built-in content manager for easy updates.",
+    ],
+    features: [
+      { title: "Dental, Skin & Hair Treatment Guides", description: "Organized pages covering prosthodontics, implants, skin treatments and hair procedures." },
+      { title: "Direct Appointment & Contact Flows", description: "Prominent clinic phone number, hours, location details and booking form." },
+      { title: "Clinic & Institute Navigation", description: "Clear separation between patient clinic services and ICDS practitioner training." },
+      { title: "Built-In Content Manager", description: "Admin interface allowing clinic staff to update gallery images, treatments and notices." },
+    ],
+    architecture: [
+      { label: "Web Application", description: "PHP web platform with custom content manager and PHPMailer inquiry routing." },
+      { label: "Database & Hosting", description: "MySQL 8.4 database running in Docker containers behind HTTPS on drtanuraghav.in." },
+    ],
+    security: [
+      "HTTPS encryption across all clinical pages and inquiry forms",
+      "Automated daily database backups on the host server",
+    ],
+    technologies: ["PHP", "MySQL", "HTML5", "CSS3", "JavaScript", "Docker"],
+    decisions: [
+      { title: "Immediate Appointment Visibility", description: "Placed clinic address, hours, phone number and appointment button directly in the header for mobile patients." },
+      { title: "Dual Audience Routing", description: "Provided clean top-level links separating Dantveda Clinic services from ICDS professional courses." },
+    ],
+  },
+  "greenkart-plants": {
+    slug: "greenkart-plants",
+    title: "GreenKart Plants",
+    subtitle: "Plant & Gardening E-commerce Store",
+    industry: "Horticulture & Gardening Retail",
+    category: "E-commerce",
+    status: "STAGING",
+    statusNote:
+      "Full-stack e-commerce storefront and admin backend deployed on staging infrastructure (public domain cutover pending DNS alignment). Screenshots are captured directly from the live application.",
+    coverImage: "/images/projects/greenkart-cover.webp",
+    coverAlt: "GreenKart Plants online store desktop and mobile storefront",
+    isPromotionalCover: false,
+    desktopScreenshots: [
+      {
+        url: "/images/projects/screenshots/greenkart-desktop.webp",
+        alt: "GreenKart Plants desktop storefront",
+        caption: "Desktop plant and gardening storefront with category navigation, search bar and seasonal hero banners",
+      },
+    ],
+    mobileScreenshots: [
+      {
+        url: "/images/projects/screenshots/greenkart-mobile.webp",
+        alt: "GreenKart Plants mobile storefront",
+        caption: "Mobile storefront with category carousel, product search, wishlist and cart",
+      },
+    ],
+    relatedServices: [
+      { label: "E-commerce Development", href: "/ecommerce-development" },
+      { label: "Website Development", href: "/website-development" },
+      { label: "Digital Marketing", href: "/digital-marketing" },
+    ],
+    description:
+      "Dedicated online store for live plants, seeds, pots, planters, organic fertilizers and gardening accessories, built with category browsing, search, coupons, cart checkout and an admin catalog dashboard.",
+    problem: [
+      "Plant and gardening retailers sell diverse items—from live saplings and seasonal seeds to ceramic planters and soil mixes—requiring clean category filtering and simple mobile ordering.",
+      "The business needed flexible support for Cash on Delivery at launch while staying ready to enable Razorpay online payments.",
+    ],
+    solution: [
+      "Engineered a full-stack workspace with a React/Vite storefront, Node.js/Express API and MySQL database.",
+      "Implemented category navigation (Soil & Fertilizers, Pots & Planters, Gardening Accessories, Seeds, Outdoor & Decor), coupon discounts, wishlist, customer accounts, Cash on Delivery checkout and an admin management panel.",
+    ],
+    features: [
+      { title: "Plant & Gardening Category Storefront", description: "Dedicated browsing for plants, seeds, planters, fertilizers and tools with quick search." },
+      { title: "Cart, Wishlist & Coupon Engine", description: "Full shopping cart, saved wishlist items and configurable promo codes." },
+      { title: "Flexible Checkout (COD + Razorpay Ready)", description: "Streamlined Cash on Delivery checkout architected for seamless Razorpay activation." },
+      { title: "Admin Product & Order Panel", description: "Manage catalog inventory, pricing, banners and incoming customer orders." },
+    ],
+    architecture: [
+      { label: "Client Storefront", description: "React + Vite + Tailwind CSS responsive e-commerce single-page application." },
+      { label: "Server API", description: "Node.js REST API with automated Vitest unit test coverage." },
+      { label: "Database & Deployment", description: "MySQL 8 database deployed via Docker Compose." },
+    ],
+    security: [
+      "Role-separated customer and admin authentication",
+      "Server-side coupon and order total validation",
+    ],
+    technologies: ["React", "TypeScript", "Vite", "Node.js", "MySQL", "Docker", "Vitest"],
+    decisions: [
+      { title: "Phased Payment Activation", description: "Designed checkout to launch reliably with Cash on Delivery while keeping Razorpay integration plug-and-play." },
+      { title: "Visual Category Discovery", description: "Added visual category circles and quick search so home gardeners find seeds, soil and pots in seconds." },
+    ],
+  },
+  "nims-medical-portal": {
+    slug: "nims-medical-portal",
+    title: "NIMS / Central Council of Electropathy",
+    subtitle: "Institutional Medical Council Portal & CMS",
+    industry: "Medical Education & Accreditation",
+    category: "Institutional Portal & CMS",
+    status: "STAGING",
+    statusNote:
+      "Deployed institutional portal and CMS undergoing final client content updates prior to public domain launch. Screenshots are captured directly from the deployed public portal interface.",
+    coverImage: "/images/projects/nims-portal-cover.webp",
+    coverAlt: "NIMS Central Council of Electropathy bilingual portal on desktop and mobile",
+    isPromotionalCover: false,
+    desktopScreenshots: [
+      {
+        url: "/images/projects/screenshots/nims-portal-desktop.webp",
+        alt: "NIMS Central Council of Electropathy desktop portal",
+        caption: "Bilingual institutional homepage with accessibility font controls, news ticker, circulars and registration links",
+      },
+    ],
+    mobileScreenshots: [
+      {
+        url: "/images/projects/screenshots/nims-portal-mobile.webp",
+        alt: "NIMS Central Council of Electropathy mobile portal",
+        caption: "Mobile institutional layout providing clear access to notices, downloads and registration gateways",
+      },
+    ],
+    relatedServices: [
+      { label: "Website Development", href: "/website-development" },
+      { label: "Custom Software Development", href: "/custom-software-development" },
+      { label: "SEO Services", href: "/seo-services" },
+    ],
+    description:
+      "Bilingual institutional portal and custom CMS built for NIMS / Central Council of Electropathy featuring multi-level navigation, public circulars, downloadable PDF forms, a media library and separate registration gateways for students, doctors and colleges.",
+    problem: [
+      "Accreditation and council portals require structured public notices, downloadable PDF forms, accessibility controls and multi-department navigation that non-technical administrators can update daily.",
+      "Applicant registration records and uploaded documents for students, doctors and colleges must stay strictly private and auditable.",
+    ],
+    solution: [
+      "Built a full-featured Next.js, Prisma and PostgreSQL institutional portal with a dedicated admin CMS.",
+      "Added bilingual header branding, accessibility font-size controls (A-/A/A+), announcement ticker, rich-text page editor (TipTap), downloadable PDF forms directory, media library and isolated private storage for applicant documents.",
+    ],
+    features: [
+      { title: "Bilingual Institutional Header & Accessibility", description: "English/Hindi council branding, multi-level flyout navigation and built-in font-size controls." },
+      { title: "Public Notices, Circulars & Ticker", description: "Admin-managed announcements ticker and categorized circulars/orders with PDF attachments." },
+      { title: "Downloadable Forms & Media Library", description: "Categorized PDF forms portal with preview, direct download and centralized asset management." },
+      { title: "Role Registration Gateways", description: "Separate portals and structured admin tables with CSV export for students, doctors and colleges." },
+    ],
+    architecture: [
+      { label: "Web & CMS Platform", description: "Next.js App Router application with TipTap rich-text editor and drag-and-drop navigation management." },
+      { label: "Database & Private Storage", description: "PostgreSQL with Prisma ORM; public media served separately from private authenticated applicant documents." },
+    ],
+    security: [
+      "Private applicant documents stored outside public web roots and gated by authenticated role checks",
+      "Role-separated admin, student and doctor login portals",
+    ],
+    technologies: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "TipTap", "Tailwind CSS", "Docker"],
+    decisions: [
+      { title: "Private vs Public Storage Separation", description: "Stored public forms and banners separately from confidential applicant uploads to prevent accidental public exposure." },
+      { title: "Self-Service Institutional CMS", description: "Gave council staff direct control over notices, PDF forms, banners and navigation without developer involvement." },
+    ],
+  },
+  "digitalclik-cms": {
+    slug: "digitalclik-cms",
+    title: "DigitalClik CMS",
+    subtitle: "Database-Driven Agency Website & CMS",
+    industry: "Digital Marketing & Agency Services",
+    category: "Custom CMS & Web Platform",
+    status: "STAGING",
+    statusNote:
+      "Complete custom agency website and PostgreSQL-backed CMS deployed on staging ahead of public domain switchover. Screenshots are captured directly from the live staging web interface.",
+    coverImage: "/images/projects/digitalclik-cms-cover.webp",
+    coverAlt: "DigitalClik CMS agency website on desktop and mobile",
+    isPromotionalCover: false,
+    desktopScreenshots: [
+      {
+        url: "/images/projects/screenshots/digitalclik-cms-desktop.webp",
+        alt: "DigitalClik CMS desktop website",
+        caption: "Responsive agency website driven by a custom PostgreSQL CMS with service showcases and lead capture",
+      },
+    ],
+    mobileScreenshots: [
+      {
+        url: "/images/projects/screenshots/digitalclik-cms-mobile.webp",
+        alt: "DigitalClik CMS mobile website",
+        caption: "Mobile agency homepage optimized for fast reading and project inquiries",
+      },
+    ],
+    relatedServices: [
+      { label: "Website Development", href: "/website-development" },
+      { label: "Custom Software Development", href: "/custom-software-development" },
+      { label: "SEO Services", href: "/seo-services" },
+    ],
+    description:
+      "Database-driven agency website and custom CMS built for DigitalClik, combining a fast responsive public frontend with a hardened admin panel featuring rich-text editing, media library, lead inbox and role-based access control.",
+    problem: [
+      "Growing agencies need full control over service pages, portfolio entries, media assets and incoming leads without paying ongoing SaaS CMS fees or waiting on code deployments for copy edits.",
+      "Admin panels managing client leads and website content require strong session security and clear audit trails.",
+    ],
+    solution: [
+      "Built a dedicated React + Vite frontend backed by an Express API, Prisma ORM and PostgreSQL database.",
+      "Implemented a TipTap rich-text CMS, S3-compatible media library, lead management inbox, RBAC roles (Super Admin, Admin, Editor) and refresh-token rotation with reuse detection.",
+    ],
+    features: [
+      { title: "Dynamic Page & Service CMS", description: "Edit public pages, services and media blocks from an organized admin workspace." },
+      { title: "TipTap Rich-Text & Media Library", description: "Visual formatting, drag-and-drop ordering and centralized image uploads." },
+      { title: "Lead Management & Audit Logging", description: "Capture public website inquiries directly into the admin inbox with activity logs." },
+      { title: "Hardened Auth & RBAC", description: "Short-lived access tokens, rotating refresh tokens and role-based access controls." },
+    ],
+    architecture: [
+      { label: "Public & Admin Frontend", description: "React and Vite single-page application styled around DigitalClik's brand system." },
+      { label: "API & Database", description: "Node.js/Express TypeScript backend with PostgreSQL, Prisma ORM and S3 storage." },
+    ],
+    security: [
+      "15-minute access tokens with 7-day refresh token rotation and reuse detection",
+      "Server-side RBAC (SUPER_ADMIN, ADMIN, EDITOR) and sanitized HTML rendering",
+    ],
+    technologies: ["React", "Vite", "TypeScript", "Express", "PostgreSQL", "Prisma", "TipTap", "Docker"],
+    decisions: [
+      { title: "Separate CMS from CRM", description: "Kept the public marketing website and CMS cleanly decoupled from the internal DigitalClik CRM so marketing updates never impact agency operations." },
+      { title: "Built-In Security Hardening", description: "Implemented token rotation and audit logging from day one for safe multi-editor publishing." },
+    ],
+  },
   fuelops: {
     slug: "fuelops",
     title: "FuelOps",
@@ -156,15 +532,22 @@ export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
   },
   digitalclik: {
     slug: "digitalclik",
-    title: "DigitalClik CRM & ERP",
-    subtitle: "Agency CRM & Operations Platform",
-    category: "CRM / ERP",
-    status: "STAGING",
+    title: "DigitalClik CRM",
+    subtitle: "Multi-Tenant Agency CRM & Operations",
+    industry: "Digital Agencies & B2B Services",
+    category: "Custom CRM & ERP",
+    status: "REAL PROJECT",
     statusNote:
-      "Multi-tenant agency CRM and operations platform in active staging with real PostgreSQL, Redis/BullMQ worker and S3 storage.",
+      "Live production multi-tenant agency CRM deployed at crm.digitalclik.in with PostgreSQL, Redis/BullMQ background worker and S3 storage. Showcase cover is illustrative to protect client workspace data.",
     coverImage: "/images/projects/digitalclik-cover.webp",
-    coverAlt: "DigitalClik CRM and ERP unified agency management dashboard",
+    coverAlt: "DigitalClik CRM unified agency management dashboard showcase",
     isPromotionalCover: true,
+    externalUrl: "https://crm.digitalclik.in",
+    relatedServices: [
+      { label: "Custom Software Development", href: "/custom-software-development" },
+      { label: "CRM Development", href: "/crm-development" },
+      { label: "ERP Development", href: "/erp-development" },
+    ],
     description:
       "A multi-tenant agency management platform bringing clients, packages, team tasks, social posting verification, website projects, invoicing, payments, expenses and a client portal into one workspace.",
     problem: [
@@ -298,14 +681,18 @@ export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
     slug: "dr-ratna-saxena-ivf",
     title: "Dr. Ratna Saxena IVF",
     subtitle: "Fertility Clinic Website",
+    industry: "Healthcare & Fertility Care",
     category: "Healthcare Website",
     status: "REAL PROJECT",
     statusNote:
-      "Live production website serving patients in Meerut and surrounding areas.",
+      "Completed healthcare website developed for Dr. Ratna Saxena IVF & Infertility Center in Meerut with service guides and consultation booking.",
     coverImage: "/images/projects/ratna-ivf-cover.webp",
-    coverAlt: "Live homepage screenshot of Dr. Ratna Saxena IVF & Infertility Center website",
+    coverAlt: "Homepage screenshot of Dr. Ratna Saxena IVF & Infertility Center website",
     isPromotionalCover: false,
-    externalUrl: "https://drratnasaxenaivf.com",
+    relatedServices: [
+      { label: "Website Development", href: "/website-development" },
+      { label: "SEO Services", href: "/seo-services" },
+    ],
     description:
       "A calm, clear healthcare website for Dr. Ratna Saxena IVF & Infertility Center in Meerut, helping patients review treatments, doctor qualifications and book consultations easily.",
     problem: [

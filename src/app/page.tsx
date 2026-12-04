@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 import { HomePage } from "@/components/home/HomePage";
+import { getFeaturedHomepageProjects } from "@/lib/cms";
+import { toPortfolioCard } from "@/lib/cms/portfolio-cards";
 
 const baseMetadata: Metadata = {
   title: {
@@ -27,9 +29,14 @@ const baseMetadata: Metadata = {
   },
 };
 
+async function HomePageWithCmsPortfolio() {
+  const featured = await getFeaturedHomepageProjects(6);
+  return <HomePage featuredProjects={featured.map((p) => toPortfolioCard(p, true))} />;
+}
+
 // CMS progressive migration: a published CMS home page wins; otherwise the approved redesigned homepage
-// (components/home/HomePage.tsx, unchanged) renders.
-const cmsRoute = createCmsRoute({ path: "/", pageType: "home", Fallback: HomePage, metadata: baseMetadata });
+// backed by single-source-of-truth CMS portfolio records renders.
+const cmsRoute = createCmsRoute({ path: "/", pageType: "home", Fallback: HomePageWithCmsPortfolio, metadata: baseMetadata });
 export const generateMetadata = cmsRoute.generateMetadata;
 export const revalidate = 60;
 export default cmsRoute.Page;

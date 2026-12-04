@@ -6,6 +6,7 @@ import { ProcessSteps } from "@/components/sections/ProcessSteps";
 import { WhyChooseUs } from "@/components/sections/WhyChooseUs";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsShowcase";
 import { Container } from "@/components/ui/Container";
 import { Cpu, Database, Network, ShieldCheck, Cog, LineChart } from "lucide-react";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
@@ -131,6 +132,14 @@ function CustomSoftwareDevelopmentPage() {
 
       {/* Why Choose Us */}
       <WhyChooseUs />
+
+      {/* Relevant Custom Software Projects */}
+      <ServiceProjectsShowcase
+        slugs={["digitalclik", "digitalclik-cms", "icds-learning-platform", "nims-medical-portal"]}
+        badge="CUSTOM PLATFORMS"
+        title="Custom Software, CRM & Learning Platforms"
+        description="Multi-tenant CRMs, database-driven CMS platforms, institutional portals and online teaching systems."
+      />
 
       {/* FAQs */}
       <FaqAccordion />

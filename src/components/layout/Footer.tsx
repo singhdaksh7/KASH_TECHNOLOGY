@@ -6,6 +6,7 @@ import { FALLBACK_FOOTER } from "@/lib/cms/fallback-content";
 import { safeHref } from "@/lib/cms/url-safety";
 import type { FooterConfig } from "@/lib/cms/types";
 import { SocialIcon } from "@/components/ui/SocialIcon";
+import { CookiePreferencesButton } from "@/components/analytics/CookieConsentBanner";
 
 interface FooterProps {
   /** CMS footer config. Omitted → approved static footer (FALLBACK_FOOTER). */
@@ -184,13 +185,14 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
         {/* Legal & Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#4B5563]">
           <p>{config.copyright}</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             <Link href="/privacy" className="hover:text-[#FF5A00] transition-colors">
               Privacy Policy
             </Link>
             <Link href="/terms" className="hover:text-[#FF5A00] transition-colors">
               Terms of Service
             </Link>
+            <CookiePreferencesButton />
             <Link href="/sitemap.xml" className="hover:text-[#FF5A00] transition-colors">
               Sitemap
             </Link>

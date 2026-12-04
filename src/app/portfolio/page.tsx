@@ -13,7 +13,7 @@ const baseMetadata: Metadata = {
 /** The project grid is fed by the CMS (admin Portfolio); with no CMS data it is the approved static list. */
 async function PortfolioWithData() {
   const projects = await getPortfolioProjects();
-  return <PortfolioPage projects={projects.map(toPortfolioCard)} />;
+  return <PortfolioPage projects={projects.map((p) => toPortfolioCard(p))} />;
 }
 
 const cmsRoute = createCmsRoute({ path: "/portfolio", pageType: "page", Fallback: PortfolioWithData, metadata: baseMetadata });

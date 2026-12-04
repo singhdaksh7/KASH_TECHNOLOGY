@@ -5,7 +5,7 @@ import { ContactFormValues, PROJECT_TYPES, ESTIMATED_BUDGETS, ContactResponse } 
 import { validateContactForm } from "@/lib/contact-validation";
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { useConsultation } from "@/components/conversion/ConsultationContext";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackLeadGenerated } from "@/lib/analytics";
 import {
   getBrowserName,
   getDeviceType,
@@ -167,17 +167,10 @@ export function ContactForm() {
 
       if (data.success) {
         setSuccess(true);
-        trackEvent("contact_form_submitted", {
-          project_type: submissionData.projectType || "Other",
-          budget_range: submissionData.estimatedBudget || "Exploring options",
-          consultation: isConsultationSelected,
-          lead_source: finalLeadSource,
-          landing_page: submissionData.landingPage || "/",
-          traffic_source: submissionData.trafficSource || "Direct",
-        });
-        trackEvent("contact_form_submit", {
-          project_type: submissionData.projectType || "Other",
-          lead_source: finalLeadSource,
+        trackLeadGenerated({
+          formName: "project_enquiry_form",
+          serviceName: submissionData.projectType || "Other",
+          leadSource: finalLeadSource,
         });
         
         const newRef = generateReferenceId();

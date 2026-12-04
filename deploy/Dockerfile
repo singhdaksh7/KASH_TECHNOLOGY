@@ -4,7 +4,7 @@
 FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 MEDIA_DIR=/data/media PORT=3000 HOSTNAME=0.0.0.0
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 MEDIA_DIR=/data/media PORT=3000 HOSTNAME=0.0.0.0 NEXT_PUBLIC_GTM_ID=GTM-53MSFJ3X
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY prisma ./prisma

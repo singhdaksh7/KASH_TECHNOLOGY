@@ -6,6 +6,7 @@ import { TechStackStrip } from "@/components/sections/TechStackStrip";
 import { WhyChooseUs } from "@/components/sections/WhyChooseUs";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsShowcase";
 import { Container } from "@/components/ui/Container";
 import { CheckCircle2 } from "lucide-react";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
@@ -226,6 +227,14 @@ function ServicePage() {
           </div>
         </Container>
       </section>
+
+      {/* Relevant E-commerce Projects */}
+      <ServiceProjectsShowcase
+        slugs={["greenkart-plants", "aadya-vocational", "mapango-pizza"]}
+        badge="E-COMMERCE WORK"
+        title="E-commerce Platforms We've Built"
+        description="Verified online stores and ordering platforms built for retail, lifestyle and food brands."
+      />
 
       {/* 7. FAQs */}
       <FaqAccordion

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Send, Loader2, CheckCircle2, AlertCircle, Phone, Mail, MapPin, Calendar, MessageSquare } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/constants";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackLeadGenerated } from "@/lib/analytics";
 
 interface FieldErrors {
   fullName?: string;
@@ -91,7 +91,11 @@ export function ContactFormCard() {
       if (res.ok && data.success) {
         setSuccess(true);
         setHasSubmitted(true);
-        trackEvent("contact_form_submit", { service: formData.serviceInterested });
+        trackLeadGenerated({
+          formName: "contact_form_card",
+          serviceName: formData.serviceInterested || "General Enquiry",
+          leadSource: "contact_form_card",
+        });
         setFormData({
           fullName: "",
           email: "",

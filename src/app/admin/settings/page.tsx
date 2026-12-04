@@ -101,12 +101,12 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
   },
   {
     title: "INTEGRATIONS",
-    description: "Third-party services, analytics, spam protection, and media storage.",
+    description: "Third-party services, analytics, tag manager, search console, spam protection, and media storage.",
     items: [
       {
-        title: "Connected Services",
-        description: "Resend, Google Analytics 4, Search Console, Turnstile, and Cloud storage.",
-        href: "/admin/integrations",
+        title: "Integrations & Analytics",
+        description: "Google Tag Manager (GTM), GA4 Measurement & Data API, Search Console, conversion tracking, and Resend.",
+        href: "/admin/settings/integrations",
         icon: Cable,
       },
     ],

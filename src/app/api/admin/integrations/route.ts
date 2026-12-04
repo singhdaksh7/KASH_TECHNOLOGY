@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db/prisma";
 import { admin } from "@/lib/server/api";
 import { ok } from "@/lib/server/http";
 import { getEmailConfig } from "@/lib/email/provider";
+import { resolveServerAnalyticsConfig } from "@/lib/server/analytics-settings";
 
 export interface IntegrationStatus {
   id: string;
@@ -55,33 +56,76 @@ export const GET = admin("settings.view", async () => {
     docsUrl: "https://resend.com/docs",
   };
 
-  // 2. Google Analytics (GA4)
-  const gaId = process.env.NEXT_PUBLIC_GA_ID || process.env.GA_MEASUREMENT_ID;
+  // 2. Google Tag Manager, Google Analytics 4, and Google Search Console (DB + env resolved)
+  const analyticsCfg = await resolveServerAnalyticsConfig();
+
+  const gtmStatus: IntegrationStatus = {
+    id: "google_tag_manager",
+    name: "Google Tag Manager",
+    category: "Analytics & Search",
+    description: "Central tag container managing GA4, conversion triggers, and Consent Mode v2 across public pages.",
+    configured: Boolean(analyticsCfg.gtmContainerId),
+    status: !analyticsCfg.gtmContainerId
+      ? "NOT_CONFIGURED"
+      : analyticsCfg.enabled
+        ? "HEALTHY"
+        : "WARNING",
+    nonSecretConfig: {
+      containerId: analyticsCfg.gtmContainerId || "not set",
+      source: analyticsCfg.gtmSource,
+      trackingEnabled: analyticsCfg.enabled ? "Active on production" : "Disabled in Settings",
+      ga4ViaGtm: analyticsCfg.ga4ManagedViaGtm ? "Yes (no duplicate direct GA4)" : "No",
+    },
+    docsUrl: "https://tagmanager.google.com/",
+  };
+
   const gaStatus: IntegrationStatus = {
     id: "google_analytics",
     name: "Google Analytics 4",
     category: "Analytics & Search",
-    description: "Web traffic measurement, event tracking, and attribution telemetry.",
-    configured: !!gaId,
-    status: gaId ? "HEALTHY" : "NOT_CONFIGURED",
+    description: "Web traffic measurement, key events, and GA4 Data API reporting inside Admin → Analytics.",
+    configured: Boolean(
+      analyticsCfg.ga4MeasurementId ||
+      (analyticsCfg.gtmContainerId && analyticsCfg.ga4ManagedViaGtm) ||
+      analyticsCfg.ga4PropertyId,
+    ),
+    status:
+      analyticsCfg.credentials && analyticsCfg.ga4PropertyId
+        ? "HEALTHY"
+        : analyticsCfg.gtmContainerId || analyticsCfg.ga4MeasurementId
+          ? "WARNING"
+          : "NOT_CONFIGURED",
     nonSecretConfig: {
-      measurementId: gaId ? `${gaId.slice(0, 4)}••••${gaId.slice(-3)}` : "not set",
+      deliveryMode:
+        analyticsCfg.gtmContainerId && analyticsCfg.ga4ManagedViaGtm
+          ? `Managed via GTM (${analyticsCfg.gtmContainerId})`
+          : analyticsCfg.ga4MeasurementId
+            ? "Direct gtag.js"
+            : "Not configured",
+      measurementId: analyticsCfg.ga4MeasurementId || "configured in GTM",
+      propertyId: analyticsCfg.ga4PropertyId || "not set (required for Admin dashboard)",
+      dataApiCredentials: analyticsCfg.credentials ? analyticsCfg.credentials.client_email : "not configured",
     },
     docsUrl: "https://developers.google.com/analytics",
   };
 
-  // 3. Google Search Console
-  const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
   const gscStatus: IntegrationStatus = {
     id: "google_search_console",
     name: "Google Search Console",
     category: "Analytics & Search",
-    description: "Search indexing telemetry, sitemap discovery, and crawl verification.",
-    configured: !!gscVerification,
-    status: gscVerification ? "HEALTHY" : "NOT_CONFIGURED",
+    description: "Search impressions, clicks, keyword rankings, sitemap submission, and domain verification.",
+    configured: Boolean(analyticsCfg.gscProperty || analyticsCfg.gscVerificationToken),
+    status:
+      analyticsCfg.credentials && analyticsCfg.gscProperty
+        ? "HEALTHY"
+        : analyticsCfg.gscVerificationToken || analyticsCfg.gscProperty
+          ? "WARNING"
+          : "NOT_CONFIGURED",
     nonSecretConfig: {
-      siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://www.kash-technology.com",
-      verificationTagConfigured: !!gscVerification,
+      property: analyticsCfg.gscProperty || "not set",
+      sitemapUrl: "https://kash-technology.com/sitemap.xml",
+      htmlVerificationMeta: analyticsCfg.gscVerificationToken ? "Configured" : "Prefer DNS TXT",
+      apiCredentials: analyticsCfg.credentials ? analyticsCfg.credentials.client_email : "not configured",
     },
     docsUrl: "https://search.google.com/search-console",
   };
@@ -147,9 +191,10 @@ export const GET = admin("settings.view", async () => {
 
   return ok({
     items: [
-      resendStatus,
+      gtmStatus,
       gaStatus,
       gscStatus,
+      resendStatus,
       storageStatus,
       turnstileStatus,
       metaStatus,
