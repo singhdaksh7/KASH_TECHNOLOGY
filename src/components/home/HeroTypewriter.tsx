@@ -10,7 +10,7 @@ interface HeroTypewriterProps {
 const STEP1_LINE1 = "We build digital products";
 const STEP1_LINE2 = "that move businesses forward.";
 const STEP2_TEXT =
-  "KASH Technology is an integrated studio combining custom software engineering, premium creative content, and performance acquisition under one roof.";
+  "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing.";
 const STEP2_WORDS = STEP2_TEXT.split(" ");
 
 function subscribeReducedMotion(callback: () => void) {
@@ -149,13 +149,13 @@ export function HeroTypewriter({ onSequenceComplete }: HeroTypewriterProps) {
         className="text-4xl sm:text-6xl md:text-7xl lg:text-[78px] font-extrabold tracking-tight leading-[1.12] sm:leading-[1.08] text-[#0B0B0F] max-w-4xl mx-auto text-center"
         aria-label="We build digital products that move businesses forward."
       >
-        <span className="block text-center" aria-hidden="true">
+        <span className="block text-center">
           {/* Line 1: We build digital products */}
           <span className="relative block text-[#0B0B0F]">
-            {/* Space reservation */}
-            <span className="invisible opacity-0 select-none">{STEP1_LINE1}</span>
+            {/* Semantic text + space reservation (present once in SSR HTML) */}
+            <span className="opacity-0 select-none pointer-events-none">{STEP1_LINE1} </span>
             {/* Typing overlay */}
-            <span className="absolute inset-x-0 top-0 text-center whitespace-normal">
+            <span className="absolute inset-x-0 top-0 text-center whitespace-normal" aria-hidden="true">
               {STEP1_LINE1.slice(0, effectiveLine1Count)}
               {cursorVisible && activeCursorTarget === "line1" && (
                 <span className="inline-block ml-1 w-[3px] h-[0.88em] align-middle bg-[#FF5A00] animate-pulse" />
@@ -165,10 +165,10 @@ export function HeroTypewriter({ onSequenceComplete }: HeroTypewriterProps) {
 
           {/* Line 2: that move businesses forward. */}
           <span className="relative block text-[#FF5A00]">
-            {/* Space reservation */}
-            <span className="invisible opacity-0 select-none">{STEP1_LINE2}</span>
+            {/* Semantic text + space reservation (present once in SSR HTML) */}
+            <span className="opacity-0 select-none pointer-events-none">{STEP1_LINE2}</span>
             {/* Typing overlay */}
-            <span className="absolute inset-x-0 top-0 text-center whitespace-normal">
+            <span className="absolute inset-x-0 top-0 text-center whitespace-normal" aria-hidden="true">
               {STEP1_LINE2.slice(0, effectiveLine2Count)}
               {cursorVisible && activeCursorTarget === "line2" && (
                 <span className="inline-block ml-1 w-[3px] h-[0.88em] align-middle bg-[#FF5A00] animate-pulse" />
@@ -185,8 +185,8 @@ export function HeroTypewriter({ onSequenceComplete }: HeroTypewriterProps) {
         className="text-lg sm:text-xl text-[#4B5563] max-w-2xl mx-auto text-center leading-relaxed font-normal relative"
         aria-label={STEP2_TEXT}
       >
-        {/* Space reservation */}
-        <span className="invisible opacity-0 select-none" aria-hidden="true">
+        {/* Semantic text + space reservation (present once in SSR HTML) */}
+        <span className="opacity-0 select-none pointer-events-none">
           {STEP2_TEXT}
         </span>
 

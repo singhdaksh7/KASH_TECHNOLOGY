@@ -20,6 +20,9 @@ const seoSchema = z.object({
   title: z.string().max(300), metaDescription: z.string().max(500), slug: z.string().max(200), canonicalUrl: z.string().max(2048),
   focusKeyword: z.string().max(200), secondaryKeywords: z.string().max(500), ogTitle: z.string().max(300), ogDescription: z.string().max(500),
   ogImage: z.string().max(2048), twitterImage: z.string().max(2048).optional(), index: z.boolean(), follow: z.boolean(),
+  searchIntent: z.enum(["Informational", "Commercial", "Transactional", "Navigational"]).optional(),
+  targetLocation: z.string().max(200).optional(),
+  schemaType: z.enum(["WebPage", "Service", "Article", "FAQ", "LocalBusiness", "Organization"]).optional(),
 });
 const saveSchema = z.object({
   title: z.string().trim().min(1).max(200),

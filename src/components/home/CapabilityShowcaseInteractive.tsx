@@ -2,9 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { 
-  ArrowRight
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 
 export function CapabilityShowcaseInteractive() {
@@ -14,62 +12,62 @@ export function CapabilityShowcaseInteractive() {
     build: {
       key: "build",
       title: "BUILD",
-      subtitle: "Engineering & Architecture",
-      headline: "Scalable web platforms, custom ERPs, and resilient software systems.",
-      description: "We architect mission-critical digital products using modern stacks (Next.js 16, PostgreSQL, Node.js, Docker). Zero bloat, sub-second load times, and clean type-safe architecture.",
-      accent: "#FF5A00",
+      subtitle: "Websites, Apps & Software",
+      headline: "Reliable websites, mobile apps and custom business software.",
+      description:
+        "We build fast websites, customer portals, mobile apps and internal business software using proven tools like Next.js, React, Node.js and PostgreSQL.",
       services: [
-        { label: "Website Development", href: "/website-development", desc: "High-speed marketing sites & web portals with 95+ Core Web Vitals" },
-        { label: "Custom Software & Systems", href: "/custom-software-development", desc: "Automate complex business logic and eliminate manual spreadsheets" },
-        { label: "ERP & Operational CRM", href: "/custom-software-development", desc: "End-to-end billing, shift settlement, and inventory reconciliation" },
-        { label: "Mobile App Development", href: "/mobile-app-development", desc: "Cross-platform iOS & Android apps with offline-first synchronization" },
-        { label: "SaaS Platform Engineering", href: "/custom-software-development", desc: "Multi-tenant platforms with subscription infrastructure and role safety" },
-        { label: "AI & Workflow Automation", href: "/custom-software-development", desc: "Autonomous document parsers, LLM agents, and webhook pipelines" },
+        { label: "Website Development", href: "/website-development", desc: "Fast, mobile-friendly business websites and portals" },
+        { label: "Custom Software", href: "/custom-software-development", desc: "Software tailored to replace manual spreadsheets and paperwork" },
+        { label: "ERP & CRM Systems", href: "/erp-development", desc: "Billing, inventory, staff shifts and customer tracking in one place" },
+        { label: "Mobile App Development", href: "/mobile-app-development", desc: "Android and iOS apps for customers, staff and field teams" },
+        { label: "SaaS Applications", href: "/saas-development", desc: "Multi-organization web platforms with role-based access" },
+        { label: "AI & Workflow Automation", href: "/ai-automation", desc: "Practical automation for documents, follow-ups and routine tasks" },
       ],
-      previewStats: [
-        { label: "Architecture", val: "Next.js 16 App Router" },
+      highlights: [
+        { label: "Web & Apps", val: "Next.js, React & React Native" },
         { label: "Database", val: "PostgreSQL & Prisma" },
-        { label: "Container", val: "Docker on Cloud Edge" },
-      ]
+        { label: "Hosting", val: "Docker & Cloud Servers" },
+      ],
     },
     create: {
       key: "create",
       title: "CREATE",
-      subtitle: "Brand Systems & Media",
-      headline: "Visual identities, typography, and video that command authority.",
-      description: "Transform your company from a commoditized vendor into an authoritative market leader with editorial brand systems, high-retention commercial video editing, and modern UX design.",
-      accent: "#FF8A3D",
+      subtitle: "Design, Branding & Video",
+      headline: "Clear brand identities, product design and video content.",
+      description:
+        "Good design makes your business easier to trust and easier to understand. We create clean brand systems, website designs and engaging video content.",
       services: [
-        { label: "Brand Identity & Systems", href: "/branding", desc: "Comprehensive guidelines, logo suites, typography & color architecture" },
-        { label: "Commercial Video & Motion", href: "/content-creation", desc: "Studio-grade reels, product walkthroughs, and YouTube commercial edits" },
-        { label: "Content & Copywriting", href: "/content-creation", desc: "High-conversion product copy, landing page messaging & editorial stories" },
-        { label: "UI/UX & Design Systems", href: "/website-development", desc: "Framer-grade design fidelity, component libraries & interactive flows" },
+        { label: "Branding & Visual Identity", href: "/branding", desc: "Logos, color palettes, typography and practical brand guidelines" },
+        { label: "Video Editing & Motion", href: "/video-editing", desc: "Product walkthroughs, reels, ads and company videos" },
+        { label: "Content & Copywriting", href: "/content-creation", desc: "Clear website copy, social posts and marketing materials" },
+        { label: "UI/UX Design", href: "/website-development", desc: "Simple, thoughtful layouts for websites, dashboards and apps" },
       ],
-      previewStats: [
-        { label: "Resolution", val: "4K UHD Mastered" },
-        { label: "Motion", val: "60 FPS Fluid Render" },
-        { label: "Assets", val: "Vector SVG & Guidelines" },
-      ]
+      highlights: [
+        { label: "Deliverables", val: "Print & Digital Ready" },
+        { label: "Video Formats", val: "YouTube, Reels & Ads" },
+        { label: "Brand Files", val: "Editable Vector & Guides" },
+      ],
     },
     grow: {
       key: "grow",
       title: "GROW",
-      subtitle: "Acquisition & Performance",
-      headline: "Targeted customer acquisition pipelines that deliver measurable ROI.",
-      description: "Drive qualified commercial inquiries through structured technical SEO, authoritative organic content, and disciplined paid acquisition funnels on Google and Meta.",
-      accent: "#FF5A00",
+      subtitle: "Search & Digital Marketing",
+      headline: "Consistent marketing that brings in relevant customer inquiries.",
+      description:
+        "We help businesses get found online through structured SEO, steady social media management and focused ad campaigns on Google and Meta.",
       services: [
-        { label: "Technical SEO & Search Dominance", href: "/seo-services", desc: "High-intent commercial keyword rankings across Delhi NCR and India" },
-        { label: "Performance Paid Funnels", href: "/lead-generation", desc: "Targeted Google & Meta ad campaigns with high-converting custom pages" },
-        { label: "Social Media & Community", href: "/social-media-management", desc: "Consistent brand publishing and engagement that builds trust" },
-        { label: "Conversion Rate Optimization", href: "/contact", desc: "A/B testing, heatmap analytics, and funnel leak remediation" },
+        { label: "SEO Services", href: "/seo-services", desc: "Improve local and national search visibility with clean site structure" },
+        { label: "Lead Generation & Ads", href: "/lead-generation", desc: "Focused Google and Meta campaigns paired with clear landing pages" },
+        { label: "Social Media Management", href: "/social-media-management", desc: "Regular, well-crafted posts that keep your brand active" },
+        { label: "Digital Marketing", href: "/digital-marketing", desc: "Practical online marketing plans aligned with your sales goals" },
       ],
-      previewStats: [
-        { label: "Search Index", val: "Clean Schema Markup" },
-        { label: "Ad Telemetry", val: "Direct CRM Routing" },
-        { label: "Lead Response", val: "< 24hr Pipeline SLAs" },
-      ]
-    }
+      highlights: [
+        { label: "Search Setup", val: "Clean SEO & Structure" },
+        { label: "Lead Tracking", val: "Direct CRM & Email Alerts" },
+        { label: "Reporting", val: "Clear Monthly Summaries" },
+      ],
+    },
   };
 
   const active = CATEGORIES[activeCategory];
@@ -77,26 +75,24 @@ export function CapabilityShowcaseInteractive() {
   return (
     <section className="py-24 bg-white border-y border-[#E8E5E2] overflow-hidden">
       <Container>
-        {/* Header with Category Toggle Buttons */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
           <div className="space-y-3 max-w-2xl">
             <span className="text-xs font-mono font-bold tracking-widest text-[#FF5A00] uppercase">
-              CAPABILITY ARCHITECTURE
+              WHAT WE DO
             </span>
             <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0B0F] tracking-tight">
-              Integrated across the entire digital lifecycle.
+              Technology, design and marketing under one roof.
             </h2>
             <p className="text-base text-[#4B5563] leading-relaxed">
-              We eliminate the friction of managing separate dev shops, freelance designers, and ad agencies. Everything operates cohesively under one roof.
+              Instead of juggling separate developers, designers and marketers, work with one coordinated team that understands your whole business.
             </p>
           </div>
 
-          {/* Interactive Category Switcher (Real buttons, accessible controls) */}
           <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-[#FFF9F4] border border-[#E8E5E2] w-fit">
             <button
               type="button"
               onClick={() => setActiveCategory("build")}
-              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-mono transition-all ${
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-mono transition-all cursor-pointer ${
                 activeCategory === "build"
                   ? "bg-[#0B0B0F] text-white shadow-md"
                   : "text-[#4B5563] hover:text-[#0B0B0F]"
@@ -107,7 +103,7 @@ export function CapabilityShowcaseInteractive() {
             <button
               type="button"
               onClick={() => setActiveCategory("create")}
-              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-mono transition-all ${
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-mono transition-all cursor-pointer ${
                 activeCategory === "create"
                   ? "bg-[#0B0B0F] text-white shadow-md"
                   : "text-[#4B5563] hover:text-[#0B0B0F]"
@@ -118,7 +114,7 @@ export function CapabilityShowcaseInteractive() {
             <button
               type="button"
               onClick={() => setActiveCategory("grow")}
-              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-mono transition-all ${
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold font-mono transition-all cursor-pointer ${
                 activeCategory === "grow"
                   ? "bg-[#0B0B0F] text-white shadow-md"
                   : "text-[#4B5563] hover:text-[#0B0B0F]"
@@ -129,10 +125,7 @@ export function CapabilityShowcaseInteractive() {
           </div>
         </div>
 
-        {/* Dynamic Interactive Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          
-          {/* Left Narrative & Service Links (7 cols) */}
           <div className="lg:col-span-7 space-y-6 flex flex-col justify-between p-8 rounded-3xl bg-[#FFF9F4] border border-[#E8E5E2]">
             <div className="space-y-4">
               <div className="flex items-center gap-2">
@@ -149,7 +142,6 @@ export function CapabilityShowcaseInteractive() {
               </p>
             </div>
 
-            {/* Service Capabilities Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E8E5E2]">
               {active.services.map((s) => (
                 <Link
@@ -158,52 +150,62 @@ export function CapabilityShowcaseInteractive() {
                   className="p-4 rounded-2xl bg-white border border-[#E8E5E2] hover:border-[#FF5A00]/50 transition-all group flex flex-col justify-between"
                 >
                   <div className="space-y-1">
-                    <div className="text-sm font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors flex items-center justify-between">
-                      <span>{s.label}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#FF5A00] opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
+                        {s.label}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-[#FF5A00] group-hover:translate-x-0.5 transition-all" />
                     </div>
-                    <p className="text-xs text-[#4B5563] leading-relaxed">{s.desc}</p>
+                    <p className="text-xs text-[#4B5563] leading-relaxed">
+                      {s.desc}
+                    </p>
                   </div>
                 </Link>
               ))}
             </div>
           </div>
 
-          {/* Right Visual Architecture & Telemetry (5 cols) */}
-          <div className="lg:col-span-5 p-8 rounded-3xl bg-[#0B0B0F] text-white flex flex-col justify-between space-y-8 border border-white/10 shadow-xl">
+          <div className="lg:col-span-5 p-8 rounded-3xl bg-[#0B0B0F] text-white border border-white/10 flex flex-col justify-between space-y-8 relative overflow-hidden">
             <div className="space-y-4">
-              <span className="text-[11px] font-mono text-stone-400 uppercase tracking-wider block">
-                ENGINEERING TELEMETRY &bull; {active.title}
+              <span className="text-xs font-mono font-bold text-[#FF8A3D] uppercase tracking-wider">
+                {active.title} OVERVIEW
               </span>
-              <div className="text-2xl font-bold font-mono text-[#FF8A3D]">
-                Verified Production Standards
-              </div>
-              <p className="text-xs text-stone-300 leading-relaxed">
-                Every deliverable passes strict technical audits before deployment: type safety, automated tests, responsive viewport checks, and zero third-party tracking bloat.
+              <h4 className="text-2xl font-bold tracking-tight">
+                Built to be practical, clear and easy to maintain.
+              </h4>
+              <p className="text-sm text-stone-300 leading-relaxed">
+                Every deliverable is structured around what your team needs right now, with room to expand as your company grows.
               </p>
             </div>
 
-            {/* Spec Stats */}
             <div className="space-y-3">
-              {active.previewStats.map((stat, i) => (
-                <div key={i} className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.04] border border-white/5 text-xs font-mono">
-                  <span className="text-stone-400">{stat.label}</span>
-                  <span className="font-bold text-white">{stat.val}</span>
+              {active.highlights.map((st) => (
+                <div
+                  key={st.label}
+                  className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-4"
+                >
+                  <span className="text-xs text-stone-400 font-mono uppercase">{st.label}</span>
+                  <span className="text-xs sm:text-sm font-semibold text-white text-right">{st.val}</span>
                 </div>
               ))}
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white text-xs font-bold hover:brightness-110 transition-all"
+              >
+                <span>Explore All Services</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
               <Link
                 href="/contact"
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white font-bold text-xs font-mono uppercase tracking-wider hover:brightness-105 transition-all shadow-md"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 text-white text-xs font-bold hover:bg-white/15 transition-all"
               >
-                <span>Initiate {active.title} Engagement</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Talk to Us</span>
               </Link>
             </div>
           </div>
-
         </div>
       </Container>
     </section>

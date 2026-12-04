@@ -20,6 +20,8 @@ interface HeroDiagonalProps {
   breadcrumbs?: BreadcrumbItem[];
   quickLinks?: { label: string; href: string }[];
   locationChips?: { label: string; href: string }[];
+  heroImageSrc?: string;
+  heroImageAlt?: string;
 }
 
 export function HeroDiagonal({
@@ -35,6 +37,8 @@ export function HeroDiagonal({
   breadcrumbs,
   quickLinks,
   locationChips,
+  heroImageSrc = "/images/hero/hero-laptop-composition.png",
+  heroImageAlt = "KASH Technology custom website and software engineering",
 }: HeroDiagonalProps) {
   return (
     <section className="relative bg-[#FFF9F4] pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden border-b border-[#E8E5E2]">
@@ -132,13 +136,14 @@ export function HeroDiagonal({
             )}
           </div>
 
-          {/* Right Column: Hero Laptop Mockup */}
+          {/* Right Column: Hero Showcase Visual */}
           <div className="lg:col-span-5 flex items-center justify-center relative">
-            <div className="relative w-full max-w-[420px] aspect-4/3 rounded-2xl overflow-hidden shadow-2xl border border-white/40">
+            <div className="relative w-full max-w-[440px] aspect-4/3 rounded-2xl overflow-hidden shadow-2xl border border-white/40">
               <Image
-                src="/images/hero/hero-laptop-composition.png"
-                alt="KASH Technology Engineering"
+                src={heroImageSrc}
+                alt={heroImageAlt}
                 fill
+                sizes="(max-width: 1024px) 100vw, 440px"
                 className="object-cover"
                 priority
               />

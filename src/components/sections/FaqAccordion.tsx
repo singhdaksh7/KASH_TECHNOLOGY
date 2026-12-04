@@ -94,13 +94,17 @@ export function FaqAccordion({
                   </div>
                 </button>
 
-                {isOpen && (
-                  <div className="px-5 pb-5 pt-1 border-t border-[#E8E5E2]">
-                    <p className="text-xs text-[#4B5563] leading-relaxed">
-                      {faq.answer}
-                    </p>
-                  </div>
-                )}
+                <div
+                  className={
+                    isOpen
+                      ? "px-5 pb-5 pt-3 border-t border-[#E8E5E2]"
+                      : "hidden"
+                  }
+                >
+                  <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
               </div>
             );
           })}

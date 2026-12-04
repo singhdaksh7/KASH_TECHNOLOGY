@@ -43,9 +43,13 @@ const slugOut = (s: string) => s.replace(/^\/+|\/+$/g, "");
 
 type PublishedRow = Prisma.PageGetPayload<{ include: { sections: true; seo: true } }>;
 function toPageDocument(p: PublishedRow, status: "published" | "draft" = "published"): PageDocument {
+  const sd = (p.seo?.structuredData && typeof p.seo.structuredData === "object"
+    ? p.seo.structuredData
+    : {}) as { schemaType?: PageDocument["schemaType"] };
   return {
     id: p.id, title: p.title, slug: slugOut(p.slug), status, pageType: PAGE_TYPE[p.pageType] ?? "page",
     seo: seoFields(p.seo as unknown as StoredSeo),
+    ...(sd.schemaType ? { schemaType: sd.schemaType } : {}),
     updatedAt: p.updatedAt.toISOString(), publishedAt: p.publishedAt?.toISOString(),
     sections: [...p.sections].sort((a, b) => a.order - b.order).map((s) => ({
       id: s.id, type: s.type, order: s.order, enabled: s.enabled,
@@ -157,7 +161,9 @@ export class PrismaCmsRepository implements CmsRepository {
   getPortfolio() {
     return safe<ProjectDocument[]>("portfolio", [], async () => {
       const rows = await prisma.portfolioProject.findMany({ where: { status: "PUBLISHED", deletedAt: null }, include: { category: true }, orderBy: [{ publishedAt: "desc" }] });
-      return rows.map(toProject);
+      return rows
+        .map(toProject)
+        .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
     });
   }
   getPortfolioProject(slug: string) {
@@ -222,8 +228,18 @@ function toProject(p: ProjectRowFull): ProjectDocument {
   const internal = behaviour === "Open Case Study" && typeof c.caseStudyUrl === "string" && c.caseStudyUrl.startsWith("/") ? c.caseStudyUrl : undefined;
   return {
     id: p.id, title: p.title, slug: p.slug, status: "published", projectStatus: kind, category: p.category?.name ?? String(c.category ?? ""),
-    thumbnail: (c.thumbnail as string) || undefined, hero: (c.heroImage as string) || undefined, gallery: arr<string>(c.gallery),
-    description: p.summary ?? String(c.shortDescription ?? ""), technologies: arr<string>(c.technologies), services: arr<string>(c.services),
+    thumbnail: (c.thumbnail as string) || undefined,
+    coverAlt: (c.coverAlt as string) || undefined,
+    featuredImage: (c.featuredImage as string) || undefined,
+    hero: (c.heroImage as string) || undefined,
+    heroAlt: (c.heroAlt as string) || undefined,
+    desktopScreenshots: arr<{ url: string; alt?: string; caption?: string }>(c.desktopScreenshots),
+    mobileScreenshots: arr<{ url: string; alt?: string; caption?: string }>(c.mobileScreenshots),
+    gallery: arr<string>(c.gallery),
+    displayOrder: typeof c.displayOrder === "number" ? c.displayOrder : undefined,
+    description: p.summary ?? String(c.shortDescription ?? ""),
+    fullDescription: (c.fullDescription as string) || undefined,
+    technologies: arr<string>(c.technologies), services: arr<string>(c.services),
     problem: normalizeRichText(arr<string>(c.problem)), solution: normalizeRichText(arr<string>(c.solution)), features,
     architecture: normalizeRichText(arr<{ label?: string; description?: string }>(c.architecture).map((a) => `${a.label ?? ""}${a.description ? ` — ${a.description}` : ""}`)),
     process: arr<string>(c.developmentProcess).map((d, i) => ({ title: `Step ${i + 1}`, description: d })),

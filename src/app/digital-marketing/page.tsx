@@ -177,18 +177,18 @@ function DigitalMarketingPage() {
         <Container className="relative z-10">
           <div className="max-w-4xl mx-auto bg-white rounded-3xl p-8 sm:p-12 border border-black/5 shadow-xl">
             <span className="text-[11px] font-mono font-bold tracking-[0.25em] text-[#f36b21] uppercase block mb-3">
-              THE UNFAIR ADVANTAGE
+              WHY IT WORKS BETTER
             </span>
             <h3 className="font-serif-heading text-2xl sm:text-3xl font-bold text-[#111827] mb-4">
-              Marketing Backed by Software Engineering
+              Marketing Backed by Clean Web Development
             </h3>
             <p className="text-sm sm:text-base text-[#4b5563] leading-relaxed mb-6">
-              Great marketing cannot survive a slow website or broken lead capture. Because we are engineers first, we engineer sub-second landing page speed, pristine tracking event data, and instant CRM synchronization.
+              Good marketing works best when backed by a clear, fast website and reliable inquiry tracking. We build clean landing pages, set up proper analytics and connect forms directly to your CRM.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs font-medium text-[#111827]">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#f36b21]" />
-                <span>Next.js headless landing pages with 95+ performance scores</span>
+                <span>Fast, mobile-friendly Next.js landing pages</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#f36b21]" />

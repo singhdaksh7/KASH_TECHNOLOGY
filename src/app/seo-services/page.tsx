@@ -41,7 +41,7 @@ const SEO_CAPABILITIES = [
   },
   {
     title: "Core Web Vitals & Speed Optimization",
-    description: "Engineering lightweight assets, font preloading, and server-side rendering to achieve 95+ Google Lighthouse speed and passing Core Web Vitals.",
+    description: "Optimizing images, fonts and page rendering so your site loads quickly on phones and meets modern search quality standards.",
     icon: Zap,
   },
   {

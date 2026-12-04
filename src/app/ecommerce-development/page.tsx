@@ -11,21 +11,21 @@ import { CheckCircle2 } from "lucide-react";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "E-Commerce Website & App Development Company | Delhi NCR | KASH Technology",
-  description: "Custom e-commerce web platforms and mobile shopping applications. High-converting, sub-second storefronts engineered for Indian and global brands.",
+  title: "E-Commerce Website & App Development | Delhi NCR | KASH Technology",
+  description: "Custom e-commerce websites and mobile shopping apps built for fast browsing, smooth checkout and reliable order management.",
   alternates: {
     canonical: "/ecommerce-development",
   },
   openGraph: {
-    title: "E-Commerce Website & App Development Company | Delhi NCR | KASH Technology",
-    description: "Custom e-commerce web platforms and mobile shopping applications. High-converting, sub-second storefronts engineered for Indian and global brands.",
+    title: "E-Commerce Website & App Development | Delhi NCR | KASH Technology",
+    description: "Custom e-commerce websites and mobile shopping apps built for fast browsing and smooth checkout.",
     url: "https://kash-technology.com/ecommerce-development",
   },
 };
 
 const FEATURES = [
   {
-    "title": "Sub-Second Next.js Storefronts",
+    "title": "Fast Next.js Storefronts",
     "desc": "Server-side rendering and edge caching delivering instant product browsing and zero layout shift on mobile devices."
   },
   {
@@ -69,7 +69,7 @@ function ServicePage() {
         badge="E-COMMERCE ENGINEERING"
         titlePrimary="Custom E-Commerce Storefronts Engineered for"
         titleAccent="Maximum Conversion"
-        description="We build blazing-fast custom e-commerce platforms and mobile shopping apps designed for sub-second page loads, frictionless checkout, Razorpay/Stripe integration, and high-concurrency peak sales."
+        description="We build fast custom e-commerce websites and mobile shopping apps with clear product catalogs, smooth checkout and Razorpay or Stripe payment integration."
         primaryCtaText="Consult an Architect"
         primaryCtaHref="/contact"
         secondaryCtaText="View Portfolio"

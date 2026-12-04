@@ -25,10 +25,10 @@ const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || SITE_CONFIG.websiteUrl),
   title: {
-    default: "KASH Technology | Web, Software, Social Media & Digital Marketing Agency",
+    default: "KASH Technology | Websites, Mobile Apps, Custom Software & Digital Marketing",
     template: `%s | ${SITE_CONFIG.companyName}`,
   },
-  description: "KASH Technology helps businesses build websites, apps and custom software, create video and social content, and grow through digital marketing, SEO, lead generation and automation. Serving Delhi NCR and Western Uttar Pradesh.",
+  description: "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing. Serving Delhi NCR, Western UP and clients globally.",
   keywords: [
     "KASH Technology",
     "Full-Service Digital Agency",
@@ -124,7 +124,7 @@ export default async function RootLayout({
         <PublicSiteChrome header={header} footer={footer}>
           {children}
         </PublicSiteChrome>
-        <Analytics />
+        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   );

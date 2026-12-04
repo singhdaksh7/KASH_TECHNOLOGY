@@ -25,33 +25,33 @@ const baseMetadata: Metadata = {
 
 const SOFTWARE_CAPABILITIES = [
   {
-    title: "Multi-Tenant SaaS Architecture",
-    description: "Isolated database schemas, tenant routing, role-based access control, and automated subscription billing.",
+    title: "Multi-Organization Platforms",
+    description: "Separate workspaces per branch or client company, with clear role permissions and structured records.",
     icon: Database,
   },
   {
-    title: "High-Throughput APIs & Microservices",
-    description: "RESTful, GraphQL, and event-driven architectures designed to process millions of requests with low latency.",
+    title: "Clean APIs & Integrations",
+    description: "Connect your software with payment gateways, messaging tools, accounting systems and mobile apps.",
     icon: Network,
   },
   {
-    title: "Complex Business Automation",
-    description: "Eliminate repetitive manual operations with intelligent background worker queues, cron jobs, and ERP connectors.",
+    title: "Workflow Automation",
+    description: "Cut down repetitive manual work with scheduled jobs, approval steps and automatic notifications.",
     icon: Cog,
   },
   {
-    title: "Real-Time Telemetry & Dashboards",
-    description: "WebSocket streaming, live analytical visualization, and instant data synchronization across client sessions.",
+    title: "Clear Operational Dashboards",
+    description: "Give managers an up-to-date view of sales, inventory, tasks and pending approvals without chasing spreadsheets.",
     icon: LineChart,
   },
   {
-    title: "Enterprise Security & Compliance",
-    description: "End-to-end cryptographic encryption, SOC2-ready access logging, automated vulnerability scanning, and audit trails.",
+    title: "Permissions & Activity Logs",
+    description: "Role-based access controls, password hashing, session management and clear history of important changes.",
     icon: ShieldCheck,
   },
   {
-    title: "Cloud Infrastructure as Code",
-    description: "Terraform and Docker containerization ensuring reliable multi-region staging and zero-downtime production deploys.",
+    title: "Containerized Deployment",
+    description: "Organized Docker deployments, database migrations and scheduled backups so your software stays dependable.",
     icon: Cpu,
   },
 ];
@@ -60,13 +60,13 @@ function CustomSoftwareDevelopmentPage() {
   return (
     <>
       <HeroDiagonal
-        badge="CUSTOM SOFTWARE COMPANY"
-        titlePrimary="Custom Software Development Company in"
+        badge="CUSTOM SOFTWARE"
+        titlePrimary="Custom Software Development in"
         titleAccent="Delhi NCR & Western UP"
-        description="We engineer bespoke business software, custom ERP platforms, CRM systems, SaaS applications, and workflow automation tools tailored to your operational realities. Direct collaboration with senior engineers from day one."
-        primaryCtaText="Consult an Architect"
+        description="We build custom business software, ERP systems, CRM platforms and internal tools shaped around the way your team works every day."
+        primaryCtaText="Discuss Your Project"
         primaryCtaHref="/contact"
-        secondaryCtaText="View Portfolio"
+        secondaryCtaText="View Our Work"
         secondaryCtaHref="/portfolio"
         quickLinks={[
           { label: "Delhi NCR", href: "/delhi-ncr" },
@@ -91,7 +91,7 @@ function CustomSoftwareDevelopmentPage() {
               SYSTEM CAPABILITIES
             </span>
             <h2 className="font-serif-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#111827]">
-              Engineered for Mission-Critical Reliability
+              Built for Everyday Reliability
             </h2>
           </div>
 

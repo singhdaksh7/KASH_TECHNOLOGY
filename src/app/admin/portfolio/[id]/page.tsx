@@ -40,7 +40,17 @@ export default function PortfolioEditorPage() {
 
   // Media Picker
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
-  const [mediaPickerTarget, setMediaPickerTarget] = useState<"thumbnail" | "heroImage" | "gallery">("thumbnail");
+  const [mediaPickerTarget, setMediaPickerTarget] = useState<
+    | { kind: "thumbnail" }
+    | { kind: "featuredImage" }
+    | { kind: "heroImage" }
+    | { kind: "desktopAdd" }
+    | { kind: "desktopReplace"; index: number }
+    | { kind: "mobileAdd" }
+    | { kind: "mobileReplace"; index: number }
+    | { kind: "galleryAdd" }
+    | { kind: "galleryReplace"; index: number }
+  >({ kind: "thumbnail" });
 
   useEffect(() => {
     if (isNew) return;
@@ -192,11 +202,26 @@ export default function PortfolioEditorPage() {
                   onChange={(e) => setProject({ ...project, projectType: e.target.value as ProjectKind })}
                   className="w-full px-3 py-2 border border-[#E8E5E2] rounded-lg text-xs font-medium"
                 >
-                  <option value="REAL PROJECT">REAL PROJECT</option>
+                  <option value="REAL PROJECT">REAL PROJECT (Production)</option>
+                  <option value="STAGING">STAGING</option>
+                  <option value="IN DEVELOPMENT">IN DEVELOPMENT</option>
                   <option value="PROTOTYPE">PROTOTYPE</option>
                   <option value="CONCEPT">CONCEPT</option>
                 </select>
-                <p className="text-[10px] text-stone-400 mt-1">Authenticity gate: clearly flags deliverable level</p>
+                <p className="text-[10px] text-stone-400 mt-1">Truthful status shown on public cards &amp; case studies</p>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#0B0B0F] mb-1">Display Order</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={9999}
+                  value={project.displayOrder ?? 0}
+                  onChange={(e) => setProject({ ...project, displayOrder: Number(e.target.value) || 0 })}
+                  className="w-full px-3 py-2 border border-[#E8E5E2] rounded-lg text-xs font-mono"
+                />
+                <p className="text-[10px] text-stone-400 mt-1">Lower numbers appear first in Portfolio</p>
               </div>
 
               <div>
@@ -414,68 +439,260 @@ export default function PortfolioEditorPage() {
         )}
 
         {activeTab === "media" && (
-          <div className="space-y-6 max-w-3xl text-xs">
-            {/* Thumbnail */}
-            <div>
-              <label className="block font-semibold text-[#0B0B0F] mb-1">Card Thumbnail Image</label>
-              <div className="flex items-center gap-4">
-                <div className="w-32 h-20 bg-stone-100 rounded-lg overflow-hidden relative border border-[#E8E5E2] shrink-0">
+          <div className="space-y-8 max-w-4xl text-xs">
+            {/* Project Cover Image */}
+            <div className="p-4 rounded-xl border border-[#E8E5E2] bg-stone-50/40 space-y-3">
+              <label className="block font-bold text-[#0B0B0F]">Project Cover Image (16:9 Portfolio Card)</label>
+              <div className="flex flex-col sm:flex-row items-start gap-4">
+                <div className="w-40 aspect-video bg-stone-100 rounded-lg overflow-hidden relative border border-[#E8E5E2] shrink-0">
                   {project.thumbnail ? (
-                    <Image src={project.thumbnail} alt="Thumbnail" fill className="object-cover" />
+                    <Image src={project.thumbnail} alt={project.coverAlt || "Cover"} fill className="object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-stone-400 text-xs">No image</div>
+                    <div className="w-full h-full flex items-center justify-center text-stone-400">No image</div>
                   )}
                 </div>
-                <div className="flex-1 space-y-2">
+                <div className="flex-1 w-full space-y-2">
                   <input
                     type="text"
                     value={project.thumbnail}
                     onChange={(e) => setProject({ ...project, thumbnail: e.target.value })}
-                    className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg font-mono text-[11px]"
+                    placeholder="/images/projects/..."
+                    className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg font-mono text-[11px] bg-white"
+                  />
+                  <input
+                    type="text"
+                    value={project.coverAlt || ""}
+                    onChange={(e) => setProject({ ...project, coverAlt: e.target.value })}
+                    placeholder="Cover alternative text (accessibility & SEO)"
+                    className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg text-xs bg-white"
                   />
                   <button
                     type="button"
                     onClick={() => {
-                      setMediaPickerTarget("thumbnail");
+                      setMediaPickerTarget({ kind: "thumbnail" });
                       setMediaPickerOpen(true);
                     }}
                     className="px-3 py-1.5 bg-[#FFF3E9] text-[#FF5A00] font-semibold rounded-lg hover:bg-[#FF5A00] hover:text-white transition-colors"
                   >
-                    Choose from Media Library
+                    {project.thumbnail ? "Replace from Media Library" : "Choose from Media Library"}
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Hero Image */}
-            <div>
-              <label className="block font-semibold text-[#0B0B0F] mb-1">Case Study Hero Composition</label>
-              <div className="flex items-center gap-4">
-                <div className="w-32 h-20 bg-stone-100 rounded-lg overflow-hidden relative border border-[#E8E5E2] shrink-0">
-                  {project.heroImage ? (
-                    <Image src={project.heroImage} alt="Hero" fill className="object-cover" />
+            {/* Featured Homepage Image */}
+            <div className="p-4 rounded-xl border border-[#E8E5E2] bg-stone-50/40 space-y-3">
+              <label className="block font-bold text-[#0B0B0F]">Featured Homepage Image (Optional Override)</label>
+              <div className="flex flex-col sm:flex-row items-start gap-4">
+                <div className="w-40 aspect-video bg-stone-100 rounded-lg overflow-hidden relative border border-[#E8E5E2] shrink-0">
+                  {project.featuredImage ? (
+                    <Image src={project.featuredImage} alt="Featured" fill className="object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-stone-400 text-xs">No image</div>
+                    <div className="w-full h-full flex items-center justify-center text-stone-400 text-[11px]">Uses cover</div>
                   )}
                 </div>
-                <div className="flex-1 space-y-2">
+                <div className="flex-1 w-full space-y-2">
                   <input
                     type="text"
-                    value={project.heroImage}
-                    onChange={(e) => setProject({ ...project, heroImage: e.target.value })}
-                    className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg font-mono text-[11px]"
+                    value={project.featuredImage || ""}
+                    onChange={(e) => setProject({ ...project, featuredImage: e.target.value })}
+                    placeholder="Leave blank to reuse cover image"
+                    className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg font-mono text-[11px] bg-white"
                   />
                   <button
                     type="button"
                     onClick={() => {
-                      setMediaPickerTarget("heroImage");
+                      setMediaPickerTarget({ kind: "featuredImage" });
                       setMediaPickerOpen(true);
                     }}
                     className="px-3 py-1.5 bg-[#FFF3E9] text-[#FF5A00] font-semibold rounded-lg hover:bg-[#FF5A00] hover:text-white transition-colors"
                   >
-                    Choose from Media Library
+                    Choose / Replace from Media Library
                   </button>
                 </div>
+              </div>
+            </div>
+
+            {/* Case Study Hero Image */}
+            <div className="p-4 rounded-xl border border-[#E8E5E2] bg-stone-50/40 space-y-3">
+              <label className="block font-bold text-[#0B0B0F]">Case Study Hero Image</label>
+              <div className="flex flex-col sm:flex-row items-start gap-4">
+                <div className="w-40 aspect-video bg-stone-100 rounded-lg overflow-hidden relative border border-[#E8E5E2] shrink-0">
+                  {project.heroImage ? (
+                    <Image src={project.heroImage} alt={project.heroAlt || "Hero"} fill className="object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-stone-400">No image</div>
+                  )}
+                </div>
+                <div className="flex-1 w-full space-y-2">
+                  <input
+                    type="text"
+                    value={project.heroImage}
+                    onChange={(e) => setProject({ ...project, heroImage: e.target.value })}
+                    placeholder="/images/projects/..."
+                    className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg font-mono text-[11px] bg-white"
+                  />
+                  <input
+                    type="text"
+                    value={project.heroAlt || ""}
+                    onChange={(e) => setProject({ ...project, heroAlt: e.target.value })}
+                    placeholder="Hero image alternative text"
+                    className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg text-xs bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMediaPickerTarget({ kind: "heroImage" });
+                      setMediaPickerOpen(true);
+                    }}
+                    className="px-3 py-1.5 bg-[#FFF3E9] text-[#FF5A00] font-semibold rounded-lg hover:bg-[#FF5A00] hover:text-white transition-colors"
+                  >
+                    {project.heroImage ? "Replace from Media Library" : "Choose from Media Library"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop Screenshots */}
+            <div className="p-4 rounded-xl border border-[#E8E5E2] bg-stone-50/40 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="font-bold text-[#0B0B0F]">Desktop Application Screenshots</label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMediaPickerTarget({ kind: "desktopAdd" });
+                    setMediaPickerOpen(true);
+                  }}
+                  className="px-3 py-1.5 bg-[#0B0B0F] text-white font-semibold rounded-lg hover:bg-[#FF5A00] transition-colors flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" /> Add Desktop Screenshot
+                </button>
+              </div>
+              {(project.desktopScreenshots || []).map((shot, idx, arr) => (
+                <div key={idx} className="flex flex-col sm:flex-row gap-3 p-3 bg-white rounded-lg border border-[#E8E5E2] items-start">
+                  <div className="w-28 aspect-video bg-stone-100 rounded overflow-hidden relative shrink-0 border border-[#E8E5E2]">
+                    <Image src={shot.url} alt={shot.alt || "Desktop screenshot"} fill className="object-cover" />
+                  </div>
+                  <div className="flex-1 w-full space-y-1.5">
+                    <input
+                      type="text"
+                      value={shot.alt || ""}
+                      onChange={(e) => {
+                        const next = [...arr];
+                        next[idx] = { ...shot, alt: e.target.value };
+                        setProject({ ...project, desktopScreenshots: next });
+                      }}
+                      placeholder="Alternative text"
+                      className="w-full px-2.5 py-1 border border-[#E8E5E2] rounded text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={shot.caption || ""}
+                      onChange={(e) => {
+                        const next = [...arr];
+                        next[idx] = { ...shot, caption: e.target.value };
+                        setProject({ ...project, desktopScreenshots: next });
+                      }}
+                      placeholder="Caption (optional)"
+                      className="w-full px-2.5 py-1 border border-[#E8E5E2] rounded text-xs"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button type="button" disabled={idx === 0} onClick={() => { const n = [...arr]; [n[idx - 1], n[idx]] = [n[idx], n[idx - 1]]; setProject({ ...project, desktopScreenshots: n }); }} className="px-2 py-1 border rounded text-[10px] disabled:opacity-30">↑</button>
+                    <button type="button" disabled={idx === arr.length - 1} onClick={() => { const n = [...arr]; [n[idx + 1], n[idx]] = [n[idx], n[idx + 1]]; setProject({ ...project, desktopScreenshots: n }); }} className="px-2 py-1 border rounded text-[10px] disabled:opacity-30">↓</button>
+                    <button type="button" onClick={() => { setMediaPickerTarget({ kind: "desktopReplace", index: idx }); setMediaPickerOpen(true); }} className="px-2 py-1 bg-[#FFF3E9] text-[#FF5A00] rounded text-[10px] font-semibold">Replace</button>
+                    <button type="button" onClick={() => setProject({ ...project, desktopScreenshots: arr.filter((_, i) => i !== idx) })} className="p-1 text-stone-400 hover:text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Mobile Screenshots */}
+            <div className="p-4 rounded-xl border border-[#E8E5E2] bg-stone-50/40 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="font-bold text-[#0B0B0F]">Mobile Application Screenshots</label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMediaPickerTarget({ kind: "mobileAdd" });
+                    setMediaPickerOpen(true);
+                  }}
+                  className="px-3 py-1.5 bg-[#0B0B0F] text-white font-semibold rounded-lg hover:bg-[#FF5A00] transition-colors flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" /> Add Mobile Screenshot
+                </button>
+              </div>
+              {(project.mobileScreenshots || []).map((shot, idx, arr) => (
+                <div key={idx} className="flex flex-col sm:flex-row gap-3 p-3 bg-white rounded-lg border border-[#E8E5E2] items-start">
+                  <div className="w-16 aspect-[9/16] bg-stone-100 rounded overflow-hidden relative shrink-0 border border-[#E8E5E2]">
+                    <Image src={shot.url} alt={shot.alt || "Mobile screenshot"} fill className="object-cover" />
+                  </div>
+                  <div className="flex-1 w-full space-y-1.5">
+                    <input
+                      type="text"
+                      value={shot.alt || ""}
+                      onChange={(e) => {
+                        const next = [...arr];
+                        next[idx] = { ...shot, alt: e.target.value };
+                        setProject({ ...project, mobileScreenshots: next });
+                      }}
+                      placeholder="Alternative text"
+                      className="w-full px-2.5 py-1 border border-[#E8E5E2] rounded text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={shot.caption || ""}
+                      onChange={(e) => {
+                        const next = [...arr];
+                        next[idx] = { ...shot, caption: e.target.value };
+                        setProject({ ...project, mobileScreenshots: next });
+                      }}
+                      placeholder="Caption (optional)"
+                      className="w-full px-2.5 py-1 border border-[#E8E5E2] rounded text-xs"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button type="button" disabled={idx === 0} onClick={() => { const n = [...arr]; [n[idx - 1], n[idx]] = [n[idx], n[idx - 1]]; setProject({ ...project, mobileScreenshots: n }); }} className="px-2 py-1 border rounded text-[10px] disabled:opacity-30">↑</button>
+                    <button type="button" disabled={idx === arr.length - 1} onClick={() => { const n = [...arr]; [n[idx + 1], n[idx]] = [n[idx], n[idx + 1]]; setProject({ ...project, mobileScreenshots: n }); }} className="px-2 py-1 border rounded text-[10px] disabled:opacity-30">↓</button>
+                    <button type="button" onClick={() => { setMediaPickerTarget({ kind: "mobileReplace", index: idx }); setMediaPickerOpen(true); }} className="px-2 py-1 bg-[#FFF3E9] text-[#FF5A00] rounded text-[10px] font-semibold">Replace</button>
+                    <button type="button" onClick={() => setProject({ ...project, mobileScreenshots: arr.filter((_, i) => i !== idx) })} className="p-1 text-stone-400 hover:text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Additional Project Gallery */}
+            <div className="p-4 rounded-xl border border-[#E8E5E2] bg-stone-50/40 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="font-bold text-[#0B0B0F]">Additional Project Gallery</label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMediaPickerTarget({ kind: "galleryAdd" });
+                    setMediaPickerOpen(true);
+                  }}
+                  className="px-3 py-1.5 bg-[#0B0B0F] text-white font-semibold rounded-lg hover:bg-[#FF5A00] transition-colors flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" /> Add Gallery Image
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(project.gallery || []).map((url, idx, arr) => (
+                  <div key={idx} className="flex items-center gap-3 p-2.5 bg-white rounded-lg border border-[#E8E5E2]">
+                    <div className="w-24 aspect-video bg-stone-100 rounded overflow-hidden relative shrink-0 border border-[#E8E5E2]">
+                      <Image src={url} alt={`Gallery ${idx + 1}`} fill className="object-cover" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-mono text-stone-500 truncate">{url}</p>
+                      <div className="flex items-center gap-1 mt-1.5">
+                        <button type="button" disabled={idx === 0} onClick={() => { const n = [...arr]; [n[idx - 1], n[idx]] = [n[idx], n[idx - 1]]; setProject({ ...project, gallery: n }); }} className="px-1.5 py-0.5 border rounded text-[10px] disabled:opacity-30">↑</button>
+                        <button type="button" disabled={idx === arr.length - 1} onClick={() => { const n = [...arr]; [n[idx + 1], n[idx]] = [n[idx], n[idx + 1]]; setProject({ ...project, gallery: n }); }} className="px-1.5 py-0.5 border rounded text-[10px] disabled:opacity-30">↓</button>
+                        <button type="button" onClick={() => { setMediaPickerTarget({ kind: "galleryReplace", index: idx }); setMediaPickerOpen(true); }} className="px-2 py-0.5 bg-[#FFF3E9] text-[#FF5A00] rounded text-[10px] font-semibold">Replace</button>
+                        <button type="button" onClick={() => setProject({ ...project, gallery: arr.filter((_, i) => i !== idx) })} className="p-0.5 text-stone-400 hover:text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -538,10 +755,40 @@ export default function PortfolioEditorPage() {
         isOpen={mediaPickerOpen}
         onClose={() => setMediaPickerOpen(false)}
         onSelect={(media) => {
-          if (mediaPickerTarget === "thumbnail") {
-            setProject({ ...project, thumbnail: media.url });
-          } else if (mediaPickerTarget === "heroImage") {
-            setProject({ ...project, heroImage: media.url });
+          if (mediaPickerTarget.kind === "thumbnail") {
+            setProject({ ...project, thumbnail: media.url, coverAlt: project.coverAlt || media.altText || "" });
+          } else if (mediaPickerTarget.kind === "featuredImage") {
+            setProject({ ...project, featuredImage: media.url });
+          } else if (mediaPickerTarget.kind === "heroImage") {
+            setProject({ ...project, heroImage: media.url, heroAlt: project.heroAlt || media.altText || "" });
+          } else if (mediaPickerTarget.kind === "desktopAdd") {
+            setProject({
+              ...project,
+              desktopScreenshots: [...(project.desktopScreenshots || []), { url: media.url, alt: media.altText || "", caption: "" }],
+            });
+          } else if (mediaPickerTarget.kind === "desktopReplace") {
+            const next = [...(project.desktopScreenshots || [])];
+            if (next[mediaPickerTarget.index]) {
+              next[mediaPickerTarget.index] = { ...next[mediaPickerTarget.index], url: media.url };
+            }
+            setProject({ ...project, desktopScreenshots: next });
+          } else if (mediaPickerTarget.kind === "mobileAdd") {
+            setProject({
+              ...project,
+              mobileScreenshots: [...(project.mobileScreenshots || []), { url: media.url, alt: media.altText || "", caption: "" }],
+            });
+          } else if (mediaPickerTarget.kind === "mobileReplace") {
+            const next = [...(project.mobileScreenshots || [])];
+            if (next[mediaPickerTarget.index]) {
+              next[mediaPickerTarget.index] = { ...next[mediaPickerTarget.index], url: media.url };
+            }
+            setProject({ ...project, mobileScreenshots: next });
+          } else if (mediaPickerTarget.kind === "galleryAdd") {
+            setProject({ ...project, gallery: [...(project.gallery || []), media.url] });
+          } else if (mediaPickerTarget.kind === "galleryReplace") {
+            const next = [...(project.gallery || [])];
+            next[mediaPickerTarget.index] = media.url;
+            setProject({ ...project, gallery: next });
           }
         }}
       />

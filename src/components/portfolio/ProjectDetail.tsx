@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, CheckCircle2, Info } from "lucide-react";
 import type { ProjectDocument } from "@/lib/cms/types";
 import { CmsLink } from "@/components/cms/CmsLink";
 import { RichText } from "@/components/cms/RichText";
@@ -7,76 +9,224 @@ import { ProjectStatusBadge } from "./ProjectStatusBadge";
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3">
-      <h2 className="font-serif-heading text-2xl font-bold">{title}</h2>
+    <section className="space-y-4">
+      <h2 className="text-2xl font-bold tracking-tight text-[#0B0B0F]">{title}</h2>
       {children}
     </section>
   );
 }
 
-/** Public CMS project page body. Renders only the fields present; never invents metrics. */
-export function ProjectDetail({ project }: { project: ProjectDocument }) {
+/** Public project case-study page. Renders truthful status, media assets, and details without invented metrics. */
+export function ProjectDetail({
+  project,
+  statusNote,
+  isPromotionalCover,
+}: {
+  project: ProjectDocument;
+  statusNote?: string;
+  isPromotionalCover?: boolean;
+}) {
+  const heroSrc = safeImageSrc(project.hero ?? project.thumbnail);
+
   return (
-    <article className="bg-[var(--color-ivory)] pb-24 pt-32 text-[#111827]">
+    <article className="bg-[#FFF9F4] pb-24 pt-28 text-[#0B0B0F]">
       <div className="mx-auto max-w-4xl space-y-12 px-6 sm:px-8">
+        <div>
+          <Link
+            href="/portfolio"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#FF5A00] transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Portfolio</span>
+          </Link>
+        </div>
+
         <header className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">{project.category}</span>
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#FF5A00]">
+              {project.category}
+            </span>
             <ProjectStatusBadge status={project.projectStatus} />
           </div>
-          <h1 className="font-serif-heading text-4xl font-bold tracking-tight sm:text-5xl">{project.title}</h1>
-          <p className="text-lg text-[#374151]">{project.description}</p>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-[#0B0B0F]">
+            {project.title}
+          </h1>
+          <p className="text-lg text-[#4B5563] leading-relaxed">{project.description}</p>
+
+          {statusNote && (
+            <div className="flex items-start gap-2.5 rounded-2xl bg-white border border-[#E8E5E2] px-4 py-3 text-xs text-[#4B5563] leading-relaxed">
+              <Info className="w-4 h-4 text-[#FF5A00] shrink-0 mt-0.5" />
+              <span>{statusNote}</span>
+            </div>
+          )}
+
           {project.externalUrl && (
-            <CmsLink href={project.externalUrl} className="inline-block font-semibold text-[var(--color-primary)] underline underline-offset-2">
-              Visit project ↗
-            </CmsLink>
+            <div className="pt-1">
+              <CmsLink
+                href={project.externalUrl}
+                className="inline-flex items-center gap-1.5 font-semibold text-sm text-[#FF5A00] hover:underline underline-offset-4"
+              >
+                Visit live website &rarr;
+              </CmsLink>
+            </div>
           )}
         </header>
 
-        {(project.hero || project.thumbnail) && (
-          <SafeImage src={safeImageSrc(project.hero ?? project.thumbnail)} alt={`${project.title} hero`} priority wrapperClassName="aspect-[16/9] w-full rounded-[var(--radius-card)]" />
+        {heroSrc && (
+          <figure className="space-y-2">
+            <SafeImage
+              src={heroSrc}
+              alt={project.heroAlt || project.coverAlt || `${project.title} showcase`}
+              priority
+              wrapperClassName="aspect-video w-full rounded-3xl border border-[#E8E5E2] overflow-hidden shadow-lg bg-[#0B0B0F]"
+            />
+            {isPromotionalCover && (
+              <figcaption className="text-xs text-[#6B7280] text-center">
+                Illustrative product showcase visual. Contact us to walk through the live application or staging environment.
+              </figcaption>
+            )}
+          </figure>
         )}
 
-        {!!project.problem?.length && <Block title="The problem"><RichText value={project.problem} /></Block>}
-        {!!project.solution?.length && <Block title="The solution"><RichText value={project.solution} /></Block>}
+        {project.fullDescription && (
+          <Block title="Overview">
+            <p className="text-base text-[#374151] leading-relaxed whitespace-pre-line">
+              {project.fullDescription}
+            </p>
+          </Block>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {!!project.problem?.length && (
+            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8E5E2] space-y-3">
+              <h2 className="text-xl font-bold text-[#0B0B0F]">The Business Problem</h2>
+              <div className="text-sm text-[#4B5563] leading-relaxed">
+                <RichText value={project.problem} />
+              </div>
+            </div>
+          )}
+
+          {!!project.solution?.length && (
+            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8E5E2] space-y-3">
+              <h2 className="text-xl font-bold text-[#0B0B0F]">What KASH Built</h2>
+              <div className="text-sm text-[#4B5563] leading-relaxed">
+                <RichText value={project.solution} />
+              </div>
+            </div>
+          )}
+        </div>
+
         {!!project.features?.length && (
-          <Block title="Features">
-            <ul className="grid gap-2 sm:grid-cols-2">
+          <Block title="Main Implemented Features">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {project.features.map((f) => (
-                <li key={f} className="flex gap-2"><span aria-hidden className="text-[var(--color-primary)]">✓</span>{f}</li>
+                <li
+                  key={f}
+                  className="flex items-start gap-2.5 p-4 rounded-2xl bg-white border border-[#E8E5E2] text-sm text-[#0B0B0F]"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#FF5A00] shrink-0 mt-0.5" />
+                  <span>{f}</span>
+                </li>
               ))}
             </ul>
           </Block>
         )}
-        {!!project.architecture?.length && <Block title="Architecture"><RichText value={project.architecture} /></Block>}
-        {!!project.process?.length && (
-          <Block title="Process">
-            <ol className="space-y-4">
-              {project.process.map((s, i) => (
-                <li key={i}><h3 className="font-bold">{i + 1}. {s.title}</h3><p className="text-[#374151]">{s.description}</p></li>
-              ))}
-            </ol>
+
+        {!!project.architecture?.length && (
+          <Block title="System Structure">
+            <div className="p-6 rounded-3xl bg-white border border-[#E8E5E2] text-sm text-[#4B5563] leading-relaxed">
+              <RichText value={project.architecture} />
+            </div>
           </Block>
         )}
+
         {!!project.technologies?.length && (
-          <Block title="Technologies">
-            <ul className="flex flex-wrap gap-2">{project.technologies.map((t) => <li key={t} className="rounded-full bg-black/5 px-3 py-1 font-mono text-xs">{t}</li>)}</ul>
+          <Block title="Technologies Used">
+            <ul className="flex flex-wrap gap-2">
+              {project.technologies.map((t) => (
+                <li
+                  key={t}
+                  className="rounded-full bg-white border border-[#E8E5E2] px-3.5 py-1.5 font-mono text-xs font-medium text-[#0B0B0F]"
+                >
+                  {t}
+                </li>
+              ))}
+            </ul>
           </Block>
         )}
-        {!!project.services?.length && (
-          <Block title="Services delivered">
-            <ul className="flex flex-wrap gap-2">{project.services.map((t) => <li key={t} className="rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">{t}</li>)}</ul>
+
+        {!!project.desktopScreenshots?.length && (
+          <Block title="Desktop Screenshots">
+            <div className="grid gap-6 sm:grid-cols-2">
+              {project.desktopScreenshots.map((shot, i) => (
+                <figure key={i} className="space-y-2">
+                  <SafeImage
+                    src={safeImageSrc(shot.url)}
+                    alt={shot.alt || `${project.title} desktop view ${i + 1}`}
+                    wrapperClassName="aspect-video w-full rounded-2xl border border-[#E8E5E2] overflow-hidden bg-white"
+                  />
+                  {shot.caption && (
+                    <figcaption className="text-xs text-[#4B5563]">{shot.caption}</figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
           </Block>
         )}
+
+        {!!project.mobileScreenshots?.length && (
+          <Block title="Mobile Screenshots">
+            <div className="grid gap-6 grid-cols-2 sm:grid-cols-3">
+              {project.mobileScreenshots.map((shot, i) => (
+                <figure key={i} className="space-y-2">
+                  <SafeImage
+                    src={safeImageSrc(shot.url)}
+                    alt={shot.alt || `${project.title} mobile view ${i + 1}`}
+                    wrapperClassName="aspect-[9/16] w-full rounded-2xl border border-[#E8E5E2] overflow-hidden bg-white"
+                  />
+                  {shot.caption && (
+                    <figcaption className="text-xs text-[#4B5563]">{shot.caption}</figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </Block>
+        )}
+
         {!!project.gallery?.length && (
-          <Block title="Gallery">
+          <Block title="Project Gallery">
             <ul className="grid gap-4 sm:grid-cols-2">
               {project.gallery.map((g, i) => (
-                <li key={i}><SafeImage src={safeImageSrc(g)} alt={`${project.title} screenshot ${i + 1}`} wrapperClassName="aspect-[4/3] w-full rounded-[var(--radius-card)]" /></li>
+                <li key={i}>
+                  <SafeImage
+                    src={safeImageSrc(g)}
+                    alt={`${project.title} image ${i + 1}`}
+                    wrapperClassName="aspect-video w-full rounded-2xl border border-[#E8E5E2] overflow-hidden bg-white"
+                  />
+                </li>
               ))}
             </ul>
           </Block>
         )}
+
+        {/* Bottom CTA */}
+        <section className="rounded-3xl bg-[#0B0B0F] text-white p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold tracking-tight">
+              Need something similar for your business?
+            </h2>
+            <p className="text-sm text-stone-300 max-w-xl">
+              Tell us about your team&apos;s workflow and we will share a practical plan, timeline and estimate.
+            </p>
+          </div>
+          <Link
+            href="/contact"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white text-xs font-bold hover:brightness-110 transition-all shrink-0"
+          >
+            <span>Discuss Your Project</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </section>
       </div>
     </article>
   );

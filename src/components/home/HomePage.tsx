@@ -1,10 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { 
-  ArrowRight, 
-  CheckCircle2
-} from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading, StudioButton, CaseStudyRow } from "@/components/public-ui";
 import { HeroTypewriter } from "./HeroTypewriter";
@@ -20,52 +17,52 @@ export function HomePage() {
   const FEATURED_STUDIES = [
     {
       number: "01",
-      title: "FuelOps Enterprise",
-      category: "ERP & Operations",
-      tagline: "Real-time pump sales, automated settlements, and fuel station logistics.",
-      challenge: "Managing multi-station fuel dealerships with paper ledgers and disconnected spreadsheets created daily inventory reconciliation errors and slow audit cycles.",
-      solution: "Engineered a centralized web and mobile ERP with shift-level nozzle metering, digital credit reconciliation, and automated daily bank deposit telemetry.",
-      capabilities: ["Custom ERP", "Next.js Architecture", "Shift Settlement", "PostgreSQL"],
-      image: "/images/projects/fuelops-mockup.png",
-      href: "/contact",
-      statusType: "CONCEPT" as const,
+      title: "FuelOps",
+      category: "Fuel Station Management Software",
+      tagline: "Manage daily fuel sales, nozzle readings, stock, staff shifts and settlements from one system.",
+      challenge: "Fuel station owners often rely on paper registers and disconnected spreadsheets to track shift sales, credit customers and daily tank stock.",
+      solution: "We built a web and mobile operations system covering shift-level nozzle readings, credit tracking, stock logs and daily settlement summaries.",
+      capabilities: ["Operations Software", "Web & Mobile", "Shift Settlements", "Stock Tracking"],
+      image: "/images/projects/fuelops-cover.webp",
+      href: "/work/fuelops",
+      statusType: "STAGING" as const,
     },
     {
       number: "02",
-      title: "Launchpad X Protocol",
-      category: "Web3 & Financial Tech",
-      tagline: "Decentralized token launch architecture and audit-grade smart contract UI.",
-      challenge: "High-traffic token presales experience extreme concurrency spikes and malicious bots that compromise fairness and interface uptime.",
-      solution: "Architected a server-rendered real-time token claim interface backed by resilient edge caching, Web3 wallet adapters, and cryptographic proof verification.",
-      capabilities: ["Web3 Architecture", "Sub-second Edge", "Smart Contract UI", "High Concurrency"],
-      image: "/images/projects/launchpad-mockup.png",
-      href: "/work/crypto-launchpad",
+      title: "SchoolSync",
+      category: "School Management Software",
+      tagline: "A simpler way for schools to manage student records, admissions, attendance, fees and everyday administration.",
+      challenge: "Many schools juggle separate registers, fee books and messaging groups for admissions, attendance and parent updates.",
+      solution: "We designed a multi-tenant school management prototype giving administrators, teachers and parents dedicated workspaces in one place.",
+      capabilities: ["School Software", "Role Workspaces", "Attendance & Fees", "Parent Portal"],
+      image: "/images/projects/schoolsync-cover.webp",
+      href: "/work/schoolsync",
       statusType: "PROTOTYPE" as const,
       reverse: true,
     },
     {
       number: "03",
-      title: "SchoolSync Platform",
-      category: "Education & SaaS",
-      tagline: "Comprehensive student admissions, automated fee invoicing, and attendance.",
-      challenge: "Independent educational institutions struggled with fragmented software across fee counters, teacher diaries, and parent communication channels.",
-      solution: "Delivered a unified SaaS workspace combining student lifecycles, automated WhatsApp/SMS fee alerts, and class performance analytics.",
-      capabilities: ["Multi-Tenant SaaS", "Role-Based Access", "Fee Invoicing", "Mobile PWA"],
-      image: "/images/projects/schoolsync-mockup.png",
-      href: "/work/schoolsync",
-      statusType: "PROTOTYPE" as const,
+      title: "TaxiSegrator",
+      category: "B2B Taxi Marketplace",
+      tagline: "Connecting travel agents and verified taxi operators in one organized network.",
+      challenge: "Travel agents and fleet drivers still coordinate most outstation and local bookings over scattered phone calls and chat groups.",
+      solution: "We are building a mobile and admin platform for driver onboarding, document verification, vehicle listings and membership management.",
+      capabilities: ["Mobile Apps", "Driver Onboarding", "Admin Console", "Marketplace"],
+      image: "/images/projects/taxisegrator-cover.webp",
+      href: "/work/taxisegrator",
+      statusType: "IN DEVELOPMENT" as const,
     },
     {
       number: "04",
-      title: "TaxiSegrator Network",
-      category: "Logistics & Marketplace",
-      tagline: "Intercity fleet allocation and driver dispatch marketplace for travel operators.",
-      challenge: "B2B taxi dispatchers required seamless peer-to-peer route allocation without phone call bottlenecks and disputed margin calculations.",
-      solution: "Built a responsive dispatcher application with instant trip bidding, driver verification, and transparent trip settlement records.",
-      capabilities: ["Marketplace Logic", "Mobile Experience", "Driver Verification", "Instant Bidding"],
-      image: "/images/projects/taxisegrator-mockup.png",
-      href: "/contact",
-      statusType: "CONCEPT" as const,
+      title: "DigitalClik CRM & ERP",
+      category: "Agency Operations Software",
+      tagline: "Clients, tasks, invoicing, payments and team tracking organized in one connected workspace.",
+      challenge: "Service teams lose time switching between spreadsheets, chat threads, billing tools and separate client trackers.",
+      solution: "We built a multi-tenant operations platform covering client records, packages, tasks, content schedules, invoicing, expenses and a client portal.",
+      capabilities: ["Custom CRM", "Invoicing & Expenses", "Team Tasks", "Client Portal"],
+      image: "/images/projects/digitalclik-cover.webp",
+      href: "/work/digitalclik",
+      statusType: "STAGING" as const,
       reverse: true,
     },
   ];
@@ -73,51 +70,43 @@ export function HomePage() {
   const PROCESS_STEPS = [
     {
       step: "01",
-      title: "Discover & Scope",
-      desc: "We analyze your commercial model, customer touchpoints, and technical requirements before writing a single line of code.",
+      title: "Understand Your Business",
+      desc: "We start by listening. We learn how your team works, what slows you down and what you need the software or campaign to achieve.",
     },
     {
       step: "02",
-      title: "Design & Prototype",
-      desc: "Interactive wireframes and high-fidelity design systems establish exact UX flows, visual hierarchy, and brand positioning.",
+      title: "Plan & Design",
+      desc: "We map out the screens, user flows and project milestones clearly so you know what is being built before development begins.",
     },
     {
       step: "03",
-      title: "Engineer & Build",
-      desc: "Robust Next.js, Node.js, and relational database systems built with clean architecture, strict security, and comprehensive test coverage.",
+      title: "Build & Review",
+      desc: "We build your website, app or custom software in clear stages and share working staging links so you can review progress along the way.",
     },
     {
       step: "04",
-      title: "Deploy & Scale",
-      desc: "Production deployments on hardened cloud infrastructure with monitoring, automated backups, and 95+ Core Web Vitals.",
+      title: "Launch Smoothly",
+      desc: "We test across desktop and mobile, configure hosting, backups and security basics, and help your team get comfortable using the system.",
     },
     {
       step: "05",
-      title: "Grow & Distribute",
-      desc: "We stay as your digital partner — managing SEO authority, targeted acquisition funnels, and ongoing feature iterations.",
+      title: "Support & Grow",
+      desc: "After launch, we stay available for updates, SEO, content and digital marketing so your product keeps delivering value.",
     },
   ];
 
   return (
     <div className="bg-[#FFF9F4] text-[#0B0B0F] pt-[73px]">
-      
-      {/* ============================================================== */}
-      {/* 2. CLIENT REVIEW TICKER (DIRECTLY BELOW UPPER NAV & ABOVE HERO) */}
-      {/* ============================================================== */}
+      {/* 1. CLIENT REVIEW TICKER */}
       <ReviewTicker />
 
-      {/* ============================================================== */}
-      {/* 3. UNIFIED HERO & CLIENT LOGO OPENING (SHARED CONTINUOUS MESH) */}
-      {/* ============================================================== */}
+      {/* 2. UNIFIED HERO & CLIENT LOGO OPENING (SHARED CONTINUOUS GRADIENT) */}
       <section className="relative pt-16 pb-6 lg:pt-24 lg:pb-8 overflow-hidden bg-[#FFF9F4]">
-        {/* Stripe-inspired subtle continuous animated warm background mesh */}
-        <div 
-          className="absolute inset-0 w-full h-full bg-gradient-to-b from-[#FF5A00]/10 via-[#FF8A3D]/5 to-transparent pointer-events-none" 
-          aria-hidden="true" 
+        <div
+          className="absolute inset-0 w-full h-full bg-gradient-to-b from-[#FF5A00]/10 via-[#FF8A3D]/5 to-transparent pointer-events-none"
+          aria-hidden="true"
         />
-        
-        {/* Radial warm lighting layer centered across the whole opening section */}
-        <div 
+        <div
           className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#FF5A00]/8 via-transparent to-transparent pointer-events-none"
           aria-hidden="true"
         />
@@ -126,46 +115,37 @@ export function HomePage() {
           <HeroTypewriter />
         </Container>
 
-        {/* 4. CLIENT LOGO MARQUEE (SEAMLESSLY SHARES THE SAME BACKGROUND) */}
         <ClientLogoMarquee />
       </section>
 
-      {/* ============================================================== */}
-      {/* 5. INTERACTIVE BUILD / CREATE / GROW CAPABILITY SHOWCASE       */}
-      {/* ============================================================== */}
+      {/* 3. BUILD / CREATE / GROW CAPABILITIES */}
       <CapabilityShowcaseInteractive />
 
-      {/* ============================================================== */}
-      {/* 6. THE KASH TECHNOLOGY STACK (SCROLL-DRIVEN ARCHITECTURE)      */}
-      {/* ============================================================== */}
+      {/* 4. THE KASH TECHNOLOGY STACK (REAL-TIME 3D SCROLL EXPERIENCE) */}
       <TechnologyStack />
 
-      {/* ============================================================== */}
-      {/* 7. CONNECTED DIGITAL ECOSYSTEM                                 */}
-      {/* ============================================================== */}
+      {/* 5. CONNECTED BUSINESS TOOLS */}
       <ConnectedDigitalEcosystem />
 
-      {/* ============================================================== */}
-      {/* 7. FEATURED CASE STUDIES (EDITORIAL DARK SHOWCASE)             */}
-      {/* ============================================================== */}
+      {/* 6. FEATURED PROJECTS */}
       <section className="py-24 lg:py-32 bg-[#0B0B0F] text-white border-t border-white/10 relative overflow-hidden">
         <Container className="relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-20">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FF5A00] text-xs font-mono font-bold tracking-widest uppercase mb-3">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A00]" />
-                Selected Case Studies
+                Selected Projects
               </div>
               <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight">
-                Engineering in action.
+                Recent work from our team.
               </h2>
             </div>
             <p className="text-stone-400 text-sm sm:text-base max-w-md font-normal leading-relaxed">
-              We design and ship high-retention software architectures, enterprise portals, and bespoke web platforms.
+              Practical software, websites and mobile applications built for real operational problems. Each project clearly notes its current stage.
             </p>
           </div>
 
-          <div className="space-y-24 lg:space-y-36">
+          <div className="space-y-24 lg:space-y-32">
             {FEATURED_STUDIES.map((study) => (
               <CaseStudyRow
                 key={study.title}
@@ -185,31 +165,27 @@ export function HomePage() {
 
           <div className="mt-20 pt-12 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div>
-              <h3 className="text-xl font-bold text-white">Have a similar architectural challenge?</h3>
-              <p className="text-sm text-stone-400">Our engineering leads provide direct technical evaluations within 24 hours.</p>
+              <h3 className="text-xl font-bold text-white">Have a project in mind?</h3>
+              <p className="text-sm text-stone-400">Tell us what you want to build and we will share a clear plan and timeline.</p>
             </div>
             <StudioButton href="/portfolio" variant="secondary" size="lg">
-              Explore All Case Studies
+              View All Projects
             </StudioButton>
           </div>
         </Container>
       </section>
 
-      {/* ============================================================== */}
-      {/* 8. INDUSTRY-SPECIFIC ARCHITECTURE SOLUTIONS                    */}
-      {/* ============================================================== */}
+      {/* 7. INDUSTRY SOLUTIONS */}
       <InteractiveIndustrySolutions />
 
-      {/* ============================================================== */}
-      {/* 9. 5-STEP DELIVERY FRAMEWORK                                   */}
-      {/* ============================================================== */}
+      {/* 8. HOW WE WORK */}
       <section className="py-24 bg-white border-b border-[#E8E5E2]">
         <Container>
           <div className="max-w-2xl mb-16">
             <SectionHeading
-              eyebrow="Execution Framework"
-              title="Predictable velocity from specification to deployment."
-              description="Our delivery process combines agile sprint cycles with strict engineering reviews to prevent scope creep."
+              eyebrow="How We Work"
+              title="A clear process from first call to launch."
+              description="We keep communication straightforward, show real progress every week and build software your team can actually rely on."
             />
           </div>
 
@@ -234,61 +210,57 @@ export function HomePage() {
         </Container>
       </section>
 
-      {/* ============================================================== */}
-      {/* 10. ENGINEERING & INFRASTRUCTURE RIGOR                         */}
-      {/* ============================================================== */}
+      {/* 9. TECHNOLOGY & RELIABILITY */}
       <EngineeringInfrastructure />
 
-      {/* ============================================================== */}
-      {/* 11. STRATEGIC NARRATIVE (ABOUT PREVIEW)                        */}
-      {/* ============================================================== */}
+      {/* 10. ABOUT PREVIEW */}
       <section className="py-24 bg-white border-b border-[#E8E5E2]">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
               <span className="font-mono text-xs uppercase tracking-widest text-[#FF5A00] font-semibold">
-                OUR PHILOSOPHY // ENGINEERING &bull; CREATIVE
+                ABOUT KASH TECHNOLOGY
               </span>
               <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0B0B0F] leading-tight">
-                Software craftsmanship without the agency runaround.
+                One team for software, design and growth.
               </h2>
               <p className="text-base text-[#4B5563] leading-relaxed font-normal">
-                Most agencies force founders into an expensive compromise: software developers who can&apos;t design, or design agencies that write fragile code.
+                Business owners often end up coordinating three different vendors: one for code, one for design and another for marketing. Things slow down and details get lost in between.
               </p>
               <p className="text-base text-[#4B5563] leading-relaxed font-normal">
-                KASH Technology bridges this gap. Led directly by technical founders, we take pride in shipping robust code, measurable customer acquisition, and high-retention brand assets.
+                At KASH Technology, you work directly with the people building your product. We focus on clean engineering, clear design and practical marketing that fits your budget and goals.
               </p>
               <div className="pt-2">
                 <StudioButton href="/about" variant="dark">
-                  Read Our Studio Story
+                  More About Us
                 </StudioButton>
               </div>
             </div>
 
             <div className="lg:col-span-6 p-8 rounded-3xl bg-[#FFF9F4] border border-[#E8E5E2] space-y-6">
               <div className="text-xs font-mono font-bold text-[#FF5A00] uppercase tracking-wider">
-                Direct Collaboration Principles
+                How We Work With Clients
               </div>
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#FF5A00] shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-sm font-bold text-[#0B0B0F]">Direct Founder &amp; Architect Access</h4>
-                    <p className="text-xs text-[#4B5563] mt-0.5 leading-relaxed">No junior account managers or endless intermediary ticket queues.</p>
+                    <h4 className="text-sm font-bold text-[#0B0B0F]">Direct Communication</h4>
+                    <p className="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Talk directly to the people designing and building your project, without layers of middlemen.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#FF5A00] shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-sm font-bold text-[#0B0B0F]">Deterministic Milestones &amp; Code Ownership</h4>
-                    <p className="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Complete intellectual property and source code handover upon completion.</p>
+                    <h4 className="text-sm font-bold text-[#0B0B0F]">Clear Milestones &amp; Code Ownership</h4>
+                    <p className="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Every project is broken into clear deliverables, and your company owns its code and assets.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#FF5A00] shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-sm font-bold text-[#0B0B0F]">Continuous Production Staging</h4>
-                    <p className="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Inspect and test your product on private staging environments at every sprint.</p>
+                    <h4 className="text-sm font-bold text-[#0B0B0F]">Preview Links as We Build</h4>
+                    <p className="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Test your website or software on a private preview link at every stage before it goes live.</p>
                   </div>
                 </div>
               </div>
@@ -297,37 +269,34 @@ export function HomePage() {
         </Container>
       </section>
 
-      {/* ============================================================== */}
-      {/* 12. FINAL CONVERSION SECTION                                   */}
-      {/* ============================================================== */}
+      {/* 11. FINAL CALL TO ACTION */}
       <section className="py-24 bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white">
         <Container>
           <div className="max-w-3xl mx-auto text-center space-y-6">
             <h2 className="text-4xl sm:text-6xl font-extrabold tracking-tight">
-              Ready to move your business forward?
+              Ready to start your project?
             </h2>
             <p className="text-lg text-white/90 leading-relaxed font-normal">
-              Whether you need to architect custom software, automate enterprise operations, or launch a category-defining brand, our studio is ready.
+              Tell us what your business needs, whether it is a new website, custom software, a mobile app or digital marketing support.
             </p>
             <div className="pt-4 flex flex-wrap justify-center gap-4">
               <Link
                 href="/contact"
                 className="px-8 py-4 rounded-xl bg-[#0B0B0F] text-white font-bold text-sm hover:bg-black transition-all shadow-xl inline-flex items-center gap-2"
               >
-                <span>Start Your Project</span>
+                <span>Talk to Our Team</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/portfolio"
                 className="px-8 py-4 rounded-xl bg-white text-[#0B0B0F] font-bold text-sm hover:bg-[#FFF3E9] transition-all shadow-md inline-flex items-center gap-2"
               >
-                <span>Explore Our Work</span>
+                <span>View Our Work</span>
               </Link>
             </div>
           </div>
         </Container>
       </section>
-
     </div>
   );
 }

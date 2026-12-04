@@ -33,7 +33,7 @@ const FEATURES = [
     "desc": "Extract structured data from scanned invoices, purchase orders, identity proofs, and contracts directly into your database."
   },
   {
-    "title": "Intelligent 24/7 WhatsApp & Web Bots",
+    "title": "Automated WhatsApp & Web Assistants",
     "desc": "Conversational agents that qualify inbound prospects, answer technical questions, and book consultation calls automatically."
   },
   {
@@ -53,7 +53,7 @@ const FEATURES = [
 const FAQS = [
   {
     "question": "How can AI practically help our business today?",
-    "answer": "AI delivers immediate value in three areas: automating repetitive data entry (e.g. invoice extraction), providing 24/7 intelligent customer inquiry handling, and summarizing complex internal operational data."
+    "answer": "AI helps most in three practical areas: reducing repetitive data entry (such as reading invoices), answering routine customer questions quickly and summarizing operational reports."
   },
   {
     "question": "Is our proprietary business data safe when using your AI systems?",

@@ -130,7 +130,7 @@ export interface PageDocument {
   /** Optional per-page breadcrumb trail override. */
   breadcrumbs?: { label: string; href?: string }[];
   /** Optional FAQ list used for FAQPage schema when a faq section exists. */
-  schemaType?: "WebPage" | "Service";
+  schemaType?: "WebPage" | "Service" | "Article" | "FAQ" | "LocalBusiness" | "Organization";
 }
 
 /* ───────── Navigation / header ───────── */
@@ -210,6 +210,12 @@ export interface GlobalSettings {
 /* ───────── Portfolio ───────── */
 export type ProjectStatus = "REAL PROJECT" | "PROTOTYPE" | "IN DEVELOPMENT" | "STAGING" | "CONCEPT";
 
+export interface ProjectMediaAsset {
+  url: string;
+  alt?: string;
+  caption?: string;
+}
+
 export interface ProjectDocument {
   id: string;
   title: string;
@@ -218,9 +224,16 @@ export interface ProjectDocument {
   projectStatus: ProjectStatus;
   category: string;
   thumbnail?: string;
+  coverAlt?: string;
+  featuredImage?: string;
   hero?: string;
+  heroAlt?: string;
+  desktopScreenshots?: ProjectMediaAsset[];
+  mobileScreenshots?: ProjectMediaAsset[];
   gallery?: string[];
+  displayOrder?: number;
   description: string;
+  fullDescription?: string;
   technologies?: string[];
   services?: string[];
   problem?: RichTextValue;

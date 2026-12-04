@@ -36,7 +36,7 @@ const LEAD_SYSTEMS = [
   },
   {
     title: "Conversion-Focused Landing Pages",
-    description: "Sub-second Next.js landing pages featuring clear value propositions, interactive forms, and zero page friction to maximize submission rates.",
+    description: "Fast Next.js landing pages with clear offers, simple inquiry forms and straightforward call-to-action buttons.",
     icon: Zap,
   },
   {

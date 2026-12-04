@@ -2,14 +2,14 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { 
-  GraduationCap, 
-  ShoppingBag, 
-  Factory, 
-  Truck, 
-  Stethoscope, 
+import {
+  GraduationCap,
+  ShoppingBag,
+  Factory,
+  Truck,
+  Stethoscope,
   ArrowRight,
-  CheckCircle2
+  CheckCircle2,
 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 
@@ -21,71 +21,71 @@ export function InteractiveIndustrySolutions() {
       id: "healthcare",
       name: "Healthcare & Clinics",
       icon: Stethoscope,
-      headline: "HIPAA-grade patient portals, appointment booking, and diagnostic reporting.",
-      example: "Dr. Ratna Saxena IVF & Fertility Centre web platform and patient inquiry workflows.",
+      headline: "Clear clinic websites, consultation booking and patient inquiry flows.",
+      example: "Example: Dr. Ratna Saxena IVF & Fertility Centre website with doctor credentials, treatment pages and direct consultation inquiries.",
       features: [
-        "Doctor consultation scheduling",
-        "Encrypted WhatsApp enquiry funnels",
-        "Patient document uploads",
-        "Local SEO for regional searches"
-      ],
-      link: "/custom-software-development",
-    },
-    {
-      id: "education",
-      name: "Education & Academics",
-      icon: GraduationCap,
-      headline: "Multi-tenant school ERP, student lifecycle tracking, and automated fee invoicing.",
-      example: "SchoolSync academic ERP prototype supporting fee registers, student profiles, and parent alerts.",
-      features: [
-        "Automated fee collection via UPI/cards",
-        "SMS/WhatsApp attendance notifications",
-        "Academic report card generation",
-        "Teacher-parent collaboration portal"
-      ],
-      link: "/custom-software-development",
-    },
-    {
-      id: "retail",
-      name: "Retail & Commerce",
-      icon: ShoppingBag,
-      headline: "Multi-outlet inventory management, billing POS, and omni-channel customer loyalty.",
-      example: "Kasba Express and retail ERP systems with real-time stock reconciliation across stores.",
-      features: [
-        "Barcode scanner & GST billing integrations",
-        "Low-stock alert triggers",
-        "Customer loyalty CRM pipelines",
-        "Fast Next.js storefronts"
+        "Clear treatment and service pages",
+        "Simple appointment and WhatsApp inquiry flows",
+        "Mobile-friendly experience for patients",
+        "Local SEO for regional clinic searches",
       ],
       link: "/website-development",
     },
     {
-      id: "logistics",
-      name: "Logistics & Fleet",
-      icon: Truck,
-      headline: "Shift sales reconciliation, driver dispatch applications, and fuel station ERPs.",
-      example: "FuelOps petroleum dealership management & TaxiSegrator intercity taxi network.",
+      id: "education",
+      name: "Schools & Education",
+      icon: GraduationCap,
+      headline: "Student records, admissions, attendance, fees and parent updates in one place.",
+      example: "Example: SchoolSync school management prototype built to simplify daily administration for school staff, teachers and parents.",
       features: [
-        "Nozzle dip & fuel volume audit meters",
-        "Driver GPS tracking & mobile check-ins",
-        "Automated daily bank deposit reconciliation",
-        "Offline-first mobile logging"
+        "Student profiles and admission records",
+        "Daily attendance and class timetables",
+        "Fee schedules and payment tracking",
+        "Dedicated views for admins, teachers and parents",
       ],
-      link: "/custom-software-development",
+      link: "/work/schoolsync",
     },
     {
-      id: "manufacturing",
-      name: "Manufacturing & B2B",
-      icon: Factory,
-      headline: "Production order workflows, raw material inventories, and vendor ledger management.",
-      example: "Custom B2B order portals connecting factory supply chains with regional distribution hubs.",
+      id: "fuel-logistics",
+      name: "Fuel Stations & Fleet",
+      icon: Truck,
+      headline: "Shift sales, nozzle readings, fleet coordination and daily settlements.",
+      example: "Example: FuelOps fuel station management software and TaxiSegrator B2B taxi operator network.",
       features: [
-        "B2B quotation & invoice generators",
-        "Vendor approval maker-checker stages",
-        "Real-time warehouse stock ledger",
-        "High-intent B2B Google search ads"
+        "Shift-wise nozzle readings and sales logs",
+        "Credit customer and daily settlement tracking",
+        "Driver and vehicle verification workflows",
+        "Web dashboards paired with mobile apps",
       ],
-      link: "/custom-software-development",
+      link: "/work/fuelops",
+    },
+    {
+      id: "retail-food",
+      name: "Restaurants & Retail",
+      icon: ShoppingBag,
+      headline: "Customer ordering apps, kitchen screens, rider dispatch and online stores.",
+      example: "Example: Mapango Pizza ordering and delivery platform alongside custom retail storefronts.",
+      features: [
+        "Customer mobile ordering and cart checkout",
+        "Kitchen order display and preparation tracking",
+        "Rider delivery status updates",
+        "Fast web storefronts and catalog management",
+      ],
+      link: "/work/mapango-pizza",
+    },
+    {
+      id: "construction-b2b",
+      name: "Contractors & Manufacturing",
+      icon: Factory,
+      headline: "Site operations, expenses, material stock, billing and vendor records.",
+      example: "Example: Contractor ERP for multi-site construction teams and Manufacturing ERP concepts for factory operations.",
+      features: [
+        "Project site tracking and expense approvals",
+        "Material stock and procurement records",
+        "Labour tracking, BOQ and GST billing",
+        "Clear reporting across sites or batches",
+      ],
+      link: "/work/contractor-erp",
     },
   ];
 
@@ -94,20 +94,19 @@ export function InteractiveIndustrySolutions() {
   return (
     <section className="py-24 bg-[#FFF9F4] border-b border-[#E8E5E2] overflow-hidden">
       <Container>
-        <div className="max-w-3xl mb-16 space-y-4">
+        <div className="max-w-3xl mb-14 space-y-4">
           <span className="text-xs font-mono font-bold tracking-widest text-[#FF5A00] uppercase">
-            INDUSTRY-SPECIFIC ARCHITECTURE
+            INDUSTRIES WE SERVE
           </span>
           <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0B0F] tracking-tight">
-            Tailored engineering for specific domain workflows.
+            Software shaped around real industry workflows.
           </h2>
           <p className="text-base text-[#4B5563] leading-relaxed font-normal">
-            We don&apos;t apply one-size-fits-all templates. Our team studies the exact operational realities, regulatory constraints, and unit economics of your industry.
+            Every sector runs on its own daily routines. We spend time understanding how your business actually operates before designing screens or writing code.
           </p>
         </div>
 
-        {/* Tab Buttons (Real buttons) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-none mb-10">
+        <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-none mb-8">
           {INDUSTRIES.map((ind, i) => {
             const Icon = ind.icon;
             const isSelected = activeTab === i;
@@ -116,7 +115,7 @@ export function InteractiveIndustrySolutions() {
                 type="button"
                 key={ind.id}
                 onClick={() => setActiveTab(i)}
-                className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+                className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
                   isSelected
                     ? "bg-[#0B0B0F] text-white shadow-md"
                     : "bg-white border border-[#E8E5E2] text-[#4B5563] hover:text-[#0B0B0F]"
@@ -129,12 +128,11 @@ export function InteractiveIndustrySolutions() {
           })}
         </div>
 
-        {/* Industry Detail Card */}
-        <div className="p-8 sm:p-12 rounded-3xl bg-white border border-[#E8E5E2] shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="p-8 sm:p-12 rounded-3xl bg-white border border-[#E8E5E2] shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-3">
               <span className="text-xs font-mono text-[#FF5A00] font-bold uppercase tracking-wider block">
-                DOMAIN EXPERTISE &bull; {current.name}
+                {current.name}
               </span>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B0B0F] tracking-tight leading-snug">
                 {current.headline}
@@ -146,7 +144,7 @@ export function InteractiveIndustrySolutions() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               {current.features.map((f, i) => (
-                <div key={i} className="flex items-center gap-2.5 text-xs text-[#0B0B0F] font-medium">
+                <div key={i} className="flex items-center gap-2.5 text-xs sm:text-sm text-[#0B0B0F] font-medium">
                   <CheckCircle2 className="w-4 h-4 text-[#FF5A00] shrink-0" />
                   <span>{f}</span>
                 </div>
@@ -156,26 +154,29 @@ export function InteractiveIndustrySolutions() {
             <div className="pt-4 border-t border-[#E8E5E2]">
               <Link
                 href={current.link}
-                className="inline-flex items-center gap-2 text-xs font-bold font-mono text-[#FF5A00] hover:text-[#0B0B0F] transition-colors"
+                className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] hover:text-[#0B0B0F] transition-colors"
               >
-                <span>Discuss {current.name} Requirements</span>
+                <span>See related work</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-5 p-6 rounded-2xl bg-[#FFF9F4] border border-[#E8E5E2] space-y-4">
-            <span className="text-xs font-mono font-bold text-stone-500 uppercase block">
-              Proven Delivery SLA
+          <div className="lg:col-span-5 p-7 rounded-2xl bg-[#FFF9F4] border border-[#E8E5E2] space-y-4">
+            <span className="text-xs font-mono font-bold text-[#FF5A00] uppercase">
+              Tailored to your workflow
             </span>
-            <div className="text-3xl font-extrabold text-[#0B0B0F]">
-              Direct Founder Access
-            </div>
-            <p className="text-xs text-[#4B5563] leading-relaxed font-normal">
-              Every specialized industry engagement is led directly by technical architects with deep experience in compliance, security, and database modeling.
+            <p className="text-sm text-[#4B5563] leading-relaxed">
+              Need something adapted to your branches, billing format or staff roles? We can scope a practical first phase and build from there.
             </p>
-            <div className="p-3 rounded-xl bg-white border border-[#E8E5E2] text-xs font-mono text-stone-600">
-              Deliverable: Functional MVP within 4–6 weeks with continuous live staging.
+            <div className="pt-2">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold hover:bg-black transition-all"
+              >
+                <span>Discuss Your Requirements</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>

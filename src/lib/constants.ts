@@ -2,7 +2,7 @@ export const SITE_CONFIG = {
   companyName: "KASH Technology",
   tagline: "Technology • Creative • Growth",
   subTagline: "Full-Service Digital Agency",
-  websiteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://www.kash-technology.com",
+  websiteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://kash-technology.com",
   contactEmail: process.env.CONTACT_RECEIVER_EMAIL || "founder@kash-technology.com",
   contactPhonePrimary: "+91 97609 42003",
   contactPhoneAlternate: "+91 97606 58804",

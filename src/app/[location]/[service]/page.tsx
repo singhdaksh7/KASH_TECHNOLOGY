@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CURATED_LOCAL_SERVICES } from "@/lib/curated-local-services";
 import { cms, getSettings } from "@/lib/cms";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { buildPageSchemas } from "@/lib/seo/schema";
+import { breadcrumbSchema, buildPageSchemas, faqSchema, serviceSchema } from "@/lib/seo/schema";
 import { CmsPageRenderer } from "@/components/cms/CmsPageRenderer";
 import { JsonLd } from "@/components/cms/JsonLd";
 import { HeroDiagonal } from "@/components/sections/HeroDiagonal";
@@ -79,8 +79,28 @@ export default async function CuratedLocalServicePage({ params }: Props) {
 
   if (!data) notFound(); // unreachable (typing guard)
 
+  const settings = await getSettings();
+  const schemas = [
+    breadcrumbSchema([
+      { label: "Home", href: "/" },
+      { label: data.locationName, href: `/${data.locationSlug}` },
+      { label: data.serviceName, href: `/${key}` },
+    ]),
+    serviceSchema(
+      {
+        name: `${data.serviceName} in ${data.locationName}`,
+        description: data.metaDescription,
+        url: `/${key}`,
+        areaServed: [data.locationName, "Western Uttar Pradesh", "Delhi NCR"],
+      },
+      settings
+    ),
+    faqSchema(data.faqs),
+  ].filter((item): item is Record<string, unknown> => Boolean(item));
+
   return (
     <>
+      <JsonLd data={schemas} />
       {/* 1. Hero with Breadcrumbs & Context */}
       <HeroDiagonal
         badge={data.badge}

@@ -15,13 +15,28 @@ import type { ArticleDocument, GlobalSettings, ProjectDocument } from "../types"
  * while config/list methods return the current static data.
  */
 
-const PROJECTS: ProjectDocument[] = APPROVED_PROJECTS.map((p): ProjectDocument => {
-  const slug = p.href.startsWith("/work/") ? p.href.slice(6) : p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const PROJECTS: ProjectDocument[] = APPROVED_PROJECTS.map((p, idx): ProjectDocument => {
+  const slug = p.slug || (p.href.startsWith("/work/") ? p.href.slice(6) : p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
   const cs = Object.values(CASE_STUDIES).find((c) => c.slug === slug);
   return {
-    id: `static-${slug}`, title: p.title, slug, status: "published", projectStatus: p.statusType, category: p.category, thumbnail: p.image,
-    description: p.description, technologies: cs?.technologies, features: cs?.features.map((f) => f.title),
-    problem: cs ? normalizeRichText(cs.problem) : undefined, solution: cs ? normalizeRichText(cs.solution) : undefined,
+    id: `static-${slug}`,
+    title: p.title,
+    slug,
+    status: "published",
+    projectStatus: p.statusType,
+    category: p.category,
+    thumbnail: p.image,
+    coverAlt: p.coverAlt,
+    hero: p.image,
+    heroAlt: p.coverAlt,
+    displayOrder: idx + 1,
+    description: p.description,
+    technologies: cs?.technologies,
+    features: cs?.features.map((f) => `${f.title}: ${f.description}`),
+    problem: cs ? normalizeRichText(cs.problem) : undefined,
+    solution: cs ? normalizeRichText(cs.solution) : undefined,
+    architecture: cs ? normalizeRichText(cs.architecture.map((a) => `${a.label}: ${a.description}`)) : undefined,
+    externalUrl: cs?.externalUrl,
     internalHref: p.href,
   };
 });
@@ -44,9 +59,9 @@ const SETTINGS: GlobalSettings = {
   siteUrl: SITE_CONFIG.websiteUrl,
   tagline: SITE_CONFIG.tagline,
   defaultSeo: {
-    title: "KASH Technology | Web, Software, Social Media & Digital Marketing Agency",
+    title: "KASH Technology | Websites, Mobile Apps, Custom Software & Digital Marketing",
     description:
-      "KASH Technology helps businesses build websites, apps and custom software, create video and social content, and grow through digital marketing, SEO, lead generation and automation.",
+      "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing.",
     ogImage: "/images/logo/kash-logo-emblem.jpg",
     index: true,
     follow: true,
@@ -56,9 +71,9 @@ const SETTINGS: GlobalSettings = {
   social: FALLBACK_FOOTER.social,
   organization: {
     name: SITE_CONFIG.companyName,
-    logo: "/images/logo/kash-logo-emblem.jpg",
+    logo: "/images/logo/kash-logo-transparent.png",
     description:
-      "Full-service digital agency delivering tailored, affordable, and scalable web platforms, mobile apps, video content, social media management, and performance marketing automation.",
+      "Technology and creative agency building websites, mobile apps, custom business software, branding, video content and digital marketing.",
   },
 };
 

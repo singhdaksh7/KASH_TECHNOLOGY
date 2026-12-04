@@ -94,7 +94,7 @@ async function seedContent() {
   // publishedAt descends with list position so the approved order is preserved (newest-first listing).
   const stamp = (i: number) => new Date(Date.now() - i * 60_000);
   for (const [i, p] of APPROVED_PROJECTS.entries()) {
-    const slug = p.href.startsWith("/work/") ? p.href.slice(6) : p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const slug = p.slug || (p.href.startsWith("/work/") ? p.href.slice(6) : p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
     if (await prisma.portfolioProject.findUnique({ where: { slug } })) continue;
     const cs = Object.values(CASE_STUDIES).find((c) => c.slug === slug);
     const cat = await prisma.portfolioCategory.upsert({ where: { slug: p.category.toLowerCase().replace(/[^a-z0-9]+/g, "-") }, update: {}, create: { name: p.category, slug: p.category.toLowerCase().replace(/[^a-z0-9]+/g, "-") } });
@@ -102,10 +102,28 @@ async function seedContent() {
       data: {
         title: p.title, slug, status: "PUBLISHED", publishedAt: stamp(i), summary: p.description, categoryId: cat.id,
         content: json({
-          projectType: p.statusType, industry: "", shortDescription: p.description, fullDescription: "", thumbnail: p.image, heroImage: "", gallery: [],
-          technologies: cs?.technologies ?? [], services: [], problem: cs?.problem ?? [], solution: cs?.solution ?? [],
-          features: cs?.features ?? [], architecture: (cs?.architecture ?? []).map((a) => ({ label: a.label, description: a.description ?? "" })),
-          caseStudyUrl: p.href, clickBehaviour: p.href.startsWith("/work/") ? "Open Case Study" : "Custom URL",
+          projectType: p.statusType,
+          industry: "",
+          shortDescription: p.description,
+          fullDescription: "",
+          thumbnail: p.image,
+          coverAlt: p.coverAlt ?? `${p.title} — ${p.category}`,
+          featuredImage: p.image,
+          heroImage: p.image,
+          heroAlt: p.coverAlt ?? `${p.title} — ${p.category}`,
+          desktopScreenshots: [],
+          mobileScreenshots: [],
+          gallery: [],
+          displayOrder: i + 1,
+          technologies: cs?.technologies ?? [],
+          services: [],
+          problem: cs?.problem ?? [],
+          solution: cs?.solution ?? [],
+          features: cs?.features ?? [],
+          architecture: (cs?.architecture ?? []).map((a) => ({ label: a.label, description: a.description ?? "" })),
+          externalUrl: cs?.externalUrl,
+          caseStudyUrl: p.href,
+          clickBehaviour: "Open Case Study",
         }),
       },
     });

@@ -60,8 +60,12 @@ export async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const a of articles) add(`/insights/${a.slug}`, 0.75, "monthly");
 
-  // Only projects without a bespoke internal page get a generic /work/[slug] URL.
-  for (const p of projects) if (!p.internalHref && p.status === "published") add(`/work/${p.slug}`, 0.7, "monthly");
+  // Include all published portfolio project case studies (by internalHref or /work/[slug]).
+  for (const p of projects) {
+    if (p.status !== "published") continue;
+    const href = p.internalHref && p.internalHref.startsWith("/") ? p.internalHref : `/work/${p.slug}`;
+    add(href, 0.75, "monthly");
+  }
 
   return [...byUrl.values()];
 }

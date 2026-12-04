@@ -46,7 +46,7 @@ const FEATURES = [
   },
   {
     "title": "App Store & Play Store Deployment",
-    "desc": "End-to-end management of app signing, compliance guidelines, review approvals, and zero-downtime over-the-air updates."
+    "desc": "End-to-end help with app signing, store listing review guidelines and smooth app updates."
   }
 ];
 

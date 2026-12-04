@@ -69,7 +69,7 @@ function ServicePage() {
         badge="MULTI-TENANT SAAS ENGINEERING"
         titlePrimary="Scalable Multi-Tenant SaaS Platforms Built for"
         titleAccent="Venture Scale"
-        description="We partner with SaaS founders and enterprises to engineer cloud-native software products. From day one, we build isolated database schemas, recurring subscription billing, role-based access, and sub-second API performance."
+        description="We work with founders and growing companies to build multi-organization SaaS web products with separate customer workspaces, subscription billing and role-based access."
         primaryCtaText="Consult an Architect"
         primaryCtaHref="/contact"
         secondaryCtaText="View Portfolio"

@@ -13,6 +13,18 @@ export function serializeJsonLd(data: unknown): string {
     .replace(new RegExp(String.fromCharCode(0x2029), "g"), "\\u2029");
 }
 
+export const KASH_SERVICE_AREAS = [
+  "Baghpat",
+  "Baraut",
+  "Western Uttar Pradesh",
+  "Meerut",
+  "Ghaziabad",
+  "Noida",
+  "Greater Noida",
+  "Delhi NCR",
+  "India",
+];
+
 export function organizationSchema(s: GlobalSettings): JsonLd {
   const base = absoluteUrl("/");
   const phone = s.contactPhone;
@@ -21,6 +33,7 @@ export function organizationSchema(s: GlobalSettings): JsonLd {
     "@id": `${base.replace(/\/$/, "")}/#organization`,
     name: s.organization?.name ?? s.siteName,
     url: base.replace(/\/$/, ""),
+    areaServed: KASH_SERVICE_AREAS,
   };
   if (s.organization?.logo) node.logo = absoluteUrl(s.organization.logo);
   if (s.contactEmail) node.email = s.contactEmail;
@@ -34,11 +47,41 @@ export function organizationSchema(s: GlobalSettings): JsonLd {
         contactType: "sales",
         ...(phone ? { telephone: phone } : {}),
         ...(s.contactEmail ? { email: s.contactEmail } : {}),
-        areaServed: ["IN", "Worldwide"],
+        areaServed: ["Baghpat", "Western Uttar Pradesh", "Delhi NCR", "IN"],
         availableLanguage: ["English", "Hindi"],
       },
     ];
   }
+  const sameAs = s.social.filter((x) => x.platform !== "whatsapp").map((x) => x.href);
+  if (sameAs.length) node.sameAs = sameAs;
+  return node;
+}
+
+/**
+ * Regional service-area ProfessionalService (LocalBusiness subtype).
+ * Intentionally omits streetAddress, geo coordinates, aggregateRating, and reviews
+ * so no unverified physical address or fabricated rating is ever emitted.
+ */
+export function localBusinessSchema(
+  s: GlobalSettings,
+  input?: { name?: string; description?: string; url?: string; areaServed?: string[] }
+): JsonLd {
+  const base = absoluteUrl("/").replace(/\/$/, "");
+  const node: JsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "@id": `${base}/#localbusiness`,
+    name: input?.name ?? s.organization?.name ?? s.siteName,
+    url: input?.url ? absoluteUrl(input.url) : base,
+    areaServed: input?.areaServed?.length ? input.areaServed : KASH_SERVICE_AREAS,
+    parentOrganization: { "@id": `${base}/#organization` },
+  };
+  if (s.organization?.logo) node.image = absoluteUrl(s.organization.logo);
+  if (input?.description || s.organization?.description) {
+    node.description = input?.description ?? s.organization?.description;
+  }
+  if (s.contactPhone) node.telephone = s.contactPhone;
+  if (s.contactEmail) node.email = s.contactEmail;
   const sameAs = s.social.filter((x) => x.platform !== "whatsapp").map((x) => x.href);
   if (sameAs.length) node.sameAs = sameAs;
   return node;
@@ -57,7 +100,12 @@ export function websiteSchema(s: GlobalSettings, description?: string): JsonLd {
 }
 
 export function siteGraph(s: GlobalSettings, websiteDescription?: string): JsonLd {
-  return { "@context": "https://schema.org", "@graph": [organizationSchema(s), websiteSchema(s, websiteDescription)] };
+  const localBiz = localBusinessSchema(s);
+  delete localBiz["@context"];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [organizationSchema(s), localBiz, websiteSchema(s, websiteDescription)],
+  };
 }
 
 export function breadcrumbSchema(items: { label: string; href?: string }[]): JsonLd | null {
@@ -148,7 +196,26 @@ export function buildPageSchemas(page: PageDocument, path: string, s: GlobalSett
   const faq = faqSchema(extractFaqs(page));
   if (faq) out.push(faq);
   if (page.pageType === "service" || page.schemaType === "Service") {
-    out.push(serviceSchema({ name: page.title, description: page.seo?.description, url: path }, s));
+    out.push(
+      serviceSchema(
+        {
+          name: page.title,
+          description: page.seo?.description,
+          url: path,
+          areaServed: KASH_SERVICE_AREAS,
+        },
+        s
+      )
+    );
+  }
+  if (page.pageType === "location" || page.schemaType === "LocalBusiness") {
+    out.push(
+      localBusinessSchema(s, {
+        name: `${s.siteName} — ${page.title}`,
+        description: page.seo?.description,
+        url: path,
+      })
+    );
   }
   return out;
 }

@@ -1,120 +1,185 @@
 "use client";
 
 import Link from "next/link";
-import { 
-  ArrowRight, 
-  Terminal, 
-  Palette, 
-  TrendingUp, 
-  Check
-} from "lucide-react";
+import { ArrowRight, Terminal, Palette, TrendingUp, Check } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading, StudioButton } from "@/components/public-ui";
 
 const BUILD_SERVICES = [
   {
-    title: "Website & Web Application Development",
+    title: "Website & Web App Development",
     slug: "/website-development",
-    description: "High-performance marketing platforms, custom portals, and web applications built on Next.js 16, React, and Tailwind CSS. Sub-second load times and 95+ Core Web Vitals.",
-    features: ["Next.js App Router & Server Components", "Responsive UX & Motion Design", "CMS & Headless Integrations", "SEO & Speed Optimization"],
+    description:
+      "Fast, mobile-friendly business websites, customer portals and web applications built with Next.js and React.",
+    features: [
+      "Clean, responsive design across desktop and mobile",
+      "Easy content management so your team can edit pages",
+      "Contact forms connected straight to email and CRM",
+      "Solid SEO foundations built in from the start",
+    ],
   },
   {
-    title: "Custom Software & Systems Engineering",
+    title: "Custom Business Software",
     slug: "/custom-software-development",
-    description: "Bespoke digital engines tailored to automate your exact business processes, eliminate data duplication, and streamline team workflows.",
-    features: ["Role-Based Access & Audit Logging", "Microservices & Distributed APIs", "PostgreSQL & Database Architecture", "Cloud Docker Deployment"],
+    description:
+      "Internal tools and custom platforms designed around your team's real workflow so you can move past messy spreadsheets.",
+    features: [
+      "Role-based logins for staff, managers and admins",
+      "Well-structured PostgreSQL databases",
+      "Clear activity history and exports",
+      "Full source code ownership",
+    ],
   },
   {
     title: "Mobile App Development",
     slug: "/mobile-app-development",
-    description: "Native and cross-platform iOS and Android applications built with React Native and modern mobile frameworks for smooth, responsive user experiences.",
-    features: ["Cross-Platform Codebase", "Offline-First Sync Architecture", "Native Device APIs & Push Notifications", "App Store & Play Store Compliance"],
+    description:
+      "Practical Android and iOS apps for customers, delivery riders, drivers and on-site staff using React Native.",
+    features: [
+      "Shared codebase for Android and iOS",
+      "Smooth forms and offline-friendly field workflows",
+      "Push notifications and live status updates",
+      "Play Store and App Store release support",
+    ],
   },
   {
-    title: "ERP & Operational CRM Systems",
-    slug: "/custom-software-development",
-    description: "Unified business management systems covering billing, inventory management, customer communications, automated pipelines, and managerial analytics.",
-    features: ["Automated Financial Invoicing", "Real-Time Inventory Reconciliation", "Lead Funnel & Pipeline Automation", "Executive Performance Dashboards"],
+    title: "ERP & CRM Systems",
+    slug: "/erp-development",
+    description:
+      "All-in-one operational software for leads, client billing, inventory tracking, staff shifts and daily reporting.",
+    features: [
+      "Lead tracking and follow-up reminders",
+      "Invoicing, payments and expense records",
+      "Stock and shift reconciliation workflows",
+      "Simple dashboards for business owners",
+    ],
   },
   {
-    title: "SaaS Platform Engineering",
-    slug: "/custom-software-development",
-    description: "End-to-end multi-tenant SaaS architecture including subscription billing, role-based organizations, usage quotas, and developer API integrations.",
-    features: ["Multi-Tenant Data Isolation", "Stripe & Payment Gateway Workflows", "Customer Onboarding & Email Triggers", "Scalable Cloud Infrastructure"],
+    title: "SaaS Application Development",
+    slug: "/saas-development",
+    description:
+      "Multi-organization web products with separate workspaces, user permissions, billing flows and APIs.",
+    features: [
+      "Separate data per customer organization",
+      "Payment gateway and subscription integration",
+      "Onboarding flows and automated emails",
+      "Organized cloud hosting setup",
+    ],
   },
   {
-    title: "AI, Workflows & Automation",
-    slug: "/custom-software-development",
-    description: "Practical AI integration, LLM agent workflows, automated document processing, and background schedulers to reduce manual team overhead.",
-    features: ["Custom AI Agent Workflows", "Document & Invoice OCR Parsing", "Automated Webhooks & Integrations", "Intelligent Customer Bots"],
+    title: "AI & Workflow Automation",
+    slug: "/ai-automation",
+    description:
+      "Helpful automation that cuts down repetitive work such as reading documents, routing inquiries and syncing tools.",
+    features: [
+      "Connecting your website, CRM and messaging tools",
+      "Document and invoice data extraction",
+      "Automated alerts and scheduled summaries",
+      "Practical AI helpers trained on your business info",
+    ],
   },
 ];
 
 const CREATE_SERVICES = [
   {
-    title: "Brand Identity & Design Systems",
+    title: "Branding & Visual Identity",
     slug: "/branding",
-    description: "Strategic visual identities that establish premium authority. Complete brand typography, palettes, logo design, guidelines, and market positioning.",
-    features: ["Comprehensive Brand Guidelines", "Logo Suites & Vector Assets", "Typography & Color Architecture", "Print & Collateral Templates"],
+    description:
+      "Cohesive visual identities including logos, color palettes, typography and practical guidelines for web and print.",
+    features: [
+      "Logo design and brand guidelines",
+      "Typography and color systems",
+      "Business cards, decks and print templates",
+      "Editable source files handed over to you",
+    ],
   },
   {
-    title: "Commercial Video & Motion Graphics",
-    slug: "/content-creation",
-    description: "High-retention commercial video editing, motion design, product demos, and brand stories engineered for customer engagement across YouTube, Meta, and websites.",
-    features: ["Color Grading & Sound Mastering", "2D/3D Motion Graphics & Intros", "Product Demo & SaaS Explainers", "Vertical Short-Form (Reels/Shorts)"],
+    title: "Video Editing & Motion",
+    slug: "/video-editing",
+    description:
+      "Clean, engaging product walkthroughs, reels, ads and company videos edited for YouTube, Instagram and websites.",
+    features: [
+      "Short-form reels and ad edits",
+      "Product demos and explainer videos",
+      "Color correction and clean audio",
+      "Motion graphics and lower thirds",
+    ],
   },
   {
-    title: "Content Creation & Creative Production",
+    title: "Content & Creative Design",
     slug: "/content-creation",
-    description: "High-impact digital marketing assets, ad creatives, editorial graphics, and social content crafted to capture attention and communicate value.",
-    features: ["Ad Creative Suites (Static & Motion)", "Social Content Roadmaps", "Copywriting & Storytelling", "High-Resolution Render Assets"],
+    description:
+      "Social media graphics, ad creatives and clear website copy written to explain what your business actually offers.",
+    features: [
+      "Static and motion ad creatives",
+      "Monthly social graphic sets",
+      "Website and landing page copywriting",
+      "Product showcase visuals",
+    ],
   },
 ];
 
 const GROW_SERVICES = [
   {
-    title: "Technical SEO & Search Dominance",
+    title: "SEO Services",
     slug: "/seo-services",
-    description: "Data-driven search engine optimization. Technical architecture audits, high-intent keyword strategies, clean schema markup, and authoritative ranking growth.",
-    features: ["Core Web Vitals Optimization", "Structured Data & Rich Snippets", "High-Intent Keyword Targeting", "Continuous Ranking & Health Audits"],
+    description:
+      "Practical search optimization covering page structure, local search visibility, clean metadata and helpful content.",
+    features: [
+      "Technical site and speed health checks",
+      "Local SEO for city and regional searches",
+      "Structured page titles, headings and schema",
+      "Clear monthly search progress updates",
+    ],
   },
   {
-    title: "Social Media & Community Management",
+    title: "Social Media Management",
     slug: "/social-media-management",
-    description: "Strategic organic social media management that positions your brand as an industry leader through consistent, high-value publishing.",
-    features: ["Monthly Content Calendars", "Community Engagement & Outreach", "Analytics & Growth Telemetry", "Cross-Platform Brand Consistency"],
+    description:
+      "Consistent, well-planned publishing across Instagram, LinkedIn and Facebook that keeps your brand active and trustworthy.",
+    features: [
+      "Monthly content calendar and planning",
+      "Branded posts, carousels and reels",
+      "Profile optimization and consistency",
+      "Simple monthly reach and engagement reports",
+    ],
   },
   {
-    title: "Performance Ads & High-Intent Funnels",
+    title: "Digital Marketing & Lead Generation",
     slug: "/lead-generation",
-    description: "Targeted Meta and Google ad campaigns combined with high-converting custom landing pages designed to generate qualified business leads.",
-    features: ["Targeted Audience Segmentation", "High-Conversion Landing Pages", "Real-Time Lead CRM Routing", "ROAS & Cost-Per-Acquisition Tracking"],
+    description:
+      "Focused Google and Meta advertising paired with clear landing pages designed to bring in relevant customer inquiries.",
+    features: [
+      "Google Search and Meta ad setup",
+      "Dedicated landing pages for campaigns",
+      "Direct lead tracking into email or CRM",
+      "Transparent reporting on spend and inquiries",
+    ],
   },
 ];
 
 export function ServicesPage() {
   return (
     <div className="bg-[#FFF9F4] text-[#0B0B0F] overflow-hidden pt-20">
-      
-      {/* 1. HERO SECTION */}
+      {/* 1. HERO */}
       <section className="relative pt-12 pb-20 lg:pt-20 lg:pb-28">
         <Container>
           <div className="max-w-4xl space-y-6">
             <span className="font-mono text-xs uppercase tracking-widest text-[#FF5A00] font-semibold">
-              CAPABILITIES &amp; SOLUTIONS // KASH STUDIO
+              Our Services
             </span>
-            <h1 className="text-4xl sm:text-6xl lg:text-[68px] font-extrabold tracking-tight text-[#0B0B0F] leading-[1.08]">
-              Comprehensive capabilities for <span className="text-[#FF5A00]">modern businesses.</span>
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#0B0B0F] leading-[1.08]">
+              Everything you need to build and grow <span className="text-[#FF5A00]">your business online.</span>
             </h1>
             <p className="text-lg sm:text-xl text-[#4B5563] leading-relaxed max-w-2xl font-normal">
-              From enterprise software engineering and high-speed web apps to cinematic brand content and performance acquisition funnels — all delivered by one multidisciplinary team.
+              From business websites and custom software to branding, video and digital marketing, delivered by one coordinated team.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-4">
               <StudioButton href="/contact" variant="primary">
-                Request a Project Proposal
+                Request a Proposal
               </StudioButton>
-              <StudioButton href="/portfolio" variant="outline">
-                View Proven Case Studies
+              <StudioButton href="/portfolio" variant="secondary">
+                See Our Work
               </StudioButton>
             </div>
           </div>
@@ -124,18 +189,18 @@ export function ServicesPage() {
       {/* 2. PILLAR 01: BUILD */}
       <section id="build" className="py-24 bg-white border-y border-[#E8E5E2]">
         <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div className="space-y-3">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#FF5A00] font-bold">
                 <Terminal className="w-4 h-4" />
-                <span>PILLAR 01 // SOFTWARE &amp; SYSTEMS</span>
+                <span>01 &bull; Software &amp; Web</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0B0F] tracking-tight">
-                BUILD. Robust Engineering.
+                Build.
               </h2>
             </div>
             <p className="text-sm sm:text-base text-[#4B5563] max-w-md">
-              We design and ship mission-critical software architectures using production-tested stacks like Next.js, Node.js, PostgreSQL, Docker, and Redis.
+              Websites, mobile apps and custom business software built with reliable, widely supported technology.
             </p>
           </div>
 
@@ -154,8 +219,8 @@ export function ServicesPage() {
                   </p>
                   <ul className="space-y-2 pt-2">
                     {s.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2.5 text-xs text-[#0B0B0F] font-medium">
-                        <Check className="w-3.5 h-3.5 text-[#FF5A00] shrink-0" />
+                      <li key={f} className="flex items-start gap-2.5 text-xs text-[#0B0B0F] font-medium">
+                        <Check className="w-3.5 h-3.5 text-[#FF5A00] shrink-0 mt-0.5" />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -166,7 +231,7 @@ export function ServicesPage() {
                     href={s.slug}
                     className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] hover:text-[#0B0B0F] transition-colors"
                   >
-                    <span>View Service Specs</span>
+                    <span>Learn More</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -179,18 +244,18 @@ export function ServicesPage() {
       {/* 3. PILLAR 02: CREATE */}
       <section id="create" className="py-24 bg-[#FFF9F4]">
         <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div className="space-y-3">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#FF5A00] font-bold">
                 <Palette className="w-4 h-4" />
-                <span>PILLAR 02 // VISUAL IDENTITY &amp; MEDIA</span>
+                <span>02 &bull; Design &amp; Media</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0B0F] tracking-tight">
-                CREATE. Distinct Visual Authority.
+                Create.
               </h2>
             </div>
             <p className="text-sm sm:text-base text-[#4B5563] max-w-md">
-              Elevate your market perception with cohesive brand systems, editorial visual design, and commercial video production that converts attention into trust.
+              Clear brand identities, thoughtful design and video content that make your company easy to trust.
             </p>
           </div>
 
@@ -209,8 +274,8 @@ export function ServicesPage() {
                   </p>
                   <ul className="space-y-2 pt-2">
                     {s.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2.5 text-xs text-[#0B0B0F] font-medium">
-                        <Check className="w-3.5 h-3.5 text-[#FF5A00] shrink-0" />
+                      <li key={f} className="flex items-start gap-2.5 text-xs text-[#0B0B0F] font-medium">
+                        <Check className="w-3.5 h-3.5 text-[#FF5A00] shrink-0 mt-0.5" />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -221,7 +286,7 @@ export function ServicesPage() {
                     href={s.slug}
                     className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] hover:text-[#0B0B0F] transition-colors"
                   >
-                    <span>View Service Specs</span>
+                    <span>Learn More</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -234,18 +299,18 @@ export function ServicesPage() {
       {/* 4. PILLAR 03: GROW */}
       <section id="grow" className="py-24 bg-white border-y border-[#E8E5E2]">
         <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div className="space-y-3">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#FF5A00] font-bold">
                 <TrendingUp className="w-4 h-4" />
-                <span>PILLAR 03 // ACQUISITION &amp; SEARCH</span>
+                <span>03 &bull; Search &amp; Marketing</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0B0F] tracking-tight">
-                GROW. Predictable Growth.
+                Grow.
               </h2>
             </div>
             <p className="text-sm sm:text-base text-[#4B5563] max-w-md">
-              Attract high-intent buyers through precision technical SEO, authoritative social content, and disciplined paid advertising campaigns.
+              Practical SEO, consistent social media and targeted ad campaigns focused on bringing in real inquiries.
             </p>
           </div>
 
@@ -264,8 +329,8 @@ export function ServicesPage() {
                   </p>
                   <ul className="space-y-2 pt-2">
                     {s.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2.5 text-xs text-[#0B0B0F] font-medium">
-                        <Check className="w-3.5 h-3.5 text-[#FF5A00] shrink-0" />
+                      <li key={f} className="flex items-start gap-2.5 text-xs text-[#0B0B0F] font-medium">
+                        <Check className="w-3.5 h-3.5 text-[#FF5A00] shrink-0 mt-0.5" />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -276,7 +341,7 @@ export function ServicesPage() {
                     href={s.slug}
                     className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] hover:text-[#0B0B0F] transition-colors"
                   >
-                    <span>View Service Specs</span>
+                    <span>Learn More</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -286,24 +351,24 @@ export function ServicesPage() {
         </Container>
       </section>
 
-      {/* 5. 5-STEP DELIVERY FRAMEWORK */}
+      {/* 5. HOW WE DELIVER */}
       <section className="py-24 bg-[#FFF9F4]">
         <Container>
-          <div className="max-w-2xl mb-16">
+          <div className="max-w-2xl mb-14">
             <SectionHeading
-              eyebrow="EXECUTION PROTOCOL"
-              title="How we deliver from conception to scale."
-              description="A transparent, agile workflow designed to eliminate scope creep and maintain velocity."
+              eyebrow="How We Work"
+              title="A clear, step-by-step process."
+              description="You always know what we are working on, what comes next and when to expect previews."
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
             {[
-              { step: "01", name: "Discover", desc: "Deep architectural inquiry into your operational requirements, bottlenecks, and user profiles." },
-              { step: "02", name: "Specify", desc: "Detailed technical specifications, wireframes, database schemas, and milestone deliverables." },
-              { step: "03", name: "Engineer", desc: "Agile sprints, rigorous type checking, clean design systems, and weekly staging deployments." },
-              { step: "04", name: "Deploy", desc: "Zero-downtime Docker container deployment, automated database migrations, and telemetry setup." },
-              { step: "05", name: "Grow", desc: "Continuous performance audits, SEO tracking, feature additions, and proactive support." },
+              { step: "01", name: "Understand", desc: "We talk through your goals, daily workflows and budget before recommending a plan." },
+              { step: "02", name: "Scope", desc: "We agree on features, screen designs, timeline and clear deliverables." },
+              { step: "03", name: "Build", desc: "We build in clear stages and share private preview links so you can test along the way." },
+              { step: "04", name: "Launch", desc: "We test across devices, set up hosting and backups, and help your team get started." },
+              { step: "05", name: "Support", desc: "We stay available for updates, SEO, marketing and future improvements." },
             ].map((p) => (
               <div key={p.step} className="p-6 rounded-2xl bg-white border border-[#E8E5E2] space-y-3">
                 <div className="font-mono text-2xl font-black text-[#FF5A00]">{p.step}</div>
@@ -315,35 +380,34 @@ export function ServicesPage() {
         </Container>
       </section>
 
-      {/* 6. CONVERSION SECTION */}
+      {/* 6. CTA */}
       <section className="py-20 bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white">
         <Container>
           <div className="max-w-3xl mx-auto text-center space-y-6">
             <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-              Let&apos;s architect your next advantage.
+              Not sure where to start?
             </h2>
             <p className="text-base sm:text-lg text-white/90 leading-relaxed font-normal">
-              Tell us what you want to build. We provide direct technical evaluations, realistic timelines, and transparent estimates within 24 hours.
+              Tell us what you are trying to achieve and we will suggest a practical scope, timeline and cost estimate.
             </p>
             <div className="pt-4 flex flex-wrap justify-center gap-4">
               <Link
                 href="/contact"
                 className="px-8 py-4 rounded-xl bg-[#0B0B0F] text-white font-bold text-sm hover:bg-black transition-all shadow-xl inline-flex items-center gap-2"
               >
-                <span>Request Detailed Quote</span>
+                <span>Request a Quote</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/portfolio"
                 className="px-8 py-4 rounded-xl bg-white text-[#0B0B0F] font-bold text-sm hover:bg-[#FFF3E9] transition-all shadow-md inline-flex items-center gap-2"
               >
-                <span>Explore Case Studies</span>
+                <span>View Our Work</span>
               </Link>
             </div>
           </div>
         </Container>
       </section>
-
     </div>
   );
 }

@@ -12,12 +12,26 @@ const seoSchema = z.object({
   twitterImage: z.string().max(2048).optional(), index: z.boolean().default(true), follow: z.boolean().default(true),
 }).partial();
 
+const mediaAssetSchema = z.object({
+  url: z.string().max(2048),
+  alt: z.string().max(300).optional(),
+  caption: z.string().max(500).optional(),
+});
+
 export const portfolioSchema = z.object({
   name: z.string().trim().min(1).max(200), slug: z.string().regex(slugRe).max(120), status: z.enum(["Draft", "Published"]),
   projectType: z.enum(["REAL PROJECT", "PROTOTYPE", "IN DEVELOPMENT", "STAGING", "CONCEPT"]),
   category: z.string().max(120).default(""), industry: z.string().max(120).default(""),
   shortDescription: z.string().max(1000).default(""), fullDescription: z.string().max(20000).default(""),
-  thumbnail: z.string().max(2048).default(""), heroImage: z.string().max(2048).default(""), gallery: z.array(z.string().max(2048)).max(40).default([]),
+  thumbnail: z.string().max(2048).default(""),
+  coverAlt: z.string().max(300).optional(),
+  featuredImage: z.string().max(2048).optional(),
+  heroImage: z.string().max(2048).default(""),
+  heroAlt: z.string().max(300).optional(),
+  desktopScreenshots: z.array(mediaAssetSchema).max(20).optional(),
+  mobileScreenshots: z.array(mediaAssetSchema).max(20).optional(),
+  gallery: z.array(z.string().max(2048)).max(40).default([]),
+  displayOrder: z.number().int().min(0).max(9999).optional(),
   videoUrl: z.string().max(2048).optional(), technologies: z.array(z.string().max(80)).max(40).default([]), services: z.array(z.string().max(80)).max(40).default([]),
   problem: z.array(z.string().max(2000)).max(30).default([]), solution: z.array(z.string().max(2000)).max(30).default([]),
   features: z.array(z.object({ title: z.string().max(200), description: z.string().max(1000) })).max(40).default([]),

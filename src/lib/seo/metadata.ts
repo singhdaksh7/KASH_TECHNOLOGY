@@ -54,9 +54,15 @@ export function buildMetadata({ path, seo, fallback, settings, ogType = "website
   const follow = forceNoIndex ? false : seo?.follow ?? true;
 
   const keywords = seo?.keywords?.length ? seo.keywords : fallback?.keywords;
+  const siteName = settings?.siteName || "KASH Technology";
+  const resolvedTitle: Metadata["title"] | undefined = title
+    ? title.toLowerCase().includes(siteName.toLowerCase())
+      ? { absolute: title }
+      : title
+    : undefined;
 
   return {
-    ...(title ? { title } : {}),
+    ...(resolvedTitle ? { title: resolvedTitle } : {}),
     ...(description ? { description } : {}),
     ...(keywords ? { keywords } : {}),
     alternates: { canonical: canonicalPath },

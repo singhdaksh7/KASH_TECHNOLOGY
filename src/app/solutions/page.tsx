@@ -9,8 +9,16 @@ import Link from "next/link";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "Solutions — Technology That Scales | KASH Technology",
-  description: "Custom software solutions: Startup MVPs, Business Automation, ERP / CRM, E-commerce Platforms, AI Solutions, and Internal Tools tailored to your industry.",
+  title: "Business Software & Industry Solutions | KASH Technology",
+  description: "Practical software solutions including Startup MVPs, Business Automation, ERP and CRM systems, E-commerce stores, AI workflows and internal tools.",
+  alternates: {
+    canonical: "/solutions",
+  },
+  openGraph: {
+    title: "Business Software & Industry Solutions | KASH Technology",
+    description: "Practical software solutions including Startup MVPs, Business Automation, ERP and CRM systems, E-commerce stores, AI workflows and internal tools.",
+    url: "https://kash-technology.com/solutions",
+  },
 };
 
 const SOLUTION_CATEGORIES = [

@@ -4,8 +4,8 @@ import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
 import { SITE_CONFIG } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: `Privacy Policy | ${SITE_CONFIG.companyName}`,
-  description: "Learn how KASH Technologies collects, uses, processes, and protects your information.",
+  title: { absolute: `Privacy Policy | ${SITE_CONFIG.companyName}` },
+  description: "Learn how KASH Technology collects, uses, processes, and protects your information.",
   alternates: {
     canonical: "/privacy",
   },

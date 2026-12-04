@@ -81,6 +81,7 @@ const seoData = (s: StoredSeo) => ({
   title: s.title ?? null, description: s.description ?? null, canonicalUrl: s.canonicalUrl ?? null, robots: s.robots ?? null,
   ogImage: s.ogImage ?? null, ogTitle: s.ogTitle ?? null, ogDescription: s.ogDescription ?? null, twitterImage: s.twitterImage ?? null,
   focusKeyword: s.focusKeyword ?? null, secondaryKeywords: s.secondaryKeywords ?? null,
+  structuredData: s.structuredData ? toInputJson(s.structuredData) : Prisma.JsonNull,
 });
 
 /** Replaces the LIVE content of a page with `w` (used by publish and restore). */

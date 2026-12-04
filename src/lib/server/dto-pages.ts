@@ -25,20 +25,37 @@ export const slugOut = (s: string) => s.replace(/^\//, "");
 
 function seoOut(s: StoredSeo, slug: string): PageSeo {
   const robots = (s.robots ?? "index,follow").toLowerCase();
+  const sd = (s.structuredData && typeof s.structuredData === "object" ? s.structuredData : {}) as {
+    schemaType?: PageSeo["schemaType"];
+    targetLocation?: string;
+    searchIntent?: PageSeo["searchIntent"];
+  };
   return {
     title: s.title ?? "", metaDescription: s.description ?? "", slug: slugOut(slug), canonicalUrl: s.canonicalUrl ?? "",
     focusKeyword: s.focusKeyword ?? "", secondaryKeywords: s.secondaryKeywords ?? "", ogTitle: s.ogTitle ?? "",
     ogDescription: s.ogDescription ?? "", ogImage: s.ogImage ?? "", twitterImage: s.twitterImage ?? "",
     index: !robots.includes("noindex"), follow: !robots.includes("nofollow"),
+    ...(sd.schemaType ? { schemaType: sd.schemaType } : {}),
+    ...(sd.targetLocation ? { targetLocation: sd.targetLocation } : {}),
+    ...(sd.searchIntent ? { searchIntent: sd.searchIntent } : {}),
   };
 }
 
 export function seoIn(s: Partial<PageSeo>): StoredSeo {
+  const structuredData =
+    s.schemaType || s.targetLocation || s.searchIntent
+      ? {
+          ...(s.schemaType ? { schemaType: s.schemaType } : {}),
+          ...(s.targetLocation ? { targetLocation: s.targetLocation } : {}),
+          ...(s.searchIntent ? { searchIntent: s.searchIntent } : {}),
+        }
+      : null;
   return {
     title: s.title || null, description: s.metaDescription || null, canonicalUrl: s.canonicalUrl || null,
     robots: `${s.index === false ? "noindex" : "index"},${s.follow === false ? "nofollow" : "follow"}`,
     ogImage: s.ogImage || null, ogTitle: s.ogTitle || null, ogDescription: s.ogDescription || null, twitterImage: s.twitterImage || null,
     focusKeyword: s.focusKeyword || null, secondaryKeywords: s.secondaryKeywords || null,
+    structuredData,
   };
 }
 

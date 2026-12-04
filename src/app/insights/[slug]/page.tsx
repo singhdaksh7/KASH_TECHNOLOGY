@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cms, getPublishedArticles, getSettings } from "@/lib/cms";
 import { isValidSlugSegment } from "@/lib/cms/reserved-slugs";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { articleSchema } from "@/lib/seo/schema";
+import { articleSchema, breadcrumbSchema } from "@/lib/seo/schema";
 import { JsonLd } from "@/components/cms/JsonLd";
 import { RichText } from "@/components/cms/RichText";
 import { SafeImage } from "@/components/cms/SafeImage";
@@ -71,9 +71,18 @@ export default async function InsightArticlePage({ params }: Props) {
     : all.filter((a) => a.slug !== article.slug && a.category === article.category)
   ).slice(0, 3);
 
+  const schemas = [
+    articleSchema(article, `/insights/${article.slug}`, settings),
+    breadcrumbSchema([
+      { label: "Home", href: "/" },
+      { label: "Insights", href: "/insights" },
+      { label: article.title, href: `/insights/${article.slug}` },
+    ]),
+  ].filter((item): item is Record<string, unknown> => Boolean(item));
+
   return (
     <>
-      <JsonLd data={articleSchema(article, `/insights/${article.slug}`, settings)} />
+      <JsonLd data={schemas} />
 
       {/* Hero Header */}
       <HeroDiagonal

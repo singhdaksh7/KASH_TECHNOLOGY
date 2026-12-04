@@ -4,8 +4,8 @@ import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
 import { SITE_CONFIG } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: `Terms of Service | ${SITE_CONFIG.companyName}`,
-  description: "Read the Terms of Service governing the use of KASH Technologies' portfolio, demos, and project inquiry tools.",
+  title: { absolute: `Terms of Service | ${SITE_CONFIG.companyName}` },
+  description: "Read the Terms of Service governing the use of KASH Technology's portfolio, demos, and project inquiry tools.",
   alternates: {
     canonical: "/terms",
   },

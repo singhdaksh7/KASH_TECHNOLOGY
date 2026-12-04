@@ -1,53 +1,56 @@
 import { Metadata } from "next";
 import { CASE_STUDIES } from "@/data/case-studies";
-import { CaseStudyHero } from "@/components/case-study/CaseStudyHero";
-import { CaseStudyOverview } from "@/components/case-study/CaseStudyOverview";
-import { FeatureGrid } from "@/components/case-study/FeatureGrid";
-import { InteractiveDemoSection } from "@/components/case-study/InteractiveDemoSection";
-import { ArchitectureSection } from "@/components/case-study/ArchitectureSection";
-import { SecuritySection } from "@/components/case-study/SecuritySection";
-import { TechnologyStack } from "@/components/case-study/TechnologyStack";
-import { KeyDecisionsSection } from "@/components/case-study/KeyDecisionsSection";
-import { DevelopmentProcess } from "@/components/case-study/DevelopmentProcess";
-import { ProjectNavigation } from "@/components/case-study/ProjectNavigation";
-import { CaseStudyCTA } from "@/components/case-study/CaseStudyCTA";
-import { LaunchpadDemo } from "@/components/product-demos/launchpad/LaunchpadDemo";
+import { ProjectDetail } from "@/components/portfolio/ProjectDetail";
+import { normalizeRichText } from "@/lib/cms/richtext";
+import { JsonLd } from "@/components/cms/JsonLd";
+import { breadcrumbSchema } from "@/lib/seo/schema";
 
-const caseStudy = CASE_STUDIES["crypto-launchpad"];
+const cs = CASE_STUDIES["crypto-launchpad"];
+const pageTitle = `${cs.title} — ${cs.subtitle} | KASH Technology`;
 
 export const metadata: Metadata = {
-  title: `${caseStudy.title} | KASH Technologies`,
-  description: caseStudy.description,
+  title: { absolute: pageTitle },
+  description: cs.description,
   openGraph: {
-    title: `${caseStudy.title} | KASH Technologies`,
-    description: caseStudy.description,
-    url: `https://kash-technology.com/work/crypto-launchpad`,
+    title: pageTitle,
+    description: cs.description,
+    url: "https://kash-technology.com/work/crypto-launchpad",
+    images: [{ url: cs.coverImage, width: 1600, height: 900, alt: cs.coverAlt }],
   },
-  alternates: {
-    canonical: `https://kash-technology.com/work/crypto-launchpad`,
-  }
+  alternates: { canonical: "/work/crypto-launchpad" },
 };
 
 export default function LaunchpadCaseStudyPage() {
+  const crumbs = breadcrumbSchema([
+    { label: "Home", href: "/" },
+    { label: "Portfolio", href: "/portfolio" },
+    { label: cs.title, href: "/work/crypto-launchpad" },
+  ]);
   return (
-    <main className="min-h-screen bg-background pt-24 pb-12">
-      <CaseStudyHero caseStudy={caseStudy} />
-      <CaseStudyOverview caseStudy={caseStudy} />
-      <FeatureGrid caseStudy={caseStudy} />
-      
-      <InteractiveDemoSection disclaimer="This prototype is a safe frontend simulation. It does not connect a real wallet, deploy contracts, or accept funds on the Binance Smart Chain.">
-        <div className="w-full max-w-[1440px]">
-          <LaunchpadDemo />
-        </div>
-      </InteractiveDemoSection>
-      
-      <ArchitectureSection caseStudy={caseStudy} />
-      <SecuritySection caseStudy={caseStudy} />
-      <TechnologyStack caseStudy={caseStudy} />
-      <KeyDecisionsSection caseStudy={caseStudy} />
-      <DevelopmentProcess />
-      <ProjectNavigation currentSlug={caseStudy.slug} />
-      <CaseStudyCTA />
-    </main>
+    <>
+      {crumbs && <JsonLd data={crumbs} />}
+      <ProjectDetail
+      project={{
+        id: "static-crypto-launchpad",
+        title: cs.title,
+        slug: cs.slug,
+        status: "published",
+        projectStatus: cs.status,
+        category: cs.subtitle,
+        thumbnail: cs.coverImage,
+        coverAlt: cs.coverAlt,
+        hero: cs.coverImage,
+        heroAlt: cs.coverAlt,
+        description: cs.description,
+        technologies: cs.technologies,
+        problem: normalizeRichText(cs.problem),
+        solution: normalizeRichText(cs.solution),
+        features: cs.features.map((f) => `${f.title}: ${f.description}`),
+        architecture: normalizeRichText(cs.architecture.map((a) => `${a.label}: ${a.description}`)),
+      }}
+      statusNote={cs.statusNote}
+      isPromotionalCover={cs.isPromotionalCover}
+    />
+    </>
   );
 }

@@ -441,6 +441,12 @@ export interface PortfolioTemplateItem {
   sampleTechStack: string[];
 }
 
+export interface PortfolioMediaAsset {
+  url: string;
+  alt?: string;
+  caption?: string;
+}
+
 export interface PortfolioItem {
   id: string;
   name: string;
@@ -452,8 +458,14 @@ export interface PortfolioItem {
   shortDescription: string;
   fullDescription: string;
   thumbnail: string;
+  coverAlt?: string;
+  featuredImage?: string;
   heroImage: string;
+  heroAlt?: string;
+  desktopScreenshots?: PortfolioMediaAsset[];
+  mobileScreenshots?: PortfolioMediaAsset[];
   gallery: string[];
+  displayOrder?: number;
   videoUrl?: string;
   technologies: string[];
   services: string[];

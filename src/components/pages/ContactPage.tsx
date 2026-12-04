@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { 
-  Phone, 
-  Mail, 
-  MessageSquare, 
-  Send, 
+import {
+  Phone,
+  Mail,
+  MessageSquare,
+  Send,
   CheckCircle2,
   Clock,
-  ShieldCheck
+  ShieldCheck,
 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { StudioButton } from "@/components/public-ui";
@@ -46,7 +46,7 @@ export function ContactPage() {
       });
 
       if (!res.ok) {
-        throw new Error("Unable to submit. Please contact us directly via WhatsApp or Phone.");
+        throw new Error("We could not send your message right now. Please contact us directly by phone or WhatsApp.");
       }
 
       setSubmitted(true);
@@ -59,32 +59,25 @@ export function ContactPage() {
 
   return (
     <div className="bg-[#FFF9F4] text-[#0B0B0F] overflow-hidden pt-20">
-      
-      {/* ============================================================== */}
-      {/* 1. CONTACT HERO & DIRECT CONVERSION CHANNELS                   */}
-      {/* ============================================================== */}
       <section className="py-14 lg:py-24 bg-white border-b border-[#E8E5E2]">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            
-            {/* Left Column: Direct Info & Alternate Channels (5 cols) */}
+            {/* Left Column: Direct Contact Info */}
             <div className="lg:col-span-5 space-y-8">
               <div className="space-y-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF3E9] text-[#FF5A00] text-xs font-mono font-bold uppercase tracking-wider">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A00]" />
-                  <span>Start a Conversation</span>
-                </div>
+                <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#FF5A00]">
+                  Contact Us
+                </span>
 
                 <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#0B0B0F]">
-                  Let&apos;s talk about your next project.
+                  Tell us about your project.
                 </h1>
 
                 <p className="text-base text-[#4B5563] leading-relaxed">
-                  Have a specific technical requirement or seeking long-term creative and growth support? Fill out the brief or connect directly through our founders desk.
+                  Share what you want to build or improve. You can send a quick brief here or reach out directly by phone, email or WhatsApp.
                 </p>
               </div>
 
-              {/* Direct Channels */}
               <div className="space-y-4 pt-2">
                 <a
                   href={`tel:${SITE_CONFIG.contactPhonePrimary.replace(/[^\d+]/g, "")}`}
@@ -129,40 +122,39 @@ export function ContactPage() {
                     <div>
                       <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-400 block">WhatsApp</span>
                       <span className="text-sm font-bold text-[#0B0B0F] group-hover:text-emerald-600 transition-colors">
-                        Instant WhatsApp Chat &rarr;
+                        Message us on WhatsApp &rarr;
                       </span>
                     </div>
                   </a>
                 )}
               </div>
 
-              {/* Assurances */}
               <div className="pt-4 border-t border-[#E8E5E2] space-y-2.5 text-xs text-[#4B5563]">
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#FF5A00]" />
-                  <span>Responses within 24 business hours guaranteed.</span>
+                  <span>We review every inquiry directly and follow up promptly.</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#FF5A00]" />
-                  <span>Strict NDA and data privacy protection.</span>
+                  <span>Your project details and contact information stay private.</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Column: Clean, Low-Friction Form (7 cols) */}
+            {/* Right Column: Project Inquiry Form */}
             <div className="lg:col-span-7 bg-[#FFF9F4] p-8 sm:p-10 rounded-3xl border border-[#E8E5E2]">
               {submitted ? (
                 <div className="py-16 text-center space-y-4">
                   <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h3 className="text-2xl font-bold text-[#0B0B0F]">Inquiry Received</h3>
+                  <h3 className="text-2xl font-bold text-[#0B0B0F]">Message Received</h3>
                   <p className="text-sm text-[#4B5563] max-w-md mx-auto">
-                    Thank you. We have logged your project brief into our CRM and our technical team will review your requirements within 24 hours.
+                    Thank you for reaching out. Our team has received your project details and will get back to you soon.
                   </p>
                   <div className="pt-4">
                     <StudioButton href="/" variant="secondary" size="md">
-                      Return to Homepage
+                      Back to Homepage
                     </StudioButton>
                   </div>
                 </div>
@@ -170,7 +162,7 @@ export function ContactPage() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="pb-2 border-b border-[#E8E5E2]">
                     <h3 className="text-xl font-bold text-[#0B0B0F]">Project Brief</h3>
-                    <p className="text-xs text-[#4B5563] mt-0.5">Please share your contact details and a short description of what you need.</p>
+                    <p className="text-xs text-[#4B5563] mt-0.5">Share a few details about what you need and how we can reach you.</p>
                   </div>
 
                   {errorMsg && (
@@ -216,30 +208,30 @@ export function ContactPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#0B0B0F] mb-1.5">Primary Service</label>
+                      <label className="block text-xs font-bold text-[#0B0B0F] mb-1.5">What do you need help with?</label>
                       <select
                         value={formData.serviceInterested}
                         onChange={(e) => setFormData({ ...formData, serviceInterested: e.target.value })}
                         className="w-full px-4 py-3 rounded-xl bg-white border border-[#E8E5E2] text-sm focus:outline-none focus:border-[#FF5A00]"
                       >
-                        <option value="Website Development">Website Development (Next.js)</option>
-                        <option value="Custom Software & CRM">Custom Software & CRM Systems</option>
+                        <option value="Website Development">Website Development</option>
+                        <option value="Custom Software & CRM">Custom Software &amp; CRM</option>
                         <option value="Mobile App Development">Mobile App Development</option>
-                        <option value="ERP / CRM Systems">ERP / Operations Software</option>
-                        <option value="SaaS Development">SaaS Platform Development</option>
-                        <option value="AI & Automation">AI Automation & Custom Agents</option>
-                        <option value="Content & Video">Content Creation & Video Studio</option>
-                        <option value="Digital Marketing & SEO">Digital Marketing & SEO Growth</option>
+                        <option value="ERP / Operations Software">ERP / Operations Software</option>
+                        <option value="SaaS Development">SaaS Application</option>
+                        <option value="AI & Automation">AI &amp; Workflow Automation</option>
+                        <option value="Branding & Video">Branding, Design &amp; Video</option>
+                        <option value="Digital Marketing & SEO">Digital Marketing &amp; SEO</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#0B0B0F] mb-1.5">Project Overview & Goals *</label>
+                    <label className="block text-xs font-bold text-[#0B0B0F] mb-1.5">Tell us about your project *</label>
                     <textarea
                       required
                       rows={4}
-                      placeholder="Briefly describe what you want to build or improve, timeline expectations, or links to current platforms..."
+                      placeholder="Describe what you want to build, your goals or any existing website or software..."
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl bg-white border border-[#E8E5E2] text-sm focus:outline-none focus:border-[#FF5A00] leading-relaxed"
@@ -250,20 +242,18 @@ export function ContactPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full py-4 rounded-xl bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white font-bold text-sm shadow-md hover:brightness-105 disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white font-bold text-sm hover:brightness-105 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
                     >
                       <Send className="w-4 h-4" />
-                      <span>{loading ? "Transmitting Brief…" : "Send Project Inquiry"}</span>
+                      <span>{loading ? "Sending..." : "Send Project Inquiry"}</span>
                     </button>
                   </div>
                 </form>
               )}
             </div>
-
           </div>
         </Container>
       </section>
-
     </div>
   );
 }

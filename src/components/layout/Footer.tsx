@@ -14,22 +14,27 @@ interface FooterProps {
 
 const ICON_PLATFORMS = ["linkedin", "github", "instagram", "youtube"] as const;
 type IconPlatform = (typeof ICON_PLATFORMS)[number];
-const ICON_LABEL: Record<IconPlatform, string> = { linkedin: "LinkedIn", github: "GitHub", instagram: "Instagram", youtube: "YouTube" };
-const isIconPlatform = (p: string): p is IconPlatform => (ICON_PLATFORMS as readonly string[]).includes(p);
+const ICON_LABEL: Record<IconPlatform, string> = {
+  linkedin: "LinkedIn",
+  github: "GitHub",
+  instagram: "Instagram",
+  youtube: "YouTube",
+};
+const isIconPlatform = (p: string): p is IconPlatform =>
+  (ICON_PLATFORMS as readonly string[]).includes(p);
 
 export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
   return (
     <footer className="bg-[#FFF9F4] border-t border-[#E8E5E2] pt-16 pb-12 text-[#0B0B0F]">
       <Container>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-[#E8E5E2]">
-          
           {/* Brand & Mission Statement (4 cols) */}
           <div className="lg:col-span-4 space-y-5">
             <KashLogo variant="footer" />
             <p className="text-sm text-[#4B5563] leading-relaxed max-w-sm">
-              KASH Technology is an engineering-driven digital product studio. We architect high-performance web systems, custom business software, brand identities, and high-converting growth funnels.
+              KASH Technology builds websites, mobile apps and custom business software, and helps companies grow through clear design, content and digital marketing.
             </p>
-            
+
             {/* Social Links */}
             <div className="flex items-center gap-2.5 pt-2">
               {config.social
@@ -48,46 +53,46 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
                 ))}
             </div>
 
-            <div className="pt-2 text-xs font-mono text-[#0B0B0F]/70">
-              Regional HQ: Delhi NCR &bull; Western UP &bull; Operating Globally
+            <div className="pt-2 text-xs text-[#4B5563]">
+              Serving Delhi NCR, Western UP and clients across India &amp; globally.
             </div>
           </div>
 
           {/* Navigation Columns (5 cols) */}
-          <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-2 gap-8">
+          <div className="lg:col-span-5 grid grid-cols-2 gap-8">
             <div className="space-y-4">
               <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-[#FF5A00]">
-                CAPABILITIES
+                Services
               </h4>
               <ul className="space-y-2.5 text-sm text-[#4B5563]">
                 <li>
                   <Link href="/website-development" className="hover:text-[#FF5A00] transition-colors">
-                    Web &amp; SaaS Platforms
+                    Website Development
                   </Link>
                 </li>
                 <li>
                   <Link href="/custom-software-development" className="hover:text-[#FF5A00] transition-colors">
-                    Custom Software &amp; CRM
+                    Custom Software &amp; ERP
                   </Link>
                 </li>
                 <li>
                   <Link href="/mobile-app-development" className="hover:text-[#FF5A00] transition-colors">
-                    Mobile Applications
+                    Mobile App Development
                   </Link>
                 </li>
                 <li>
                   <Link href="/branding" className="hover:text-[#FF5A00] transition-colors">
-                    Brand &amp; Identity Systems
+                    Branding &amp; Design
                   </Link>
                 </li>
                 <li>
                   <Link href="/content-creation" className="hover:text-[#FF5A00] transition-colors">
-                    Video &amp; Motion Media
+                    Content &amp; Video
                   </Link>
                 </li>
                 <li>
                   <Link href="/seo-services" className="hover:text-[#FF5A00] transition-colors">
-                    Technical SEO &amp; Growth
+                    SEO &amp; Digital Marketing
                   </Link>
                 </li>
               </ul>
@@ -95,42 +100,47 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
 
             <div className="space-y-4">
               <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-[#FF5A00]">
-                STUDIO
+                Company
               </h4>
               <ul className="space-y-2.5 text-sm text-[#4B5563]">
                 <li>
                   <Link href="/portfolio" className="hover:text-[#FF5A00] transition-colors">
-                    Selected Work &amp; Case Studies
+                    Portfolio &amp; Case Studies
                   </Link>
                 </li>
                 <li>
                   <Link href="/about" className="hover:text-[#FF5A00] transition-colors">
-                    Our Team &amp; Architecture
+                    About Us
                   </Link>
                 </li>
                 <li>
                   <Link href="/services" className="hover:text-[#FF5A00] transition-colors">
-                    All Services &amp; Solutions
+                    All Services
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/solutions" className="hover:text-[#FF5A00] transition-colors">
+                    Industry Solutions
                   </Link>
                 </li>
                 <li>
                   <Link href="/insights" className="hover:text-[#FF5A00] transition-colors">
-                    Engineering Insights
+                    Insights
                   </Link>
                 </li>
                 <li>
                   <Link href="/contact" className="hover:text-[#FF5A00] transition-colors font-semibold text-[#0B0B0F]">
-                    Request a Project Brief
+                    Contact Us
                   </Link>
                 </li>
               </ul>
             </div>
           </div>
 
-          {/* Contact Direct & Quick Inquiries (3 cols) */}
+          {/* Contact Direct (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
             <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-[#FF5A00]">
-              DIRECT ENGAGEMENT
+              Get in Touch
             </h4>
             <div className="space-y-3 text-sm text-[#4B5563]">
               {config.phone && (
@@ -153,7 +163,7 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
                 <div className="flex items-center gap-2.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
                   <a href={safeHref(config.whatsapp)!} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF5A00] transition-colors font-medium">
-                    WhatsApp Studio Direct
+                    Chat on WhatsApp
                   </a>
                 </div>
               )}
@@ -169,7 +179,6 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
               </Link>
             </div>
           </div>
-
         </div>
 
         {/* Legal & Copyright */}
@@ -182,7 +191,7 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
             <Link href="/terms" className="hover:text-[#FF5A00] transition-colors">
               Terms of Service
             </Link>
-            <Link href="/sitemap" className="hover:text-[#FF5A00] transition-colors">
+            <Link href="/sitemap.xml" className="hover:text-[#FF5A00] transition-colors">
               Sitemap
             </Link>
           </div>

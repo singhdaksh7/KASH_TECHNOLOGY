@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Star, Pause, Play, X, Quote } from "lucide-react";
-import { VERIFIED_REVIEWS } from "@/data/testimonials";
 
 interface RawReview {
   id?: string;
@@ -126,7 +125,8 @@ function ClientAvatar({ name, photoUrl }: { name: string; photoUrl?: string | nu
 }
 
 export function ReviewTicker({ className = "" }: ReviewTickerProps) {
-  const [reviews, setReviews] = useState<RawReview[]>(VERIFIED_REVIEWS);
+  const [reviews, setReviews] = useState<RawReview[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [settings, setSettings] = useState<{
     enabled: boolean;
     speed: number;
@@ -150,12 +150,13 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
   );
 
   useEffect(() => {
-    fetch("/api/public/showcase")
-      .then((r) => r.json())
+    let alive = true;
+    fetch("/api/public/showcase", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data.reviews && data.reviews.length > 0) {
-          setReviews(data.reviews);
-        }
+        if (!alive || !data) return;
+        // Always honour live CMS published/approved reviews (never fall back to stale hardcoded list if empty)
+        setReviews(Array.isArray(data.reviews) ? data.reviews : []);
         if (data.settings) {
           setSettings({
             enabled: data.settings.tickerEnabled ?? true,
@@ -165,11 +166,17 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
             showRatings: data.settings.showStarRatings ?? true,
           });
         }
+        setLoaded(true);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (alive) setLoaded(true);
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  if (!settings.enabled || reviews.length === 0) return null;
+  if (!loaded || !settings.enabled || reviews.length === 0) return null;
 
   // We repeat items 4 times to guarantee continuous loop filling wide monitors
   const repeatedReviews = [...reviews, ...reviews, ...reviews, ...reviews];
@@ -194,18 +201,66 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
     });
   };
 
+  // Split reviews into two offset rows for narrow mobile (<640px) so >=2 complete reviews stay visible
+  const mobileRowB = reviews.length > 1 ? [...reviews.slice(1), reviews[0]] : reviews;
+  const repeatedMobileRowB = [...mobileRowB, ...mobileRowB, ...mobileRowB, ...mobileRowB];
+
+  const renderReviewPill = (r: RawReview, idx: number, compactMobile = false) => {
+    const name = r.clientName || r.name || "Client";
+    const excerpt = r.shortReview || r.quote || r.fullReview || "";
+    const code = r.countryCode || "IN";
+    const rating = r.rating ?? 5;
+
+    return (
+      <button
+        type="button"
+        key={`${r.id || name}-${idx}-${compactMobile ? "m" : "d"}`}
+        onClick={() => handleOpenReview(r)}
+        className={`flex items-center gap-2 ${
+          compactMobile ? "px-3 py-1 text-[11px]" : "px-4 py-1.5 text-xs"
+        } tracking-normal shrink-0 text-left cursor-pointer hover:bg-white/5 rounded-lg transition-colors group`}
+        title="Click to read complete verified review"
+      >
+        {!compactMobile && <ClientAvatar name={name} photoUrl={r.photoUrl} />}
+
+        <span className="font-bold text-white whitespace-nowrap group-hover:text-[#FF8A3D] transition-colors">
+          {name}
+        </span>
+
+        {settings.showFlags && <CountryFlag code={code} />}
+
+        {settings.showRatings && (
+          <span className="flex items-center text-[#FF5A00] shrink-0" aria-label={`${rating} stars`}>
+            {Array.from({ length: Math.min(rating, 5) }).map((_, i) => (
+              <Star key={i} className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
+            ))}
+          </span>
+        )}
+
+        <span
+          className={`text-stone-300 font-normal italic whitespace-nowrap truncate ${
+            compactMobile ? "max-w-[155px]" : "max-w-[200px] md:max-w-[240px] lg:max-w-[260px]"
+          }`}
+        >
+          &ldquo;{excerpt}&rdquo;
+        </span>
+
+        <span className="text-stone-600 px-2 select-none">&bull;</span>
+      </button>
+    );
+  };
+
   return (
     <>
       <aside
         aria-label="Client testimonials ticker"
         className={`relative w-full bg-[#0B0B0F] text-white border-y border-white/10 overflow-hidden select-none z-20 ${className}`}
       >
-        <div className="relative flex items-center h-12 sm:h-13">
-          {/* Edge Blur Mask Gradient */}
+        {/* DESKTOP & TABLET SINGLE ROW (>= 640px): 2-3 complete reviews visible simultaneously */}
+        <div className="relative hidden sm:flex items-center h-12 sm:h-13">
           <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-20 bg-gradient-to-r from-[#0B0B0F] to-transparent z-10" />
           <div className="pointer-events-none absolute right-12 sm:right-16 top-0 bottom-0 w-12 sm:w-20 bg-gradient-to-l from-[#0B0B0F] to-transparent z-10" />
 
-          {/* Continuous Moving Track */}
           <div
             className={`flex items-center shrink-0 ${
               !prefersReducedMotion ? "animate-ticker-marquee" : ""
@@ -218,52 +273,59 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
               animationIterationCount: "infinite",
             }}
           >
-            {repeatedReviews.map((r, idx) => {
-              const name = r.clientName || r.name || "Client";
-              const excerpt = r.shortReview || r.quote || r.fullReview || "";
-              const code = r.countryCode || "IN";
-              const rating = r.rating ?? 5;
-
-              return (
-                <button
-                  type="button"
-                  key={`${r.id || name}-${idx}`}
-                  onClick={() => handleOpenReview(r)}
-                  className="flex items-center gap-2.5 px-4 text-xs tracking-normal shrink-0 text-left cursor-pointer hover:bg-white/5 py-1.5 rounded-lg transition-colors group"
-                  title="Click to read complete verified review"
-                >
-                  <ClientAvatar name={name} photoUrl={r.photoUrl} />
-
-                  <span className="font-bold text-white whitespace-nowrap text-xs group-hover:text-[#FF8A3D] transition-colors">
-                    {name}
-                  </span>
-
-                  {settings.showFlags && <CountryFlag code={code} />}
-
-                  {settings.showRatings && (
-                    <span className="flex items-center text-[#FF5A00] shrink-0" aria-label={`${rating} stars`}>
-                      {Array.from({ length: Math.min(rating, 5) }).map((_, i) => (
-                        <Star key={i} className="w-3 h-3 fill-current" />
-                      ))}
-                    </span>
-                  )}
-
-                  <span className="text-stone-300 font-normal italic whitespace-nowrap text-xs max-w-[140px] xs:max-w-[180px] sm:max-w-[280px] truncate">
-                    &ldquo;{excerpt}&rdquo;
-                  </span>
-
-                  <span className="text-[#FF5A00] font-bold ml-1 text-xs opacity-70 group-hover:opacity-100">
-                    &rarr;
-                  </span>
-
-                  <span className="text-stone-600 px-3 select-none text-xs">&bull;</span>
-                </button>
-              );
-            })}
+            {repeatedReviews.map((r, idx) => renderReviewPill(r, idx, false))}
           </div>
 
-          {/* Accessible Play/Pause Toggle Control */}
           <div className="absolute right-0 top-0 bottom-0 flex items-center pr-3 pl-2 bg-[#0B0B0F] z-20 border-l border-white/10">
+            <button
+              type="button"
+              onClick={() => setIsPaused(!isPaused)}
+              aria-label={isPaused ? "Resume reviews animation" : "Pause reviews animation"}
+              className="p-1.5 rounded-md text-stone-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* MOBILE TWO-ROW LAYOUT (< 640px): guarantees at least 2 complete reviews visible simultaneously */}
+        <div className="relative flex sm:hidden flex-col py-1 gap-0.5">
+          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-[#0B0B0F] to-transparent z-10" />
+          <div className="pointer-events-none absolute right-10 top-0 bottom-0 w-8 bg-gradient-to-l from-[#0B0B0F] to-transparent z-10" />
+
+          <div className="overflow-hidden flex items-center h-7">
+            <div
+              className={`flex items-center shrink-0 ${!prefersReducedMotion ? "animate-ticker-marquee" : ""} ${
+                isPaused || selectedReview !== null ? "[animation-play-state:paused!important]" : ""
+              }`}
+              style={{
+                animationDuration: `${loopDuration}s`,
+                animationTimingFunction: "linear",
+                animationIterationCount: "infinite",
+              }}
+            >
+              {repeatedReviews.map((r, idx) => renderReviewPill(r, idx, true))}
+            </div>
+          </div>
+
+          {reviews.length >= 2 && (
+            <div className="overflow-hidden flex items-center h-7 border-t border-white/5">
+              <div
+                className={`flex items-center shrink-0 ${!prefersReducedMotion ? "animate-ticker-marquee" : ""} ${
+                  isPaused || selectedReview !== null ? "[animation-play-state:paused!important]" : ""
+                }`}
+                style={{
+                  animationDuration: `${Math.round(loopDuration * 1.15)}s`,
+                  animationTimingFunction: "linear",
+                  animationIterationCount: "infinite",
+                }}
+              >
+                {repeatedMobileRowB.map((r, idx) => renderReviewPill(r, idx, true))}
+              </div>
+            </div>
+          )}
+
+          <div className="absolute right-0 top-0 bottom-0 flex items-center pr-2 pl-1.5 bg-[#0B0B0F] z-20 border-l border-white/10">
             <button
               type="button"
               onClick={() => setIsPaused(!isPaused)}

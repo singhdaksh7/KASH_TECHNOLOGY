@@ -882,7 +882,9 @@ export default function PageBuilderPage() {
                     <span>Google Search Preview</span>
                   </p>
                   <p className="text-xs text-[#1a0dab] font-medium truncate hover:underline cursor-pointer">
-                    {page.seo.title || page.title} | KASH Technology
+                    {(page.seo.title || page.title).toLowerCase().includes("kash technology")
+                      ? page.seo.title || page.title
+                      : `${page.seo.title || page.title} | KASH Technology`}
                   </p>
                   <p className="text-[11px] text-[#006621] truncate font-mono">
                     https://kash-technology.com/{page.slug}
@@ -945,7 +947,7 @@ export default function PageBuilderPage() {
                     <label className="block font-semibold text-[#0B0B0F] mb-1">Target Location</label>
                     <input
                       type="text"
-                      placeholder="e.g. Noida, Delhi NCR"
+                      placeholder="e.g. Baghpat, Delhi NCR"
                       value={page.seo.targetLocation || ""}
                       onChange={(e) => setPage({ ...page, seo: { ...page.seo, targetLocation: e.target.value } })}
                       className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg text-xs"
@@ -965,6 +967,75 @@ export default function PageBuilderPage() {
                       <option value="LocalBusiness">LocalBusiness (Verified)</option>
                       <option value="Organization">Organization</option>
                     </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-[#0B0B0F] mb-1">Secondary Keywords</label>
+                  <input
+                    type="text"
+                    placeholder="Comma-separated keywords"
+                    value={page.seo.secondaryKeywords || ""}
+                    onChange={(e) => setPage({ ...page, seo: { ...page.seo, secondaryKeywords: e.target.value } })}
+                    className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-[#0B0B0F] mb-1">Canonical URL</label>
+                  <input
+                    type="text"
+                    placeholder={`/${page.slug.replace(/^\/+/, "")}`}
+                    value={page.seo.canonicalUrl || ""}
+                    onChange={(e) => setPage({ ...page, seo: { ...page.seo, canonicalUrl: e.target.value } })}
+                    className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg text-xs font-mono"
+                  />
+                  <p className="text-[10px] text-stone-400 mt-0.5">Leave blank to use this page&apos;s own URL automatically.</p>
+                </div>
+
+                <div className="pt-2 border-t border-[#E8E5E2] space-y-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Social Sharing (Open Graph)</p>
+                  <div>
+                    <label className="block font-semibold text-[#0B0B0F] mb-1">Social Sharing Image (OG Image)</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="/images/projects/..."
+                        value={page.seo.ogImage || ""}
+                        onChange={(e) => setPage({ ...page, seo: { ...page.seo, ogImage: e.target.value } })}
+                        className="flex-1 px-3 py-1.5 border border-[#E8E5E2] rounded-lg text-xs font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMediaPickerTargetField("__seo_ogImage");
+                          setMediaPickerOpen(true);
+                        }}
+                        className="px-2.5 py-1.5 border border-[#E8E5E2] rounded-lg text-[11px] font-semibold text-[#0B0B0F] hover:bg-stone-50 whitespace-nowrap"
+                      >
+                        Browse
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-[#0B0B0F] mb-1">OG Title (Optional)</label>
+                    <input
+                      type="text"
+                      placeholder="Defaults to SEO Title"
+                      value={page.seo.ogTitle || ""}
+                      onChange={(e) => setPage({ ...page, seo: { ...page.seo, ogTitle: e.target.value } })}
+                      className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-[#0B0B0F] mb-1">OG Description (Optional)</label>
+                    <textarea
+                      rows={2}
+                      placeholder="Defaults to Meta Description"
+                      value={page.seo.ogDescription || ""}
+                      onChange={(e) => setPage({ ...page, seo: { ...page.seo, ogDescription: e.target.value } })}
+                      className="w-full px-3 py-1.5 border border-[#E8E5E2] rounded-lg text-xs"
+                    />
                   </div>
                 </div>
 
@@ -1241,7 +1312,9 @@ export default function PageBuilderPage() {
         isOpen={mediaPickerOpen}
         onClose={() => setMediaPickerOpen(false)}
         onSelect={(media) => {
-          if (mediaPickerTargetField) {
+          if (mediaPickerTargetField === "__seo_ogImage") {
+            setPage((prev) => (prev ? { ...prev, seo: { ...prev.seo, ogImage: media.url } } : prev));
+          } else if (mediaPickerTargetField) {
             handleUpdateContent(mediaPickerTargetField, media.url);
           }
         }}
