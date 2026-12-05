@@ -468,6 +468,13 @@ export interface PortfolioItem {
   displayOrder?: number;
   featuredOnHomepage?: boolean;
   featuredOrder?: number;
+  isOwnProduct?: boolean;
+  ownershipLabel?: string;
+  targetCustomers?: string;
+  pricingLabel?: string;
+  annualPriceInr?: number;
+  freeTrialLabel?: string;
+  trialUrl?: string;
   videoUrl?: string;
   technologies: string[];
   services: string[];

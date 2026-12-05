@@ -126,6 +126,11 @@ export function HomePage({ featuredProjects }: HomePageProps) {
                   <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2">
+                        {project.isOwnProduct && (
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#FF8A3D] bg-[#FF5A00]/20 border border-[#FF5A00]/30 px-2 py-0.5 rounded-md">
+                            Own Product
+                          </span>
+                        )}
                         <span className="text-[11px] font-semibold text-stone-300 bg-white/10 px-2.5 py-0.5 rounded-md">
                           {project.category}
                         </span>
@@ -137,6 +142,20 @@ export function HomePage({ featuredProjects }: HomePageProps) {
                       <p className="text-xs sm:text-sm text-stone-400 leading-relaxed line-clamp-3">
                         {project.description}
                       </p>
+                      {(project.pricingLabel || project.freeTrialLabel) && (
+                        <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                          {project.pricingLabel && (
+                            <span className="px-2 py-0.5 rounded bg-white/10 text-white font-semibold">
+                              {project.pricingLabel}
+                            </span>
+                          )}
+                          {project.freeTrialLabel && (
+                            <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-medium">
+                              {project.freeTrialLabel}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                     <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-bold text-[#FF8A3D] group-hover:text-white transition-colors">
                       <span>View Project</span>

@@ -6,6 +6,7 @@ import { TechStackStrip } from "@/components/sections/TechStackStrip";
 import { WhyChooseUs } from "@/components/sections/WhyChooseUs";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { CtaBanner } from "@/components/sections/CtaBanner";
+import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsShowcase";
 import { Container } from "@/components/ui/Container";
 import { CheckCircle2 } from "lucide-react";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
@@ -226,6 +227,14 @@ function ServicePage() {
           </div>
         </Container>
       </section>
+
+      {/* Relevant SaaS Projects */}
+      <ServiceProjectsShowcase
+        slugs={["restroclik", "schoolsync", "digitalclik"]}
+        badge="SAAS PRODUCTS & PLATFORMS"
+        title="Multi-Tenant SaaS Products Built by KASH"
+        description="Proprietary SaaS software like RestroClik alongside multi-organization cloud platforms engineered for real businesses."
+      />
 
       {/* 7. FAQs */}
       <FaqAccordion

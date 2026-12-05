@@ -235,6 +235,14 @@ export interface ProjectDocument {
   displayOrder?: number;
   featuredOnHomepage?: boolean;
   featuredOrder?: number;
+  /** Marks proprietary KASH Technology SaaS/software products (shown under Own Products). */
+  isOwnProduct?: boolean;
+  ownershipLabel?: string;
+  targetCustomers?: string;
+  pricingLabel?: string;
+  annualPriceInr?: number;
+  freeTrialLabel?: string;
+  trialUrl?: string;
   description: string;
   fullDescription?: string;
   technologies?: string[];

@@ -37,7 +37,7 @@ function mapError(e: unknown, requestId: string) {
 
 /** Wraps an admin route: authentication, 2FA enforcement, same-origin check, RBAC permission, uniform errors, request IDs. */
 export function admin<P = Record<string, string>>(permission: string | null, handler: (ctx: AdminCtx<P>) => Promise<Response>) {
-  return async (request: Request, context?: { params: Promise<P> }) => {
+  return async (request: Request, context: { params: Promise<P> }) => {
     const requestId = getOrGenerateRequestId(request);
     const a = await requirePermission(permission, { request });
     if (a.error) return a.error;

@@ -8,13 +8,126 @@ export interface ExtendedCaseStudy extends CaseStudy {
   coverImage: string;
   coverAlt: string;
   isPromotionalCover?: boolean;
+  isOwnProduct?: boolean;
+  ownershipLabel?: string;
+  targetCustomers?: string;
+  pricingLabel?: string;
+  annualPriceInr?: number;
+  freeTrialLabel?: string;
+  trialUrl?: string;
+  seoTitle?: string;
+  seoDescription?: string;
   externalUrl?: string;
   desktopScreenshots?: Array<{ url: string; alt: string; caption?: string }>;
   mobileScreenshots?: Array<{ url: string; alt: string; caption?: string }>;
   relatedServices?: Array<{ label: string; href: string }>;
+  process?: Array<{ title: string; description: string }>;
 }
 
 export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
+  restroclik: {
+    slug: "restroclik",
+    title: "RestroClik",
+    subtitle: "SaaS / Restaurant POS / Billing Software",
+    industry: "Restaurants, Cafés & Food Businesses",
+    category: "SaaS / Restaurant POS",
+    status: "STAGING",
+    statusNote:
+      "KASH Technology proprietary SaaS product currently in Staging / Pre-launch. Annual plan: ₹1,999/year with a 15-day free trial. Official product website and self-serve free trial buttons will activate publicly upon production launch. Contact us for an early demo or pre-launch onboarding.",
+    coverImage: "/images/projects/restroclik-cover.webp",
+    coverAlt: "RestroClik restaurant billing and POS software on desktop, tablet POS, mobile PWA and thermal receipt printer",
+    isPromotionalCover: false,
+    isOwnProduct: true,
+    ownershipLabel: "KASH Technology Proprietary SaaS",
+    targetCustomers: "Restaurants, cafés, pizza outlets, bakeries and food businesses",
+    pricingLabel: "₹1,999 / year",
+    annualPriceInr: 1999,
+    freeTrialLabel: "15-day free trial",
+    seoTitle: "RestroClik – Restaurant Billing & POS Software | KASH Technology",
+    seoDescription:
+      "RestroClik is an affordable restaurant billing and POS software by KASH Technology, designed for restaurants, cafés and food businesses.",
+    desktopScreenshots: [
+      {
+        url: "/images/projects/screenshots/restroclik-pos-desktop.webp",
+        alt: "RestroClik desktop POS billing screen with Dine-in, Takeaway and Delivery modes",
+        caption: "Fast POS billing screen supporting dine-in, takeaway and delivery orders, discounts, and cash/UPI/card/split payments",
+      },
+      {
+        url: "/images/projects/screenshots/restroclik-dashboard.webp",
+        alt: "RestroClik restaurant overview dashboard showing 15-day free trial and sales summary",
+        caption: "Restaurant overview dashboard showing subscription trial status, gross sales, completed orders and payment breakdown",
+      },
+      {
+        url: "/images/projects/screenshots/restroclik-menu.webp",
+        alt: "RestroClik menu management screen with categories, pricing and CSV/Excel import",
+        caption: "Product and menu management with categories, veg/non-veg indicators, variant pricing and CSV/Excel menu import",
+      },
+    ],
+    mobileScreenshots: [
+      {
+        url: "/images/projects/screenshots/restroclik-pos-mobile.webp",
+        alt: "RestroClik mobile-friendly PWA billing interface",
+        caption: "Mobile-friendly Progressive Web App (PWA) billing screen designed for counter phones and tablets",
+      },
+    ],
+    relatedServices: [
+      { label: "SaaS Development", href: "/saas-development" },
+      { label: "Custom Software Development", href: "/custom-software-development" },
+      { label: "ERP Development", href: "/erp-development" },
+      { label: "E-commerce Development", href: "/ecommerce-development" },
+    ],
+    description:
+      "RestroClik is an affordable, multi-tenant restaurant billing and POS SaaS platform built and owned by KASH Technology for restaurants, cafés, pizza outlets, bakeries and food businesses — priced at ₹1,999/year with a 15-day free trial.",
+    problem: [
+      "Independent restaurants, cafés, pizza outlets and bakeries often face expensive, complicated POS software locked to proprietary hardware or heavy annual fees.",
+      "Counter staff need fast GST billing for dine-in, takeaway and delivery orders across desktop, tablet and mobile browsers, while owners need clear daily sales reports and clean multi-outlet management.",
+    ],
+    solution: [
+      "Engineered RestroClik as a lightweight, multi-tenant SaaS web application and mobile-friendly PWA that runs smoothly on existing laptops, tablets and smartphones alongside standard thermal receipt printers.",
+      "Built isolated restaurant tenant accounts, a master administrator dashboard for subscription and trial management, GST invoice & receipt generation, split payments, menu imports and real-time sales reporting.",
+    ],
+    features: [
+      { title: "Restaurant POS Billing", description: "Fast keyboard- and touch-friendly billing counter interface with instant item search and quick checkout." },
+      { title: "GST Invoices", description: "Structured GST-ready billing with itemized taxes, restaurant details and printable invoice output." },
+      { title: "Discounts & Split Payments", description: "Apply bill discounts and accept Cash, UPI, Card or split payments within a single order." },
+      { title: "Dine-in, Takeaway & Delivery Orders", description: "Switch cleanly between dine-in, takeaway and direct delivery order types from the POS screen." },
+      { title: "Product & Menu Management", description: "Organize categories, item prices, veg/non-veg labels, variants and bulk CSV/Excel menu imports." },
+      { title: "Sales Reports", description: "Daily and periodic sales reporting with order counts, gross sales, average bill value and payment breakdowns." },
+      { title: "Receipt Generation", description: "Clean bill and thermal receipt generation formatted for counter printers and PDF export." },
+      { title: "Mobile-Friendly PWA", description: "Installable Progressive Web App responsive across desktop monitors, counter tablets and smartphones." },
+      { title: "Multi-Tenant Restaurant Management", description: "Separate restaurant accounts with strict tenant isolation so each food business manages its own menu, bills and staff." },
+      { title: "Master Administrator Dashboard", description: "Central super-admin console for onboarding restaurants, monitoring active tenants and overseeing accounts." },
+      { title: "Subscription Management", description: "Automated 15-day free trial tracking and ₹1,999/year annual subscription lifecycle controls." },
+      { title: "Separate Restaurant Accounts", description: "Dedicated restaurant workspaces with isolated login sessions, settings, menus and order histories." },
+    ],
+    technologies: ["React 19", "TypeScript", "Vite PWA", "Fastify", "PostgreSQL", "Multi-Tenant SaaS", "PDFKit", "ExcelJS"],
+    architecture: [
+      { label: "Multi-Tenant Isolation", description: "Separate tenant-scoped restaurant workspaces backed by PostgreSQL so menus, orders and invoices stay strictly isolated per business." },
+      { label: "Fastify API & Auth Layer", description: "High-throughput Node.js/Fastify REST backend with JWT session security, rate limiting and role-scoped tenant/master-admin routes." },
+      { label: "Responsive PWA Counter UI", description: "React 19 + TypeScript Progressive Web App built for desktop counters, POS tablets and mobile browsers without requiring app-store installs." },
+      { label: "Receipt & Reporting Engine", description: "Server- and browser-ready GST bill printing, PDF invoice generation and CSV/Excel menu import/export tooling." },
+    ],
+    process: [
+      { title: "Counter Workflow Research", description: "Mapped real billing speeds, menu search shortcuts, GST rules and split-payment patterns used at busy cafés and food counters." },
+      { title: "Multi-Tenant SaaS Foundation", description: "Built isolated restaurant accounts, master admin onboarding and 15-day trial / annual subscription controls." },
+      { title: "Staging & Pre-Launch QA", description: "Validated POS billing speed, menu imports, GST receipts and mobile PWA layouts across devices in staging ahead of public launch." },
+    ],
+    security: [
+      "Strict tenant-scoped database queries keeping every restaurant's menus, bills and sales reports isolated",
+      "Password hashing with bcrypt, JWT session authentication, Helmet security headers and API rate limiting",
+      "Separate master administrator controls distinct from restaurant operator accounts",
+    ],
+    decisions: [
+      {
+        title: "Browser-First Progressive Web App (PWA)",
+        description: "Lets restaurants, cafés and bakeries run POS billing on existing laptops, tablets and smartphones without proprietary hardware lock-in.",
+      },
+      {
+        title: "Native Multi-Tenant Subscription Architecture",
+        description: "Supports transparent ₹1,999/year annual billing, 15-day free trial management and clean isolation across separate restaurant accounts.",
+      },
+    ],
+  },
   "icds-learning-platform": {
     slug: "icds-learning-platform",
     title: "ICDS Learning Platform",

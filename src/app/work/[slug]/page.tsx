@@ -48,6 +48,18 @@ function fromStaticStudy(slug: string): {
       features: s.features.map((f) => `${f.title}: ${f.description}`),
       architecture: normalizeRichText(s.architecture.map((a) => `${a.label}: ${a.description}`)),
       externalUrl: s.externalUrl,
+      isOwnProduct: s.isOwnProduct,
+      ownershipLabel: s.ownershipLabel,
+      targetCustomers: s.targetCustomers,
+      pricingLabel: s.pricingLabel,
+      annualPriceInr: s.annualPriceInr,
+      freeTrialLabel: s.freeTrialLabel,
+      trialUrl: s.trialUrl,
+      seo: s.seoTitle || s.seoDescription ? {
+        title: s.seoTitle,
+        description: s.seoDescription,
+        ogImage: s.coverImage,
+      } : undefined,
     },
     statusNote: s.statusNote,
     isPromotionalCover: s.isPromotionalCover,
@@ -72,6 +84,17 @@ async function load(slug: string) {
       architecture: cmsProj.architecture?.length ? cmsProj.architecture : staticEntry?.project.architecture,
       technologies: cmsProj.technologies?.length ? cmsProj.technologies : staticEntry?.project.technologies,
       externalUrl: cmsProj.externalUrl || staticEntry?.project.externalUrl,
+      isOwnProduct: cmsProj.isOwnProduct ?? staticEntry?.project.isOwnProduct,
+      ownershipLabel: cmsProj.ownershipLabel || staticEntry?.project.ownershipLabel,
+      targetCustomers: cmsProj.targetCustomers || staticEntry?.project.targetCustomers,
+      pricingLabel: cmsProj.pricingLabel || staticEntry?.project.pricingLabel,
+      annualPriceInr: cmsProj.annualPriceInr ?? staticEntry?.project.annualPriceInr,
+      freeTrialLabel: cmsProj.freeTrialLabel || staticEntry?.project.freeTrialLabel,
+      trialUrl: cmsProj.trialUrl || staticEntry?.project.trialUrl,
+      seo: {
+        ...staticEntry?.project.seo,
+        ...cmsProj.seo,
+      },
     };
     return {
       project: merged,
@@ -100,7 +123,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!loaded) return { robots: { index: false, follow: false } };
   const { project } = loaded;
   const settings = await getSettings();
-  return buildMetadata({
+  const base = buildMetadata({
     path: `/work/${slug}`,
     seo: {
       title: `${project.title} | ${settings.siteName}`,
@@ -110,22 +133,94 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     settings,
   });
+  if (project.seo?.title) {
+    return {
+      ...base,
+      title: { absolute: project.seo.title },
+    };
+  }
+  return base;
 }
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const loaded = await load(slug);
   if (!loaded) notFound();
+  const { project } = loaded;
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://kash-technology.com").replace(/\/+$/, "");
+  const pageUrl = `${siteUrl}/work/${slug}`;
+  const coverUrl = project.hero || project.thumbnail
+    ? `${siteUrl}${(project.hero || project.thumbnail)!.startsWith("/") ? "" : "/"}${project.hero || project.thumbnail}`
+    : undefined;
+
   const crumbs = breadcrumbSchema([
     { label: "Home", href: "/" },
     { label: "Portfolio", href: "/portfolio" },
-    { label: loaded.project.title, href: `/work/${slug}` },
+    { label: project.title, href: `/work/${slug}` },
   ]);
+
+  const productSchemas: Record<string, unknown>[] = [];
+  if (project.isOwnProduct || slug === "restroclik") {
+    const availability =
+      project.projectStatus === "REAL PROJECT"
+        ? "https://schema.org/InStock"
+        : "https://schema.org/PreOrder";
+    const offer =
+      typeof project.annualPriceInr === "number"
+        ? {
+            "@type": "Offer",
+            price: String(project.annualPriceInr),
+            priceCurrency: "INR",
+            availability,
+            url: pageUrl,
+            ...(project.pricingLabel || project.freeTrialLabel
+              ? {
+                  description: [project.pricingLabel, project.freeTrialLabel].filter(Boolean).join(" • "),
+                }
+              : {}),
+          }
+        : undefined;
+
+    productSchemas.push({
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: project.title,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web, Mobile Browser (PWA)",
+      description: project.seo?.description || project.description,
+      url: pageUrl,
+      ...(coverUrl ? { image: coverUrl } : {}),
+      creator: {
+        "@type": "Organization",
+        name: "KASH Technology",
+        url: siteUrl,
+      },
+      ...(offer ? { offers: offer } : {}),
+      ...(project.features?.length ? { featureList: project.features } : {}),
+    });
+
+    productSchemas.push({
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: project.title,
+      category: project.category,
+      description: project.seo?.description || project.description,
+      url: pageUrl,
+      ...(coverUrl ? { image: coverUrl } : {}),
+      brand: {
+        "@type": "Brand",
+        name: "KASH Technology",
+      },
+      ...(offer ? { offers: offer } : {}),
+    });
+  }
+
   return (
     <>
       {crumbs && <JsonLd data={crumbs} />}
+      {productSchemas.length > 0 && <JsonLd data={productSchemas} />}
       <ProjectDetail
-        project={loaded.project}
+        project={project}
         statusNote={loaded.statusNote}
         isPromotionalCover={loaded.isPromotionalCover}
         relatedServices={loaded.relatedServices}

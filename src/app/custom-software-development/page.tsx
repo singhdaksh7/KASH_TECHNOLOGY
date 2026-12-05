@@ -135,10 +135,10 @@ function CustomSoftwareDevelopmentPage() {
 
       {/* Relevant Custom Software Projects */}
       <ServiceProjectsShowcase
-        slugs={["digitalclik", "digitalclik-cms", "icds-learning-platform", "nims-medical-portal"]}
-        badge="CUSTOM PLATFORMS"
-        title="Custom Software, CRM & Learning Platforms"
-        description="Multi-tenant CRMs, database-driven CMS platforms, institutional portals and online teaching systems."
+        slugs={["restroclik", "digitalclik", "icds-learning-platform", "nims-medical-portal"]}
+        badge="CUSTOM SOFTWARE & SAAS"
+        title="Custom Software, SaaS & Billing Platforms"
+        description="Proprietary multi-tenant SaaS products (RestroClik) alongside custom CRMs, institutional portals and online teaching platforms."
       />
 
       {/* FAQs */}

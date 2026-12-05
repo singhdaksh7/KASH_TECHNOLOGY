@@ -12,14 +12,38 @@ export interface Project {
   href: string;
   featuredOnHomepage?: boolean;
   featuredOrder?: number;
+  isOwnProduct?: boolean;
+  ownershipLabel?: string;
+  pricingLabel?: string;
+  freeTrialLabel?: string;
   externalUrl?: string;
 }
 
 /**
  * Approved portfolio entries used as static fallback and idempotent CMS sync source.
- * Prioritizes real launched and deployed client platforms first; every status label is truthful.
+ * Prioritizes KASH proprietary SaaS products and real launched client platforms; every status label is truthful.
  */
 export const APPROVED_PROJECTS: Project[] = [
+  {
+    slug: "restroclik",
+    title: "RestroClik",
+    subtitle: "SaaS / Restaurant POS / Billing Software",
+    category: "SaaS / Restaurant POS",
+    industry: "Restaurants, Cafés & Food Businesses",
+    tag: "Software / SaaS",
+    statusType: "STAGING",
+    description:
+      "Affordable multi-tenant restaurant billing and POS software by KASH Technology built for restaurants, cafés, pizza outlets and bakeries — ₹1,999/year with a 15-day free trial.",
+    image: "/images/projects/restroclik-cover.webp",
+    coverAlt: "RestroClik restaurant billing and POS software on desktop, tablet POS, mobile PWA and thermal receipt printer",
+    href: "/work/restroclik",
+    featuredOnHomepage: true,
+    featuredOrder: 1,
+    isOwnProduct: true,
+    ownershipLabel: "KASH Technology Proprietary SaaS",
+    pricingLabel: "₹1,999 / year",
+    freeTrialLabel: "15-day free trial",
+  },
   {
     slug: "icds-learning-platform",
     title: "ICDS Learning Platform",
@@ -34,7 +58,7 @@ export const APPROVED_PROJECTS: Project[] = [
     coverAlt: "ICDS online teaching and learning platform desktop and mobile storefront",
     href: "/work/icds-learning-platform",
     featuredOnHomepage: true,
-    featuredOrder: 1,
+    featuredOrder: 2,
     externalUrl: "https://icds.drtanuraghav.in",
   },
   {
@@ -51,7 +75,7 @@ export const APPROVED_PROJECTS: Project[] = [
     coverAlt: "Aadya Vocational Tushaqsa e-commerce website on desktop and mobile",
     href: "/work/aadya-vocational",
     featuredOnHomepage: true,
-    featuredOrder: 2,
+    featuredOrder: 3,
     externalUrl: "https://aadyavocational.com",
   },
   {
@@ -68,7 +92,7 @@ export const APPROVED_PROJECTS: Project[] = [
     coverAlt: "Dr. Tanu Raghav Dantveda clinic website on desktop and mobile",
     href: "/work/dr-tanu-raghav",
     featuredOnHomepage: true,
-    featuredOrder: 3,
+    featuredOrder: 4,
     externalUrl: "https://drtanuraghav.in",
   },
   {
@@ -85,7 +109,7 @@ export const APPROVED_PROJECTS: Project[] = [
     coverAlt: "DigitalClik CRM operations dashboard and workflow interface",
     href: "/work/digitalclik",
     featuredOnHomepage: true,
-    featuredOrder: 4,
+    featuredOrder: 5,
     externalUrl: "https://crm.digitalclik.in",
   },
   {
@@ -102,7 +126,9 @@ export const APPROVED_PROJECTS: Project[] = [
     coverAlt: "FuelOps fuel station management software desktop and mobile showcase",
     href: "/work/fuelops",
     featuredOnHomepage: true,
-    featuredOrder: 5,
+    featuredOrder: 6,
+    isOwnProduct: true,
+    ownershipLabel: "KASH Technology Own Product",
   },
   {
     slug: "schoolsync",
@@ -117,8 +143,10 @@ export const APPROVED_PROJECTS: Project[] = [
     image: "/images/projects/schoolsync-cover.webp",
     coverAlt: "SchoolSync school management software desktop and mobile showcase",
     href: "/work/schoolsync",
-    featuredOnHomepage: true,
-    featuredOrder: 6,
+    featuredOnHomepage: false,
+    featuredOrder: 7,
+    isOwnProduct: true,
+    ownershipLabel: "KASH Technology Own Product",
   },
   {
     slug: "greenkart-plants",

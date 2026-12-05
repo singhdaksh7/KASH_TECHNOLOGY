@@ -54,6 +54,11 @@ export function ProjectDetail({
 
         <header className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
+            {project.isOwnProduct && (
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#FF5A00] bg-[#FFF3E9] border border-[#FF5A00]/25 px-2.5 py-0.5 rounded-full">
+                {project.ownershipLabel || "KASH Technology Own Product"}
+              </span>
+            )}
             <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#FF5A00]">
               {project.category}
             </span>
@@ -69,6 +74,41 @@ export function ProjectDetail({
           </h1>
           <p className="text-lg text-[#4B5563] leading-relaxed">{project.description}</p>
 
+          {(project.pricingLabel || project.freeTrialLabel || project.targetCustomers) && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              {project.pricingLabel && (
+                <div className="rounded-2xl bg-white border border-[#E8E5E2] px-4 py-3">
+                  <span className="block text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280]">
+                    Annual Subscription
+                  </span>
+                  <span className="mt-1 block text-lg font-extrabold text-[#0B0B0F]">
+                    {project.pricingLabel}
+                  </span>
+                </div>
+              )}
+              {project.freeTrialLabel && (
+                <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 px-4 py-3">
+                  <span className="block text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700">
+                    Free Trial
+                  </span>
+                  <span className="mt-1 block text-lg font-extrabold text-emerald-950">
+                    {project.freeTrialLabel}
+                  </span>
+                </div>
+              )}
+              {project.targetCustomers && (
+                <div className="rounded-2xl bg-white border border-[#E8E5E2] px-4 py-3">
+                  <span className="block text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280]">
+                    Built For
+                  </span>
+                  <span className="mt-1 block text-xs font-semibold text-[#0B0B0F] leading-snug">
+                    {project.targetCustomers}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           {statusNote && (
             <div className="flex items-start gap-2.5 rounded-2xl bg-white border border-[#E8E5E2] px-4 py-3 text-xs text-[#4B5563] leading-relaxed">
               <Info className="w-4 h-4 text-[#FF5A00] shrink-0 mt-0.5" />
@@ -76,19 +116,40 @@ export function ProjectDetail({
             </div>
           )}
 
-          {project.externalUrl && (
-            <div className="pt-1">
+          {/* Launch-gated CTAs: Official website & free trial buttons only activate once launched (REAL PROJECT) */}
+          <div className="pt-1 flex flex-wrap items-center gap-3">
+            {project.externalUrl && (project.projectStatus === "REAL PROJECT" || !project.isOwnProduct) && (
               <TrackedExternalProjectLink
                 href={project.externalUrl}
                 projectName={project.title}
                 projectSlug={project.slug}
                 buttonLocation="case_study_header"
-                className="inline-flex items-center gap-1.5 font-semibold text-sm text-[#FF5A00] hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0F] px-5 py-2.5 font-semibold text-xs sm:text-sm text-white hover:bg-black transition-colors"
               >
-                Visit live website &rarr;
+                Visit official website &rarr;
               </TrackedExternalProjectLink>
-            </div>
-          )}
+            )}
+            {project.isOwnProduct && project.projectStatus === "REAL PROJECT" && project.trialUrl && (
+              <TrackedExternalProjectLink
+                href={project.trialUrl}
+                projectName={project.title}
+                projectSlug={project.slug}
+                buttonLocation="case_study_free_trial"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5A00] px-5 py-2.5 font-bold text-xs sm:text-sm text-white hover:bg-[#e85200] transition-colors"
+              >
+                Start {project.freeTrialLabel || "Free Trial"} &rarr;
+              </TrackedExternalProjectLink>
+            )}
+            {project.isOwnProduct && project.projectStatus !== "REAL PROJECT" && (
+              <Link
+                href={`/contact?service=${encodeURIComponent(project.title)}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A00] px-5 py-2.5 font-bold text-xs sm:text-sm text-white hover:bg-[#e85200] transition-colors"
+              >
+                <span>Request Pre-Launch Demo</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
+          </div>
         </header>
 
         {heroSrc && (

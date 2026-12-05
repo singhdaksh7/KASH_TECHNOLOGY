@@ -7,7 +7,7 @@ import { actorFromSession } from "@/lib/rbac/actor";
 import { deleteMediaAsset } from "@/lib/cms/media";
 import { storage } from "@/lib/storage/local";
 import { toMediaItem } from "@/lib/server/dto-media";
-import { readUpload } from "../route";
+import { readUpload } from "@/lib/server/read-upload";
 
 const meta = z.object({ altText: z.string().max(500).optional(), title: z.string().max(300).optional(), caption: z.string().max(1000).optional() });
 

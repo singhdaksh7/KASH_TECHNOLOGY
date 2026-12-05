@@ -25,6 +25,10 @@ export function toPortfolioCard(p: ProjectDocument, preferFeaturedImage = false)
     href: p.internalHref || `/work/${p.slug}`,
     featuredOnHomepage: p.featuredOnHomepage,
     featuredOrder: p.featuredOrder,
+    isOwnProduct: p.isOwnProduct,
+    ownershipLabel: p.ownershipLabel,
+    pricingLabel: p.pricingLabel,
+    freeTrialLabel: p.freeTrialLabel,
     externalUrl: p.externalUrl,
   };
 }

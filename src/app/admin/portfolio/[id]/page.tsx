@@ -298,6 +298,96 @@ export default function PortfolioEditorPage() {
                 />
               </div>
             </div>
+
+            {/* Proprietary Product & SaaS Pricing Controls */}
+            <div className="p-4 rounded-xl bg-[#FFF9F4] border border-[#E8E5E2] space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-xs font-bold text-[#0B0B0F]">KASH Own Product &amp; SaaS Pricing</h3>
+                  <p className="text-[11px] text-[#4B5563]">
+                    Enable for proprietary KASH SaaS products (displayed under the Own Products section on /portfolio). Official Website &amp; Free Trial buttons only activate publicly once Project Maturity is set to REAL PROJECT.
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-2 font-semibold text-[#0B0B0F] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(project.isOwnProduct)}
+                    onChange={(e) => setProject({ ...project, isOwnProduct: e.target.checked })}
+                    className="h-4 w-4 accent-[#FF5A00] rounded"
+                  />
+                  <span>Own Product</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-[#0B0B0F] mb-1">Ownership Label</label>
+                  <input
+                    type="text"
+                    placeholder="KASH Technology Proprietary SaaS"
+                    value={project.ownershipLabel ?? ""}
+                    onChange={(e) => setProject({ ...project, ownershipLabel: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-[#E8E5E2] rounded-lg text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#0B0B0F] mb-1">Target Customers</label>
+                  <input
+                    type="text"
+                    placeholder="Restaurants, cafés, pizza outlets, bakeries and food businesses"
+                    value={project.targetCustomers ?? ""}
+                    onChange={(e) => setProject({ ...project, targetCustomers: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-[#E8E5E2] rounded-lg text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#0B0B0F] mb-1">Pricing Display Label</label>
+                  <input
+                    type="text"
+                    placeholder="₹1,999 / year"
+                    value={project.pricingLabel ?? ""}
+                    onChange={(e) => setProject({ ...project, pricingLabel: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-[#E8E5E2] rounded-lg text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#0B0B0F] mb-1">Annual Price (INR, numeric for SEO schema)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="1999"
+                    value={project.annualPriceInr ?? ""}
+                    onChange={(e) =>
+                      setProject({
+                        ...project,
+                        annualPriceInr: e.target.value ? Number(e.target.value) : undefined,
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-white border border-[#E8E5E2] rounded-lg text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#0B0B0F] mb-1">Free Trial Label</label>
+                  <input
+                    type="text"
+                    placeholder="15-day free trial"
+                    value={project.freeTrialLabel ?? ""}
+                    onChange={(e) => setProject({ ...project, freeTrialLabel: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-[#E8E5E2] rounded-lg text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#0B0B0F] mb-1">Official Free Trial URL (only when launched)</label>
+                  <input
+                    type="url"
+                    placeholder="Leave empty while in Staging / Pre-launch"
+                    value={project.trialUrl ?? ""}
+                    onChange={(e) => setProject({ ...project, trialUrl: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-[#E8E5E2] rounded-lg text-xs font-mono"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         )}
 

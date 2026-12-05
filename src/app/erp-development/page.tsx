@@ -232,12 +232,12 @@ function ServicePage() {
         </Container>
       </section>
 
-      {/* Relevant ERP Projects */}
+      {/* Relevant ERP & POS Billing Projects */}
       <ServiceProjectsShowcase
-        slugs={["fuelops", "schoolsync", "contractor-erp", "manufacturing-erp"]}
-        badge="ERP SYSTEMS"
-        title="Custom ERP & Operations Software"
-        description="Operational software built for fuel stations, schools, construction contractors and manufacturing teams."
+        slugs={["restroclik", "fuelops", "schoolsync", "contractor-erp"]}
+        badge="ERP, POS & BILLING SYSTEMS"
+        title="Billing, POS & Operational ERP Software"
+        description="Multi-tenant restaurant POS & GST billing software (RestroClik) alongside operational ERP systems for fuel stations, schools and contractors."
       />
 
       {/* 7. FAQs */}

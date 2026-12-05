@@ -6,7 +6,7 @@ import * as t from "@/lib/crm/tasks";
 import { int, list } from "@/lib/server/query";
 import { flag } from "@/lib/server/query";
 import type { LeadPriority, TaskRelationType, TaskStatus } from "@prisma/client";
-export const taskSchema = z.object({
+const taskSchema = z.object({
   title: z.string().trim().min(1).max(200), description: z.string().max(5000).nullish(), status: z.enum(["TODO", "IN_PROGRESS", "DONE", "CANCELLED"]).optional(),
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(), dueAt: z.coerce.date().nullish(), assignedToId: z.string().nullish(),
   relatedType: z.enum(["LEAD", "PAGE", "ARTICLE", "PORTFOLIO"]).nullish(), relatedId: z.string().nullish(),
