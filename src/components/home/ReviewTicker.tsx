@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useSyncExternalStore } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Star, Pause, Play, X, Quote } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
+import type { PublicShowcaseData } from "@/lib/cms/showcase";
 
 interface RawReview {
   id?: string;
@@ -25,6 +26,7 @@ interface RawReview {
 
 interface ReviewTickerProps {
   className?: string;
+  initialData?: PublicShowcaseData;
 }
 
 interface ReviewModalData {
@@ -104,7 +106,7 @@ function ClientAvatar({ name, photoUrl }: { name: string; photoUrl?: string | nu
   if (photoUrl) {
     return (
       <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#FF5A00]/40 shrink-0">
-        <Image src={photoUrl} alt={name} fill className="object-cover" />
+        <Image src={photoUrl} alt={name} fill sizes="28px" className="object-cover" />
       </div>
     );
   }
@@ -125,23 +127,25 @@ function ClientAvatar({ name, photoUrl }: { name: string; photoUrl?: string | nu
   );
 }
 
-export function ReviewTicker({ className = "" }: ReviewTickerProps) {
-  const [reviews, setReviews] = useState<RawReview[]>([]);
-  const [loaded, setLoaded] = useState(false);
+export function ReviewTicker({ className = "", initialData }: ReviewTickerProps) {
+  const asideRef = useRef<HTMLElement>(null);
+  const [reviews, setReviews] = useState<RawReview[]>(() => initialData?.reviews ?? []);
+  const [loaded, setLoaded] = useState<boolean>(() => initialData !== undefined);
   const [settings, setSettings] = useState<{
     enabled: boolean;
     speed: number;
     pauseOnHover: boolean;
     showFlags: boolean;
     showRatings: boolean;
-  }>({
-    enabled: true,
-    speed: 30,
-    pauseOnHover: true,
-    showFlags: true,
-    showRatings: true,
-  });
+  }>(() => ({
+    enabled: initialData?.settings?.tickerEnabled ?? true,
+    speed: initialData?.settings?.tickerSpeed ?? 30,
+    pauseOnHover: initialData?.settings?.tickerPauseHover ?? true,
+    showFlags: initialData?.settings?.showCountryFlags ?? true,
+    showRatings: initialData?.settings?.showStarRatings ?? true,
+  }));
   const [isPaused, setIsPaused] = useState(false);
+  const [isOffscreen, setIsOffscreen] = useState(false);
   const [selectedReview, setSelectedReview] = useState<ReviewModalData | null>(null);
 
   const prefersReducedMotion = useSyncExternalStore(
@@ -150,13 +154,14 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
     getReducedMotionServerSnapshot
   );
 
+  // Only fetch client-side when initialData was not supplied from SSR
   useEffect(() => {
+    if (initialData !== undefined) return;
     let alive = true;
-    fetch("/api/public/showcase", { cache: "no-store" })
+    fetch("/api/public/showcase")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!alive || !data) return;
-        // Always honour live CMS published/approved reviews (never fall back to stale hardcoded list if empty)
         setReviews(Array.isArray(data.reviews) ? data.reviews : []);
         if (data.settings) {
           setSettings({
@@ -175,7 +180,28 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [initialData]);
+
+  // Pause CSS marquee when scrolled out of view or browser tab is hidden
+  useEffect(() => {
+    const el = asideRef.current;
+    if (!el) return;
+    let intersecting = true;
+    const sync = () => setIsOffscreen(!intersecting || document.hidden);
+    const io = new IntersectionObserver(
+      (entries) => {
+        intersecting = entries[0]?.isIntersecting ?? true;
+        sync();
+      },
+      { threshold: 0 }
+    );
+    io.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [loaded]);
 
   if (!loaded || !settings.enabled || reviews.length === 0) return null;
 
@@ -259,6 +285,7 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
   return (
     <>
       <aside
+        ref={asideRef}
         aria-label="Client testimonials ticker"
         className={`relative w-full bg-[#0B0B0F] text-white border-y border-white/10 overflow-hidden select-none z-20 ${className}`}
       >
@@ -271,7 +298,7 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
             className={`flex items-center shrink-0 ${
               !prefersReducedMotion ? "animate-ticker-marquee" : ""
             } ${settings.pauseOnHover ? "hover:[animation-play-state:paused]" : ""} ${
-              isPaused || selectedReview !== null ? "[animation-play-state:paused!important]" : ""
+              isPaused || isOffscreen || selectedReview !== null ? "[animation-play-state:paused!important]" : ""
             }`}
             style={{
               animationDuration: `${loopDuration}s`,
@@ -302,7 +329,7 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
           <div className="overflow-hidden flex items-center h-7">
             <div
               className={`flex items-center shrink-0 ${!prefersReducedMotion ? "animate-ticker-marquee" : ""} ${
-                isPaused || selectedReview !== null ? "[animation-play-state:paused!important]" : ""
+                isPaused || isOffscreen || selectedReview !== null ? "[animation-play-state:paused!important]" : ""
               }`}
               style={{
                 animationDuration: `${loopDuration}s`,
@@ -318,7 +345,7 @@ export function ReviewTicker({ className = "" }: ReviewTickerProps) {
             <div className="overflow-hidden flex items-center h-7 border-t border-white/5">
               <div
                 className={`flex items-center shrink-0 ${!prefersReducedMotion ? "animate-ticker-marquee" : ""} ${
-                  isPaused || selectedReview !== null ? "[animation-play-state:paused!important]" : ""
+                  isPaused || isOffscreen || selectedReview !== null ? "[animation-play-state:paused!important]" : ""
                 }`}
                 style={{
                   animationDuration: `${Math.round(loopDuration * 1.15)}s`,

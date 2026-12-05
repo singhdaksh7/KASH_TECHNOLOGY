@@ -1,6 +1,9 @@
+import { cache } from "react";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { encrypt, decrypt } from "@/lib/auth/crypto";
+import { cmsCached } from "@/lib/cms/cache";
+import { refreshPublicSite } from "@/lib/server/api";
 
 const hasDatabase = () => Boolean(process.env.DATABASE_URL?.trim());
 import { auditTx } from "@/lib/server/audit-tx";
@@ -289,18 +292,26 @@ export async function resolveServerAnalyticsConfig() {
   };
 }
 
+const loadPublicAnalyticsCached = cmsCached(
+  ["public-analytics-config-v1"],
+  async (): Promise<PublicAnalyticsConfig> => {
+    const cfg = await resolveServerAnalyticsConfig();
+    return {
+      enabled: cfg.enabled,
+      gtmContainerId: cfg.gtmContainerId,
+      ga4MeasurementId: cfg.ga4MeasurementId,
+      ga4ManagedViaGtm: cfg.ga4ManagedViaGtm,
+      gscVerificationToken: cfg.gscVerificationToken,
+      conversionEvents: cfg.conversionEvents,
+    };
+  },
+  60,
+);
+
 /** Public-safe subset passed to PublicSiteChrome / AnalyticsProvider (contains ZERO secrets). */
-export async function getPublicAnalyticsConfig(): Promise<PublicAnalyticsConfig> {
-  const cfg = await resolveServerAnalyticsConfig();
-  return {
-    enabled: cfg.enabled,
-    gtmContainerId: cfg.gtmContainerId,
-    ga4MeasurementId: cfg.ga4MeasurementId,
-    ga4ManagedViaGtm: cfg.ga4ManagedViaGtm,
-    gscVerificationToken: cfg.gscVerificationToken,
-    conversionEvents: cfg.conversionEvents,
-  };
-}
+export const getPublicAnalyticsConfig = cache(async (): Promise<PublicAnalyticsConfig> => {
+  return loadPublicAnalyticsCached();
+});
 
 export async function viewAdminAnalyticsSettings(actor: Actor): Promise<AdminAnalyticsSettingsView> {
   assertCan(actor, "settings.view");
@@ -397,6 +408,7 @@ export async function saveAdminAnalyticsSettings(
     });
   });
 
+  refreshPublicSite();
   return viewAdminAnalyticsSettings(actor);
 }
 

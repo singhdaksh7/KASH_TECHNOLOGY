@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useRef, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { useScroll, useMotionValueEvent } from "framer-motion";
 import { Container } from "@/components/ui/Container";
 import {
   Code2,
@@ -26,11 +25,7 @@ const TechnologyStack3D = dynamic(
     ),
   {
     ssr: false,
-    loading: () => (
-      <div className="relative w-full h-full aspect-[1672/941] bg-[#07070B] flex items-center justify-center">
-        <div className="w-8 h-8 rounded-full border-2 border-[#FF5A00] border-t-transparent animate-spin" />
-      </div>
-    ),
+    loading: () => null,
   }
 );
 
@@ -166,12 +161,19 @@ function getDesktopServerSnapshot() {
 }
 
 export function TechnologyStack() {
+  const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const copyColRef = useRef<HTMLDivElement>(null);
+  const pillFillRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const progressRef = useRef({ stageProgress: 0, overallProgress: 0 });
+  const activeStageRef = useRef(0);
   const completedTrackedRef = useRef(false);
+
   const [activeStage, setActiveStage] = useState(0);
-  const [stageProgress, setStageProgress] = useState(0);
-  const [overallProgress, setOverallProgress] = useState(0);
   const [mobileActiveStage, setMobileActiveStage] = useState(0);
+  const [shouldMount3D, setShouldMount3D] = useState(false);
+  const [is3DReady, setIs3DReady] = useState(false);
 
   const prefersReducedMotion = useSyncExternalStore(
     subscribeToReducedMotion,
@@ -185,43 +187,111 @@ export function TechnologyStack() {
     getDesktopServerSnapshot
   );
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
+  // Viewport-gated lazy loading: NEVER download Three.js during initial homepage load
+  useEffect(() => {
+    if (prefersReducedMotion || shouldMount3D) return;
+    const section = sectionRef.current;
+    if (!section) return;
 
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    setOverallProgress(latest);
-    const rawStage = latest * 5;
-    const stageIdx = Math.min(Math.floor(rawStage), 4);
-    const subProgress = Math.min(Math.max(rawStage - stageIdx, 0), 1);
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldMount3D(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: isDesktop ? "350px 0px" : "180px 0px" }
+    );
+    io.observe(section);
+    return () => io.disconnect();
+  }, [prefersReducedMotion, shouldMount3D, isDesktop]);
 
-    if (stageIdx !== activeStage) {
-      setActiveStage(stageIdx);
-    }
-    if (stageIdx === 4 && !completedTrackedRef.current) {
-      completedTrackedRef.current = true;
-      trackEvent("technology_stack_complete", {
-        stages_viewed: 5,
-        interaction_mode: "scroll",
-      });
-    }
-    setStageProgress(subProgress);
-  });
+  // Lightweight passive scroll listener + rAF (zero per-frame React re-renders)
+  useEffect(() => {
+    if (prefersReducedMotion || !isDesktop) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    let rafId = 0;
+
+    const updateScroll = () => {
+      rafId = 0;
+      const rect = el.getBoundingClientRect();
+      const scrollable = Math.max(rect.height - window.innerHeight, 1);
+      const latest = Math.min(Math.max(-rect.top / scrollable, 0), 1);
+
+      const rawStage = latest * 5;
+      const stageIdx = Math.min(Math.floor(rawStage), 4);
+      const subProgress = Math.min(Math.max(rawStage - stageIdx, 0), 1);
+
+      progressRef.current.overallProgress = latest;
+      progressRef.current.stageProgress = subProgress;
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.width = `${Math.min(latest * 100, 100)}%`;
+      }
+      if (copyColRef.current) {
+        copyColRef.current.style.transform = `translate3d(0, ${(subProgress - 0.5) * -10}px, 0)`;
+      }
+      for (let i = 0; i < STAGES.length; i++) {
+        const fill = pillFillRefs.current[i];
+        if (!fill) continue;
+        const pct = i < stageIdx ? 100 : i === stageIdx ? Math.max(subProgress * 100, 12) : 0;
+        fill.style.width = `${pct}%`;
+      }
+
+      if (stageIdx !== activeStageRef.current) {
+        activeStageRef.current = stageIdx;
+        setActiveStage(stageIdx);
+      }
+
+      if (stageIdx === 4 && !completedTrackedRef.current) {
+        completedTrackedRef.current = true;
+        trackEvent("technology_stack_complete", {
+          stages_viewed: 5,
+          interaction_mode: "scroll",
+        });
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId === 0) {
+        rafId = requestAnimationFrame(updateScroll);
+      }
+    };
+
+    updateScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId !== 0) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [prefersReducedMotion, isDesktop]);
+
+  const handle3DReady = useCallback(() => {
+    setIs3DReady(true);
+  }, []);
 
   const currentStage = STAGES[activeStage];
+  const desktopPreview = ARCHITECTURE_CONFIGS[activeStage] || ARCHITECTURE_CONFIGS[0];
+  const mobilePreview = ARCHITECTURE_CONFIGS[mobileActiveStage] || ARCHITECTURE_CONFIGS[0];
 
   return (
     <section
+      ref={sectionRef}
       aria-label="The KASH Technology Stack"
       className="relative bg-[#07070B] text-white border-t border-white/10"
     >
-      {/* Subtle Ambient Glow */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {/* Subtle Ambient Glow (lightweight radial gradient, zero GPU blur filter cost) */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div
-          className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gradient-to-b from-[#FF5A00]/12 via-[#FF8A3D]/6 to-transparent blur-[140px] transition-transform duration-500 ease-out"
+          className="absolute top-1/4 left-1/2 w-[900px] h-[680px] transition-transform duration-500 ease-out"
           style={{
-            transform: `translate(-50%, ${(activeStage - 2) * 36}px)`,
+            background:
+              "radial-gradient(ellipse at center, rgba(255, 90, 0, 0.12) 0%, rgba(255, 138, 61, 0.05) 42%, transparent 72%)",
+            transform: `translate3d(-50%, ${(activeStage - 2) * 36}px, 0)`,
           }}
         />
       </div>
@@ -281,9 +351,10 @@ export function TechnologyStack() {
 
                     <div className="lg:col-span-6 relative aspect-[1672/941] rounded-2xl bg-[#07070B] border border-white/10 overflow-hidden shadow-2xl">
                       <Image
-                        src={fallbackImg.imageWebp || fallbackImg.imagePng}
+                        src={fallbackImg.imageWebp}
                         alt={stage.title}
                         fill
+                        sizes="(max-width: 1024px) 100vw, 50vw"
                         className="object-cover"
                       />
                     </div>
@@ -305,8 +376,9 @@ export function TechnologyStack() {
               {/* Continuous scroll progress bar directly beneath fixed navbar */}
               <div className="absolute top-[65px] left-0 right-0 h-[2.5px] bg-white/10 z-30 pointer-events-none">
                 <div
-                  className="h-full bg-gradient-to-r from-[#FF5A00] via-[#FF8A3D] to-[#FFA726] shadow-[0_0_10px_#FF5A00] transition-all duration-75 ease-out"
-                  style={{ width: `${Math.min(overallProgress * 100, 100)}%` }}
+                  ref={progressBarRef}
+                  className="h-full bg-gradient-to-r from-[#FF5A00] via-[#FF8A3D] to-[#FFA726] shadow-[0_0_10px_#FF5A00]"
+                  style={{ width: "0%" }}
                 />
               </div>
 
@@ -341,7 +413,7 @@ export function TechnologyStack() {
                       {STAGES.map((st, idx) => {
                         const isCurrent = idx === activeStage;
                         const isPast = idx < activeStage;
-                        const barFill = isPast ? 100 : isCurrent ? Math.max(stageProgress * 100, 12) : 0;
+                        const initialFill = isPast ? 100 : isCurrent ? 12 : 0;
 
                         return (
                           <button
@@ -361,8 +433,11 @@ export function TechnologyStack() {
                             }`}
                           >
                             <div
-                              className="h-full bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] rounded-full transition-all duration-150 ease-out"
-                              style={{ width: `${barFill}%` }}
+                              ref={(el) => {
+                                pillFillRefs.current[idx] = el;
+                              }}
+                              className="h-full bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] rounded-full"
+                              style={{ width: `${initialFill}%` }}
                             />
                           </button>
                         );
@@ -375,10 +450,8 @@ export function TechnologyStack() {
                 <div className="grid grid-cols-12 gap-10 lg:gap-14 items-center">
                   {/* Left Copy Column */}
                   <div
-                    className="col-span-5 space-y-5 transition-transform duration-300 ease-out"
-                    style={{
-                      transform: `translateY(${(stageProgress - 0.5) * -10}px)`,
-                    }}
+                    ref={copyColRef}
+                    className="col-span-5 space-y-5 will-change-transform"
                   >
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs font-mono font-bold text-[#FF5A00]">
                       <span>{currentStage.badge}</span>
@@ -436,14 +509,30 @@ export function TechnologyStack() {
                     </div>
                   </div>
 
-                  {/* Right Real-Time 3D WebGL Canvas */}
+                  {/* Right Real-Time 3D WebGL Canvas (lazily mounted when near viewport) */}
                   <div className="col-span-7 relative w-full aspect-[1672/941] rounded-3xl bg-[#07070B] border border-white/10 shadow-2xl overflow-hidden">
-                    {isDesktop && (
+                    {/* Instant static WebP poster before WebGL canvas initializes */}
+                    <div
+                      className={`absolute inset-0 transition-opacity duration-500 ${
+                        is3DReady ? "opacity-0 pointer-events-none" : "opacity-100"
+                      }`}
+                    >
+                      <Image
+                        src={desktopPreview.imageWebp}
+                        alt={currentStage.title}
+                        fill
+                        sizes="(max-width: 1280px) 58vw, 720px"
+                        className="object-cover"
+                      />
+                    </div>
+                    {isDesktop && shouldMount3D && (
                       <TechnologyStack3D
                         activeStage={activeStage}
-                        stageProgress={stageProgress}
-                        overallProgress={overallProgress}
+                        stageProgress={0}
+                        overallProgress={0}
+                        progressRef={progressRef}
                         prefersReducedMotion={prefersReducedMotion}
+                        onReady={handle3DReady}
                       />
                     )}
                   </div>
@@ -505,14 +594,28 @@ export function TechnologyStack() {
                   </p>
                 </div>
 
-                {/* Mobile 3D Scene */}
+                {/* Mobile 3D Scene (lazily mounted when near viewport, crisp WebP poster immediately) */}
                 <div className="relative w-full aspect-[1672/941] rounded-2xl bg-[#07070B] border border-white/10 overflow-hidden shadow-xl">
-                  {!isDesktop && (
+                  <div
+                    className={`absolute inset-0 transition-opacity duration-500 ${
+                      is3DReady ? "opacity-0 pointer-events-none" : "opacity-100"
+                    }`}
+                  >
+                    <Image
+                      src={mobilePreview.imageWebp}
+                      alt={STAGES[mobileActiveStage].title}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 600px"
+                      className="object-cover"
+                    />
+                  </div>
+                  {!isDesktop && shouldMount3D && (
                     <TechnologyStack3D
                       activeStage={mobileActiveStage}
                       stageProgress={0.65}
                       overallProgress={(mobileActiveStage + 0.5) / 5}
                       prefersReducedMotion={prefersReducedMotion}
+                      onReady={handle3DReady}
                     />
                   )}
                 </div>

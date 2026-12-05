@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useSyncExternalStore } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
+import type { PublicShowcaseData } from "@/lib/cms/showcase";
 
 interface Client {
   id: string;
@@ -30,20 +31,22 @@ function getReducedMotionServerSnapshot() {
   return false;
 }
 
-export function ClientLogoMarquee() {
-  const [clients, setClients] = useState<Client[]>([]);
-  const [loaded, setLoaded] = useState(false);
+export function ClientLogoMarquee({ initialData }: { initialData?: PublicShowcaseData } = {}) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [clients, setClients] = useState<Client[]>(() => initialData?.clients ?? []);
+  const [loaded, setLoaded] = useState<boolean>(() => initialData !== undefined);
+  const [isOffscreen, setIsOffscreen] = useState(false);
   const [settings, setSettings] = useState<{
     enabled: boolean;
     speed: number;
     heading: string;
     grayscale: boolean;
-  }>({
-    enabled: true,
-    speed: 25,
-    heading: "Trusted by businesses we work with.",
-    grayscale: true,
-  });
+  }>(() => ({
+    enabled: initialData?.settings?.marqueeEnabled ?? true,
+    speed: initialData?.settings?.marqueeSpeed ?? 25,
+    heading: initialData?.settings?.marqueeHeading || "Trusted by businesses we work with.",
+    grayscale: initialData?.settings?.marqueeGrayscale ?? true,
+  }));
 
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -51,13 +54,14 @@ export function ClientLogoMarquee() {
     getReducedMotionServerSnapshot
   );
 
+  // Only fetch client-side when initialData was not supplied from SSR
   useEffect(() => {
+    if (initialData !== undefined) return;
     let alive = true;
-    fetch("/api/public/showcase", { cache: "no-store" })
+    fetch("/api/public/showcase")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!alive || !data) return;
-        // Always honour live CMS state (including empty array when all clients are unpublished/archived)
         setClients(Array.isArray(data.clients) ? data.clients : []);
         if (data.settings) {
           setSettings({
@@ -75,7 +79,28 @@ export function ClientLogoMarquee() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [initialData]);
+
+  // Pause CSS marquee when offscreen or browser tab is hidden
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    let intersecting = true;
+    const sync = () => setIsOffscreen(!intersecting || document.hidden);
+    const io = new IntersectionObserver(
+      (entries) => {
+        intersecting = entries[0]?.isIntersecting ?? true;
+        sync();
+      },
+      { threshold: 0 }
+    );
+    io.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [loaded]);
 
   // Never render unpublished or hardcoded fallback records
   if (!loaded || !settings.enabled || clients.length === 0) return null;
@@ -87,6 +112,7 @@ export function ClientLogoMarquee() {
 
   return (
     <div
+      ref={wrapperRef}
       aria-label="Client company logos"
       className="pt-4 pb-14 sm:pb-20 bg-transparent overflow-hidden select-none relative z-10"
     >
@@ -112,7 +138,9 @@ export function ClientLogoMarquee() {
         <div
           className={`flex items-center gap-8 sm:gap-14 shrink-0 ${
             !prefersReducedMotion ? "animate-ticker-marquee" : ""
-          } hover:[animation-play-state:paused]`}
+          } hover:[animation-play-state:paused] ${
+            isOffscreen ? "[animation-play-state:paused!important]" : ""
+          }`}
           style={{
             animationDuration: `${loopDuration}s`,
             animationTimingFunction: "linear",
@@ -136,6 +164,7 @@ export function ClientLogoMarquee() {
                     src={client.logoUrl}
                     alt={client.name}
                     fill
+                    sizes="144px"
                     className="object-contain"
                   />
                 </div>

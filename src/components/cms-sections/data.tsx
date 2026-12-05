@@ -1,5 +1,5 @@
 import { CmsLink } from "@/components/cms/CmsLink";
-import { FormEmbed } from "@/components/cms/FormEmbed";
+import { LazyFormEmbed as FormEmbed } from "@/components/cms/LazyFormEmbed";
 import { SafeImage } from "@/components/cms/SafeImage";
 import { ProjectCard } from "@/components/portfolio/ProjectCard";
 import { ServiceCardsGrid } from "@/components/sections/ServiceCardsGrid";

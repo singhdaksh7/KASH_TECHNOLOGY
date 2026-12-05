@@ -157,51 +157,47 @@ export function Navbar({ config = FALLBACK_HEADER }: NavbarProps) {
               </button>
             </div>
 
-            {/* Services Mega-Menu Panel */}
-            <div
-              className={cn(
-                "absolute top-full -left-20 pt-3 w-[840px] transition-[opacity,transform] duration-150 z-[70]",
-                servicesOpen
-                  ? "opacity-100 translate-y-0 pointer-events-auto visible"
-                  : "opacity-0 translate-y-1 pointer-events-none invisible"
-              )}
-            >
-              <div className="bg-white border border-[#E8E5E2] rounded-2xl p-6 shadow-[0_24px_64px_rgba(11,11,15,0.16)] grid grid-cols-3 gap-6">
-                {SERVICE_GROUPS.map((group) => {
-                  const Icon = group.icon;
-                  return (
-                    <div key={group.pillar} className="space-y-3">
-                      <div className="flex items-center gap-2 pb-2 border-b border-[#E8E5E2]">
-                        <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center border", group.accent)}>
-                          <Icon className="w-4 h-4" />
+            {/* Services Mega-Menu Panel — mounted only when open to avoid eager RSC prefetching of 14 service routes */}
+            {servicesOpen && (
+              <div className="absolute top-full -left-20 pt-3 w-[840px] z-[70]">
+                <div className="bg-white border border-[#E8E5E2] rounded-2xl p-6 shadow-[0_24px_64px_rgba(11,11,15,0.16)] grid grid-cols-3 gap-6">
+                  {SERVICE_GROUPS.map((group) => {
+                    const Icon = group.icon;
+                    return (
+                      <div key={group.pillar} className="space-y-3">
+                        <div className="flex items-center gap-2 pb-2 border-b border-[#E8E5E2]">
+                          <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center border", group.accent)}>
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <span className="text-xs font-mono font-bold tracking-wider text-[#0B0B0F]">
+                              {group.pillar}
+                            </span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="text-xs font-mono font-bold tracking-wider text-[#0B0B0F]">
-                            {group.pillar}
-                          </span>
-                        </div>
-                      </div>
 
-                      <div className="space-y-1">
-                        {group.services.map((item) => (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={() => setServicesOpen(false)}
-                            className="block p-2 rounded-lg hover:bg-[#FFF9F4] group/item transition-colors"
-                          >
-                            <p className="text-xs font-bold text-[#0B0B0F] group-hover/item:text-[#FF5A00] transition-colors">
-                              {item.label}
-                            </p>
-                            <p className="text-[11px] text-[#4B5563] line-clamp-1">{item.desc}</p>
-                          </Link>
-                        ))}
+                        <div className="space-y-1">
+                          {group.services.map((item) => (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              prefetch={false}
+                              onClick={() => setServicesOpen(false)}
+                              className="block p-2 rounded-lg hover:bg-[#FFF9F4] group/item transition-colors"
+                            >
+                              <p className="text-xs font-bold text-[#0B0B0F] group-hover/item:text-[#FF5A00] transition-colors">
+                                {item.label}
+                              </p>
+                              <p className="text-[11px] text-[#4B5563] line-clamp-1">{item.desc}</p>
+                            </Link>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <Link
@@ -228,6 +224,7 @@ export function Navbar({ config = FALLBACK_HEADER }: NavbarProps) {
 
           <Link
             href="/insights"
+            prefetch={false}
             className={cn(
               "text-sm font-semibold transition-colors hover:text-[#FF5A00]",
               pathname.startsWith("/insights") ? "text-[#FF5A00]" : "text-[#0B0B0F]"

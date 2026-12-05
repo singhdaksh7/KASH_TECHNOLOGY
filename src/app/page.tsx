@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 import { HomePage } from "@/components/home/HomePage";
 import { getFeaturedHomepageProjects } from "@/lib/cms";
+import { getPublicShowcaseData } from "@/lib/cms/showcase";
 import { toPortfolioCard } from "@/lib/cms/portfolio-cards";
 
 const baseMetadata: Metadata = {
@@ -30,8 +31,16 @@ const baseMetadata: Metadata = {
 };
 
 async function HomePageWithCmsPortfolio() {
-  const featured = await getFeaturedHomepageProjects(6);
-  return <HomePage featuredProjects={featured.map((p) => toPortfolioCard(p, true))} />;
+  const [featured, initialShowcase] = await Promise.all([
+    getFeaturedHomepageProjects(6),
+    getPublicShowcaseData(),
+  ]);
+  return (
+    <HomePage
+      featuredProjects={featured.map((p) => toPortfolioCard(p, true))}
+      initialShowcase={initialShowcase}
+    />
+  );
 }
 
 // CMS progressive migration: a published CMS home page wins; otherwise the approved redesigned homepage

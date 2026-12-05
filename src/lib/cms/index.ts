@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { cmsCached } from "./cache";
 import { ApiCmsRepository } from "./adapters/api";
 import { PrismaCmsRepository } from "./adapters/prisma";
 import { StaticFallbackRepository } from "./adapters/static-fallback";
@@ -37,33 +38,60 @@ async function listOf<T>(primary: () => Promise<T[]>, secondary: () => Promise<T
   return secondary();
 }
 
+const cachedPageBySlug = cmsCached(["cms-page-by-slug-v1"], (slug: string) =>
+  hasSource() ? api.getPageBySlug(slug) : fallback.getPageBySlug()
+);
+const cachedHomePage = cmsCached(["cms-home-page-v1"], () =>
+  hasSource() ? api.getHomePage() : fallback.getHomePage()
+);
+const cachedNavigation = cmsCached(["cms-navigation-v1"], () =>
+  firstOf(() => api.getNavigation(), () => fallback.getNavigation())
+);
+const cachedFooter = cmsCached(["cms-footer-v1"], () =>
+  firstOf(() => api.getFooter(), () => fallback.getFooter())
+);
+const cachedTheme = cmsCached(["cms-theme-v1"], () =>
+  firstOf(() => api.getTheme(), () => fallback.getTheme())
+);
+const cachedGlobalSettings = cmsCached(["cms-global-settings-v1"], () =>
+  firstOf(() => api.getGlobalSettings(), () => fallback.getGlobalSettings())
+);
+const cachedPortfolio = cmsCached(["cms-portfolio-list-v1"], async () => {
+  if (process.env.DATABASE_URL) {
+    // Database is authoritative when connected: deliberately unpublished projects never get overridden by static fallback.
+    return api.getPortfolio();
+  }
+  return listOf(() => api.getPortfolio(), () => fallback.getPortfolio());
+});
+const cachedPortfolioProject = cmsCached(["cms-portfolio-project-v1"], async (slug: string) => {
+  if (process.env.DATABASE_URL) {
+    return api.getPortfolioProject(slug);
+  }
+  return firstOf(() => api.getPortfolioProject(slug), () => fallback.getPortfolioProject(slug));
+});
+const cachedArticles = cmsCached(["cms-articles-list-v1"], () =>
+  listOf(() => api.getArticles(), () => fallback.getArticles())
+);
+const cachedArticle = cmsCached(["cms-article-v1"], (slug: string) =>
+  firstOf(() => api.getArticle(slug), () => fallback.getArticle(slug))
+);
+
 /** Composed repository: API first (when configured), static fallback always available. */
 export const cms: CmsRepository = {
   // Pages: only the CMS can produce them; null means "render the existing route implementation".
-  getPageBySlug: (slug) => (hasSource() ? api.getPageBySlug(slug) : fallback.getPageBySlug()),
-  getHomePage: () => (hasSource() ? api.getHomePage() : fallback.getHomePage()),
+  getPageBySlug: (slug) => cachedPageBySlug(slug),
+  getHomePage: () => cachedHomePage(),
   listPublishedPages: () => (hasSource() ? api.listPublishedPages() : fallback.listPublishedPages()),
   getPreviewPage: (id, credential) => api.getPreviewPage(id, credential),
   getForm: (slug) => api.getForm(slug),
-  getNavigation: () => firstOf(() => api.getNavigation(), () => fallback.getNavigation()),
-  getFooter: () => firstOf(() => api.getFooter(), () => fallback.getFooter()),
-  getTheme: () => firstOf(() => api.getTheme(), () => fallback.getTheme()),
-  getGlobalSettings: () => firstOf(() => api.getGlobalSettings(), () => fallback.getGlobalSettings()),
-  getPortfolio: async () => {
-    if (process.env.DATABASE_URL) {
-      // Database is authoritative when connected: deliberately unpublished projects never get overridden by static fallback.
-      return api.getPortfolio();
-    }
-    return listOf(() => api.getPortfolio(), () => fallback.getPortfolio());
-  },
-  getPortfolioProject: async (slug) => {
-    if (process.env.DATABASE_URL) {
-      return api.getPortfolioProject(slug);
-    }
-    return firstOf(() => api.getPortfolioProject(slug), () => fallback.getPortfolioProject(slug));
-  },
-  getArticles: () => listOf(() => api.getArticles(), () => fallback.getArticles()),
-  getArticle: (slug) => firstOf(() => api.getArticle(slug), () => fallback.getArticle(slug)),
+  getNavigation: () => cachedNavigation(),
+  getFooter: () => cachedFooter(),
+  getTheme: () => cachedTheme(),
+  getGlobalSettings: () => cachedGlobalSettings(),
+  getPortfolio: () => cachedPortfolio(),
+  getPortfolioProject: (slug) => cachedPortfolioProject(slug),
+  getArticles: () => cachedArticles(),
+  getArticle: (slug) => cachedArticle(slug),
 };
 
 /* ───────── per-request memoised, non-null helpers for server components ───────── */

@@ -234,10 +234,10 @@ export function AnalyticsProvider({ config }: AnalyticsProviderProps) {
 
   return (
     <>
-      {/* Official Google Tag Manager loader (afterInteractive, non-blocking, loaded once on production) */}
+      {/* Official Google Tag Manager loader (lazyOnload so gtm.js never blocks FCP/LCP/TBT; dataLayer + Consent Mode v2 are queued upfront) */}
       {shouldLoadRemoteTags && useGtm && (
         <>
-          <Script id="kash-gtm-loader" strategy="afterInteractive">
+          <Script id="kash-gtm-loader" strategy="lazyOnload">
             {`
               (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
               new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -264,9 +264,9 @@ export function AnalyticsProvider({ config }: AnalyticsProviderProps) {
           <Script
             id="kash-ga4-src"
             src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`}
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
-          <Script id="kash-ga4-init" strategy="afterInteractive">
+          <Script id="kash-ga4-init" strategy="lazyOnload">
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}

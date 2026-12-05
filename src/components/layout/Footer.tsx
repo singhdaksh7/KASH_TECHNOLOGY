@@ -67,32 +67,32 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
               </h4>
               <ul className="space-y-2.5 text-sm text-[#4B5563]">
                 <li>
-                  <Link href="/website-development" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/website-development" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     Website Development
                   </Link>
                 </li>
                 <li>
-                  <Link href="/custom-software-development" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/custom-software-development" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     Custom Software &amp; ERP
                   </Link>
                 </li>
                 <li>
-                  <Link href="/mobile-app-development" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/mobile-app-development" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     Mobile App Development
                   </Link>
                 </li>
                 <li>
-                  <Link href="/branding" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/branding" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     Branding &amp; Design
                   </Link>
                 </li>
                 <li>
-                  <Link href="/content-creation" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/content-creation" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     Content &amp; Video
                   </Link>
                 </li>
                 <li>
-                  <Link href="/seo-services" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/seo-services" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     SEO &amp; Digital Marketing
                   </Link>
                 </li>
@@ -105,32 +105,32 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
               </h4>
               <ul className="space-y-2.5 text-sm text-[#4B5563]">
                 <li>
-                  <Link href="/portfolio" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/portfolio" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     Portfolio &amp; Case Studies
                   </Link>
                 </li>
                 <li>
-                  <Link href="/about" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/about" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     About Us
                   </Link>
                 </li>
                 <li>
-                  <Link href="/services" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/services" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     All Services
                   </Link>
                 </li>
                 <li>
-                  <Link href="/solutions" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/solutions" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     Industry Solutions
                   </Link>
                 </li>
                 <li>
-                  <Link href="/insights" className="hover:text-[#FF5A00] transition-colors">
+                  <Link href="/insights" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
                     Insights
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-[#FF5A00] transition-colors font-semibold text-[#0B0B0F]">
+                  <Link href="/contact" prefetch={false} className="hover:text-[#FF5A00] transition-colors font-semibold text-[#0B0B0F]">
                     Contact Us
                   </Link>
                 </li>
@@ -186,14 +186,14 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#4B5563]">
           <p>{config.copyright}</p>
           <div className="flex flex-wrap items-center gap-6">
-            <Link href="/privacy" className="hover:text-[#FF5A00] transition-colors">
+            <Link href="/privacy" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-[#FF5A00] transition-colors">
+            <Link href="/terms" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
               Terms of Service
             </Link>
             <CookiePreferencesButton />
-            <Link href="/sitemap.xml" className="hover:text-[#FF5A00] transition-colors">
+            <Link href="/sitemap.xml" prefetch={false} className="hover:text-[#FF5A00] transition-colors">
               Sitemap
             </Link>
           </div>

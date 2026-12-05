@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import { cms, getSettings } from "@/lib/cms";
@@ -5,7 +6,6 @@ import type { PageType } from "@/lib/cms/types";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { buildPageSchemas } from "@/lib/seo/schema";
 import { normalizePath } from "@/lib/seo/url";
-import { CmsPageRenderer } from "./CmsPageRenderer";
 import { JsonLd } from "./JsonLd";
 
 interface CmsRouteOptions<P> {
@@ -38,11 +38,11 @@ export function createCmsRoute<P extends object = object>({
   const slug = path === "/" ? "" : path.replace(/^\//, "");
   const normalizedPath = normalizePath(path);
 
-  async function load() {
+  const load = cache(async () => {
     const page = pageType === "home" ? await cms.getHomePage() : await cms.getPageBySlug(slug);
     // Only honour a CMS page of a compatible type (a "page" can't hijack a service route by accident).
     return page && page.status === "published" ? page : null;
-  }
+  });
 
   async function generateMetadata(): Promise<Metadata> {
     const [page, settings] = await Promise.all([load(), getSettings()]);
@@ -104,6 +104,7 @@ export function createCmsRoute<P extends object = object>({
         </>
       );
     }
+    const { CmsPageRenderer } = await import("./CmsPageRenderer");
     return (
       <>
         <JsonLd data={buildPageSchemas(page, normalizedPath, settings)} />

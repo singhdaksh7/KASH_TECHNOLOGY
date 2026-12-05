@@ -123,7 +123,7 @@ export function PortfolioPage({ projects: PROJECTS = APPROVED_PROJECTS }: { proj
                   key={p.slug || p.title}
                   className="group flex flex-col justify-between bg-[#13141B] rounded-3xl border border-white/10 overflow-hidden shadow-xl hover:border-[#FF5A00]/60 transition-all duration-300"
                 >
-                  <Link href={p.href} className="block relative aspect-video bg-[#07070B] overflow-hidden">
+                  <Link href={p.href} prefetch={false} className="block relative aspect-video bg-[#07070B] overflow-hidden">
                     <Image
                       src={p.image}
                       alt={p.coverAlt || `${p.title} — ${p.category}`}
@@ -143,7 +143,7 @@ export function PortfolioPage({ projects: PROJECTS = APPROVED_PROJECTS }: { proj
                       </div>
 
                       <h3 className="text-2xl font-bold text-white group-hover:text-[#FF8A3D] transition-colors">
-                        <Link href={p.href}>{p.title}</Link>
+                        <Link href={p.href} prefetch={false}>{p.title}</Link>
                       </h3>
 
                       <p className="text-xs font-mono text-stone-400">{p.category}</p>
@@ -171,6 +171,7 @@ export function PortfolioPage({ projects: PROJECTS = APPROVED_PROJECTS }: { proj
                     <div className="pt-4 border-t border-white/10 flex items-center justify-between">
                       <Link
                         href={p.href}
+                        prefetch={false}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF8A3D] group-hover:text-white transition-colors"
                       >
                         <span>Explore {p.title}</span>
@@ -205,7 +206,7 @@ export function PortfolioPage({ projects: PROJECTS = APPROVED_PROJECTS }: { proj
                 key={p.slug || p.title}
                 className="group flex flex-col justify-between bg-white rounded-3xl border border-[#E8E5E2] overflow-hidden shadow-xs hover:border-[#FF5A00]/50 hover:shadow-xl transition-all duration-300"
               >
-                <Link href={p.href} className="block relative aspect-video bg-[#0B0B0F] overflow-hidden">
+                <Link href={p.href} prefetch={false} className="block relative aspect-video bg-[#0B0B0F] overflow-hidden">
                   <Image
                     src={p.image}
                     alt={p.coverAlt || `${p.title} — ${p.category}`}
@@ -232,7 +233,7 @@ export function PortfolioPage({ projects: PROJECTS = APPROVED_PROJECTS }: { proj
                     </div>
 
                     <h2 className="text-2xl font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
-                      <Link href={p.href}>{p.title}</Link>
+                      <Link href={p.href} prefetch={false}>{p.title}</Link>
                     </h2>
 
                     <p className="text-sm text-[#4B5563] leading-relaxed">
@@ -258,6 +259,7 @@ export function PortfolioPage({ projects: PROJECTS = APPROVED_PROJECTS }: { proj
                   <div className="pt-4 border-t border-[#E8E5E2] flex items-center justify-between">
                     <Link
                       href={p.href}
+                      prefetch={false}
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF5A00] group-hover:underline"
                     >
                       <span>View Project Details</span>

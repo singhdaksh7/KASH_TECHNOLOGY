@@ -7,7 +7,7 @@ import {
 } from "./basic";
 import { ContactFormSection, FeaturedProjectSection, InsightsFeedSection, PortfolioGridSection, ServicesGridSection } from "./data";
 import type { SectionType } from "@/lib/cms/types";
-import { ServiceScrollShowcase } from "@/components/sections/ServiceScrollShowcase";
+import { LazyServiceScrollShowcase as ServiceScrollShowcase } from "./LazyServiceShowcase";
 import { AgencyPillars } from "@/components/sections/AgencyPillars";
 import { CustomEmbedSection } from "./embed";
 

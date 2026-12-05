@@ -9,8 +9,10 @@ export interface TechnologyStack3DProps {
   activeStage: number;
   stageProgress: number; // 0..1 within current stage
   overallProgress: number; // 0..1 across all 5 stages
+  progressRef?: React.MutableRefObject<{ stageProgress: number; overallProgress: number }>;
   prefersReducedMotion?: boolean;
   onWebGLFallback?: () => void;
+  onReady?: () => void;
 }
 
 interface PacketTrack {
@@ -961,17 +963,23 @@ export function TechnologyStack3D({
   activeStage,
   stageProgress,
   overallProgress,
+  progressRef,
   prefersReducedMotion = false,
   onWebGLFallback,
+  onReady,
 }: TechnologyStack3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef({ activeStage, stageProgress, overallProgress, prefersReducedMotion });
+  const progressRefHolder = useRef(progressRef);
+  const onReadyRef = useRef(onReady);
   const pointerRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     stateRef.current = { activeStage, stageProgress, overallProgress, prefersReducedMotion };
-  }, [activeStage, stageProgress, overallProgress, prefersReducedMotion]);
+    progressRefHolder.current = progressRef;
+    onReadyRef.current = onReady;
+  }, [activeStage, stageProgress, overallProgress, prefersReducedMotion, progressRef, onReady]);
 
   useEffect(() => {
     if (prefersReducedMotion || webglFailed) return;
@@ -981,15 +989,33 @@ export function TechnologyStack3D({
     let disposed = false;
     let rafId = 0;
     let isVisible = true;
+    let isTabVisible = typeof document === "undefined" ? true : !document.hidden;
     let cleanupFn: (() => void) | null = null;
+    let startLoopFn: (() => void) | null = null;
+    let stopLoopFn: (() => void) | null = null;
+
+    const syncLoop = () => {
+      if (isVisible && isTabVisible) {
+        startLoopFn?.();
+      } else {
+        stopLoopFn?.();
+      }
+    };
 
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
+        syncLoop();
       },
-      { threshold: 0.05 }
+      { threshold: 0.02 }
     );
     io.observe(container);
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     import("three")
       .then((THREE) => {
@@ -1009,7 +1035,7 @@ export function TechnologyStack3D({
         }
 
         const isMobile = window.innerWidth < 768;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.26;
         renderer.domElement.style.width = "100%";
@@ -1054,7 +1080,7 @@ export function TechnologyStack3D({
         scene.add(grid);
 
         // Ambient floating depth dust
-        const particleCount = isMobile ? 36 : 84;
+        const particleCount = isMobile ? 32 : 72;
         const pPositions = new Float32Array(particleCount * 3);
         for (let i = 0; i < particleCount; i++) {
           pPositions[i * 3] = (Math.random() - 0.5) * 12;
@@ -1069,18 +1095,44 @@ export function TechnologyStack3D({
         );
         scene.add(particles);
 
-        // Build all 5 distinct 3D scenes
-        const stages: StageController[] = [
-          buildStage01Engineering(THREE),
-          buildStage02Connected(THREE),
-          buildStage03Workflows(THREE),
-          buildStage04AI(THREE),
-          buildStage05Infrastructure(THREE),
+        // Lazy-build the 5 distinct 3D scenes on demand (stage 0 immediately, next stage on idle)
+        const stageBuilders = [
+          buildStage01Engineering,
+          buildStage02Connected,
+          buildStage03Workflows,
+          buildStage04AI,
+          buildStage05Infrastructure,
         ];
-        stages.forEach((s, idx) => {
-          s.group.visible = idx === 0;
-          scene.add(s.group);
-        });
+        const stages: Array<StageController | null> = [null, null, null, null, null];
+        let idleTimer: number | null = null;
+
+        const ensureStage = (idx: number): StageController => {
+          const clamped = Math.max(0, Math.min(stageBuilders.length - 1, idx));
+          const existing = stages[clamped];
+          if (existing) return existing;
+          const built = stageBuilders[clamped](THREE);
+          built.group.visible = clamped === stateRef.current.activeStage;
+          scene.add(built.group);
+          stages[clamped] = built;
+          return built;
+        };
+
+        const schedulePreload = (nextIdx: number) => {
+          if (disposed || nextIdx < 0 || nextIdx >= stageBuilders.length || stages[nextIdx]) return;
+          if (idleTimer !== null) {
+            window.clearTimeout(idleTimer);
+            idleTimer = null;
+          }
+          idleTimer = window.setTimeout(() => {
+            idleTimer = null;
+            if (!disposed && !stages[nextIdx]) {
+              ensureStage(nextIdx);
+            }
+          }, 180);
+        };
+
+        const initialStage = ensureStage(stateRef.current.activeStage);
+        schedulePreload(stateRef.current.activeStage + 1);
 
         const resize = () => {
           if (!container) return;
@@ -1096,34 +1148,58 @@ export function TechnologyStack3D({
         ro.observe(container);
 
         const clock = new THREE.Clock();
-        const visWeights = stages.map((_, i) => (i === stateRef.current.activeStage ? 1 : 0));
-        let smoothedProgress = stateRef.current.stageProgress;
-        let currentCamRadius = stages[0].cameraBase.radius;
-        let currentCamY = stages[0].cameraBase.y;
+        const visWeights = stageBuilders.map((_, i) => (i === stateRef.current.activeStage ? 1 : 0));
+        let smoothedProgress =
+          progressRefHolder.current?.current.stageProgress ?? stateRef.current.stageProgress;
+        let currentCamRadius = initialStage.cameraBase.radius;
+        let currentCamY = initialStage.cameraBase.y;
+        let lastPreparedStage = stateRef.current.activeStage;
+        let notifiedReady = false;
+
+        const stopLoop = () => {
+          if (rafId !== 0) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        };
 
         const animate = () => {
-          if (disposed) return;
+          if (disposed || !isVisible || !isTabVisible) {
+            rafId = 0;
+            return;
+          }
           rafId = requestAnimationFrame(animate);
-          if (!isVisible) return;
 
           const dt = Math.min(clock.getDelta(), 0.05);
           const elapsed = clock.elapsedTime;
-          const { activeStage: targetStage, stageProgress: targetProg } = stateRef.current;
+          const targetStage = stateRef.current.activeStage;
+          const targetProg =
+            progressRefHolder.current?.current.stageProgress ?? stateRef.current.stageProgress;
+
+          if (!stages[targetStage]) {
+            ensureStage(targetStage);
+          }
+          if (targetStage !== lastPreparedStage) {
+            lastPreparedStage = targetStage;
+            schedulePreload(targetStage + 1);
+          }
 
           smoothedProgress += (targetProg - smoothedProgress) * Math.min(1, dt * 8);
           pointerRef.current.x += (pointerRef.current.tx - pointerRef.current.x) * Math.min(1, dt * 6);
           pointerRef.current.y += (pointerRef.current.ty - pointerRef.current.y) * Math.min(1, dt * 6);
 
-          // Smooth cross-stage transitions (works naturally forward & backward)
-          stages.forEach((st, idx) => {
+          // Smooth cross-stage transitions for built stages
+          for (let idx = 0; idx < stages.length; idx++) {
+            const st = stages[idx];
+            if (!st) continue;
             const targetVis = idx === targetStage ? 1 : 0;
             visWeights[idx] += (targetVis - visWeights[idx]) * Math.min(1, dt * 7);
             const prog = idx === targetStage ? smoothedProgress : idx < targetStage ? 1 : 0;
             st.update(elapsed, prog, visWeights[idx]);
-          });
+          }
 
           // Smoothly interpolate camera framing per stage
-          const activeCfg = stages[targetStage]?.cameraBase || stages[0].cameraBase;
+          const activeCfg = (stages[targetStage] || initialStage).cameraBase;
           currentCamRadius += (activeCfg.radius - currentCamRadius) * Math.min(1, dt * 5);
           currentCamY += (activeCfg.y - currentCamY) * Math.min(1, dt * 5);
 
@@ -1140,24 +1216,56 @@ export function TechnologyStack3D({
           particles.rotation.y = elapsed * 0.032;
 
           renderer.render(scene, camera);
+
+          if (!notifiedReady) {
+            notifiedReady = true;
+            onReadyRef.current?.();
+          }
         };
-        animate();
+
+        const startLoop = () => {
+          if (disposed || rafId !== 0 || !isVisible || !isTabVisible) return;
+          clock.getDelta();
+          rafId = requestAnimationFrame(animate);
+        };
+
+        startLoopFn = startLoop;
+        stopLoopFn = stopLoop;
+        if (isVisible && isTabVisible) {
+          startLoop();
+        }
+
+        const disposeMaterial = (mat: THREE_TYPE.Material) => {
+          const m = mat as THREE_TYPE.MeshStandardMaterial;
+          m.map?.dispose();
+          m.emissiveMap?.dispose();
+          m.roughnessMap?.dispose();
+          m.metalnessMap?.dispose();
+          m.alphaMap?.dispose();
+          mat.dispose();
+        };
 
         cleanupFn = () => {
-          cancelAnimationFrame(rafId);
+          stopLoop();
+          if (idleTimer !== null) {
+            window.clearTimeout(idleTimer);
+            idleTimer = null;
+          }
           ro.disconnect();
           scene.traverse((obj) => {
-            if ((obj as THREE_TYPE.Mesh).geometry) {
-              (obj as THREE_TYPE.Mesh).geometry.dispose();
+            const mesh = obj as THREE_TYPE.Mesh;
+            if (mesh.geometry) {
+              mesh.geometry.dispose();
             }
-            const mat = (obj as THREE_TYPE.Mesh).material;
+            const mat = mesh.material;
             if (Array.isArray(mat)) {
-              mat.forEach((m) => m.dispose());
+              mat.forEach(disposeMaterial);
             } else if (mat) {
-              mat.dispose();
+              disposeMaterial(mat);
             }
           });
           renderer.dispose();
+          container.innerHTML = "";
         };
       })
       .catch(() => {
@@ -1169,7 +1277,10 @@ export function TechnologyStack3D({
 
     return () => {
       disposed = true;
+      startLoopFn = null;
+      stopLoopFn = null;
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       cleanupFn?.();
     };
   }, [prefersReducedMotion, webglFailed, onWebGLFallback]);
@@ -1191,7 +1302,7 @@ export function TechnologyStack3D({
     return (
       <div className="relative w-full h-full aspect-[1672/941] bg-[#07070B]">
         <Image
-          src={fallbackConfig.imageWebp || fallbackConfig.imagePng}
+          src={fallbackConfig.imageWebp}
           alt={fallbackConfig.title}
           fill
           className="object-cover"

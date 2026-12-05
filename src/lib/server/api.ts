@@ -1,8 +1,9 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { requirePermission } from "@/lib/rbac/permissions";
 import { fail } from "@/lib/server/http";
+import { CMS_CACHE_TAG } from "@/lib/cms/cache";
 
 type Session = NonNullable<Awaited<ReturnType<typeof requirePermission>>["session"]>;
 export interface AdminCtx<P> {
@@ -54,9 +55,10 @@ export async function body<T extends z.ZodType>(request: Request, schema: T): Pr
   return schema.parse(raw);
 }
 
-/** Refresh the public site after a content change (ISR pages, header/footer in the root layout, sitemap). */
+/** Refresh the public site after a content change (ISR pages, header/footer in the root layout, sitemap, CMS cache). */
 export function refreshPublicSite() {
   try {
+    revalidateTag(CMS_CACHE_TAG, "max");
     revalidatePath("/", "layout");
     revalidatePath("/sitemap.xml");
   } catch {

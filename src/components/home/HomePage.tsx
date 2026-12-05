@@ -8,6 +8,7 @@ import { SectionHeading, StudioButton } from "@/components/public-ui";
 import { ProjectStatusBadge } from "@/components/portfolio/ProjectStatusBadge";
 import type { Project } from "@/data/approved-projects";
 import { APPROVED_PROJECTS } from "@/data/approved-projects";
+import type { PublicShowcaseData } from "@/lib/cms/showcase";
 import { HeroTypewriter } from "./HeroTypewriter";
 import { ReviewTicker } from "./ReviewTicker";
 import { ClientLogoMarquee } from "./ClientLogoMarquee";
@@ -19,13 +20,14 @@ import { EngineeringInfrastructure } from "./EngineeringInfrastructure";
 
 interface HomePageProps {
   featuredProjects?: Project[];
+  initialShowcase?: PublicShowcaseData;
 }
 
 const DEFAULT_FEATURED: Project[] = APPROVED_PROJECTS.filter((p) => p.featuredOnHomepage)
   .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
   .slice(0, 6);
 
-export function HomePage({ featuredProjects }: HomePageProps) {
+export function HomePage({ featuredProjects, initialShowcase }: HomePageProps) {
   const projects = featuredProjects ?? DEFAULT_FEATURED;
 
   const PROCESS_STEPS = [
@@ -59,7 +61,7 @@ export function HomePage({ featuredProjects }: HomePageProps) {
   return (
     <div className="bg-[#FFF9F4] text-[#0B0B0F] pt-[73px]">
       {/* 1. CLIENT REVIEW TICKER */}
-      <ReviewTicker />
+      <ReviewTicker initialData={initialShowcase} />
 
       {/* 2. UNIFIED HERO & CLIENT LOGO OPENING (SHARED CONTINUOUS GRADIENT) */}
       <section className="relative pt-16 pb-6 lg:pt-24 lg:pb-8 overflow-hidden bg-[#FFF9F4]">
@@ -76,7 +78,7 @@ export function HomePage({ featuredProjects }: HomePageProps) {
           <HeroTypewriter />
         </Container>
 
-        <ClientLogoMarquee />
+        <ClientLogoMarquee initialData={initialShowcase} />
       </section>
 
       {/* 3. BUILD / CREATE / GROW CAPABILITIES */}
@@ -112,6 +114,7 @@ export function HomePage({ featuredProjects }: HomePageProps) {
                 <Link
                   key={project.slug || project.title}
                   href={project.href}
+                  prefetch={false}
                   className="group rounded-2xl bg-[#13141B] border border-white/10 overflow-hidden flex flex-col hover:border-[#FF5A00]/50 hover:-translate-y-1 transition-all duration-300 shadow-xl"
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-[#07070B]">
