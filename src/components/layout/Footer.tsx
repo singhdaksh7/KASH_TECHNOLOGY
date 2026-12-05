@@ -26,7 +26,10 @@ const isIconPlatform = (p: string): p is IconPlatform =>
 
 export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
   return (
-    <footer className="bg-[#FFF9F4] border-t border-[#E8E5E2] pt-16 pb-12 text-[#0B0B0F]">
+    <footer
+      id="site-footer"
+      className="bg-[#FFF9F4] border-t border-[#E8E5E2] pt-16 pb-16 text-[#0B0B0F]"
+    >
       <Container>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-[#E8E5E2]">
           {/* Brand & Mission Statement (4 cols) */}
@@ -173,6 +176,7 @@ export function Footer({ config = FALLBACK_FOOTER }: FooterProps) {
             <div className="pt-2">
               <Link
                 href="/contact"
+                prefetch={false}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B0B0F] text-white text-xs font-bold hover:bg-black transition-all shadow-sm"
               >
                 <span>Start a Project</span>

@@ -49,6 +49,19 @@ export function CookieConsentBanner() {
     return () => window.removeEventListener(OPEN_CONSENT_EVENT, handleOpenPreferences);
   }, []);
 
+  // Expose banner visibility state for mobile floating controls without extra JS subscriptions
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (hydrated && showBanner && !showModal) {
+      document.documentElement.dataset.cookieBanner = "open";
+    } else {
+      delete document.documentElement.dataset.cookieBanner;
+    }
+    return () => {
+      delete document.documentElement.dataset.cookieBanner;
+    };
+  }, [hydrated, showBanner, showModal]);
+
   if (!hydrated) return null;
 
   const commit = (next: Pick<CookieConsentPreferences, "analytics" | "marketing" | "adPersonalization">) => {
