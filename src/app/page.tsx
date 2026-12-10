@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 import { HomePage } from "@/components/home/HomePage";
-import { getFeaturedHomepageProjects } from "@/lib/cms";
+import { getPortfolioProjects } from "@/lib/cms";
 import { getPublicShowcaseData } from "@/lib/cms/showcase";
 import { toPortfolioCard } from "@/lib/cms/portfolio-cards";
 
@@ -32,7 +32,7 @@ const baseMetadata: Metadata = {
 
 async function HomePageWithCmsPortfolio() {
   const [featured, initialShowcase] = await Promise.all([
-    getFeaturedHomepageProjects(6),
+    getPortfolioProjects(),
     getPublicShowcaseData(),
   ]);
   return (
