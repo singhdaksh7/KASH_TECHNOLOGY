@@ -39,7 +39,7 @@ export function InteractiveIndustrySolutions() {
                 onFocus={() => setActive(i)}
                 className={`group relative overflow-hidden bg-[#0B0B0F] text-[#FFF9F4] transition-[flex-grow] duration-500 ease-out lg:min-w-[5.5rem] ${open ? "lg:flex-[5]" : "lg:flex-[1]"} flex-1`}
               >
-                <Image src={ind.image} alt={ind.alt} fill sizes="(min-width:1024px) 45vw, 100vw" className={`object-cover transition-opacity duration-500 ${open ? "opacity-60" : "opacity-35"} lg:group-hover:opacity-60`} />
+                <Image src={ind.image} alt={ind.alt} fill sizes="(min-width:1024px) 45vw, 100vw" className={`object-cover transition-opacity duration-500 opacity-30 ${open ? "lg:opacity-60" : "lg:opacity-35"} lg:group-hover:opacity-60`} />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0B0B0F] via-[#0B0B0F]/40 to-transparent" />
                 <Link href={ind.link} prefetch={false} className="relative z-10 flex h-full min-h-[15rem] flex-col justify-end p-6 sm:p-8 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF8A3D]">
                   <span className={`v6-display text-3xl sm:text-4xl ${open ? "" : "lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-2xl lg:self-start"}`}>{ind.name}</span>
