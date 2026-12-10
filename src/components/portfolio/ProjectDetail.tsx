@@ -172,7 +172,7 @@ export function ProjectDetail({
                   <SafeImage
                     src={safeImageSrc(shot.url)}
                     alt={shot.alt || `${project.title} desktop view ${i + 1}`}
-                    wrapperClassName="aspect-video w-full overflow-hidden bg-white ring-1 ring-[#0B0B0F]/10 shadow-[0_30px_60px_-35px_rgba(11,11,15,0.4)]"
+                    wrapperClassName="aspect-[16/10] w-full overflow-hidden bg-white ring-1 ring-[#0B0B0F]/10 shadow-[0_30px_60px_-35px_rgba(11,11,15,0.4)]"
                   />
                   {shot.caption && <figcaption className="mt-3 max-w-xl text-sm leading-relaxed text-[#4B5563]">{shot.caption}</figcaption>}
                 </figure>
@@ -190,7 +190,7 @@ export function ProjectDetail({
                   <SafeImage
                     src={safeImageSrc(shot.url)}
                     alt={shot.alt || `${project.title} mobile view ${i + 1}`}
-                    wrapperClassName="aspect-[9/16] w-full overflow-hidden rounded-[1.4rem] bg-white ring-1 ring-[#0B0B0F]/15 shadow-[0_30px_60px_-35px_rgba(11,11,15,0.45)]"
+                    wrapperClassName="aspect-[473/1024] w-full overflow-hidden bg-white ring-1 ring-[#0B0B0F]/15 shadow-[0_30px_60px_-35px_rgba(11,11,15,0.45)]"
                   />
                   {shot.caption && <figcaption className="mt-3 text-sm leading-relaxed text-[#4B5563]">{shot.caption}</figcaption>}
                 </figure>
@@ -246,8 +246,8 @@ export function ProjectDetail({
               {related.map((r) => (
                 <li key={r.slug}>
                   <Link href={r.href} prefetch={false} className="group block">
-                    <div className="relative aspect-[16/10] overflow-hidden bg-[#0B0B0F]">
-                      <Image src={r.image} alt="" fill sizes="(min-width:768px) 30vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                    <div className="relative aspect-[16/9] overflow-hidden bg-[#0B0B0F]">
+                      <Image src={r.image} alt="" fill sizes="(min-width:768px) 30vw, 100vw" className="object-contain" />
                     </div>
                     <p className="mt-3 text-sm text-[#4B5563]">{r.category} · {r.statusLabel}</p>
                     <h3 className="v6-display text-2xl group-hover:text-[#FF5A00] transition-colors">{r.title}</h3>

@@ -113,8 +113,8 @@ export function HeroDiagonal({
 
           {image && (
             <div className="lg:col-span-5">
-              <div className={`relative aspect-[4/3] overflow-hidden ${id?.tone === "ink" ? "ring-1 ring-white/15" : "ring-1 ring-[#0B0B0F]/10"} shadow-[0_30px_70px_-30px_rgba(11,11,15,0.5)]`}>
-                <Image src={image} alt={alt} fill sizes="(max-width:1024px) 100vw, 40vw" className="object-cover" priority />
+              <div className={`relative aspect-[16/9] overflow-hidden ${id?.tone === "ink" ? "ring-1 ring-white/15" : "ring-1 ring-[#0B0B0F]/10"} shadow-[0_30px_70px_-30px_rgba(11,11,15,0.5)]`}>
+                <Image src={image} alt={alt} fill sizes="(max-width:1024px) 100vw, 40vw" className="object-contain" priority />
               </div>
             </div>
           )}

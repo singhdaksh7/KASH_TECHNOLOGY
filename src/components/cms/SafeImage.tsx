@@ -30,7 +30,7 @@ export function SafeImage({ src, alt, className, wrapperClassName, priority, siz
           priority={priority}
           unoptimized={remote}
           onError={() => setFailed(true)}
-          className={cn("object-cover", className)}
+          className={cn("object-contain", className)}
         />
       ) : (
         <div

@@ -70,14 +70,14 @@ export function ServicesIndex() {
       {/* Preview panel: desktop only, images are mounted the first time a service is hovered */}
       <div className="hidden lg:block lg:col-span-5">
         <div className="sticky top-28">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-[#0B0B0F]">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-sm bg-[#0B0B0F]">
             {SERVICES.map((s, i) => {
               const shown = active === i;
               return (
                 <div key={s.href} className={`absolute inset-0 transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"}`} aria-hidden={!shown}>
                   {s.image ? (
                     seen.has(i) && (
-                      <Image src={s.image} alt={s.imageAlt ?? ""} fill sizes="(min-width:1024px) 40vw, 0px" className="object-cover" />
+                      <Image src={s.image} alt={s.imageAlt ?? ""} fill sizes="(min-width:1024px) 40vw, 0px" className="object-contain" />
                     )
                   ) : (
                     <div className="flex h-full items-end bg-gradient-to-br from-[#FF5A00] to-[#FF8A3D] p-8">

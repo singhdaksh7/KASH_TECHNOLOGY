@@ -42,13 +42,13 @@ export function WorkEditorial({ projects }: { projects: Project[] }) {
                   className={`group relative block overflow-hidden bg-[#0B0B0F] lg:col-span-8 ${flip ? "lg:order-2" : ""} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF5A00]`}
                   aria-label={`${p.title}: ${p.category}`}
                 >
-                  <div className="v6-unveil relative aspect-[16/10]">
+                  <div className="v6-unveil relative aspect-[16/9]">
                     <Image
                       src={p.image}
                       alt={p.coverAlt || `${p.title}, ${p.category}`}
                       fill
                       sizes="(min-width:1024px) 62vw, 100vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                      className="object-contain"
                       priority={false}
                     />
                   </div>

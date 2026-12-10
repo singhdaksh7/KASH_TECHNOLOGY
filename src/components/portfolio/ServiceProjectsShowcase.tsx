@@ -40,8 +40,8 @@ export async function ServiceProjectsShowcase({
         </div>
         <div className="grid lg:grid-cols-12 gap-x-8 gap-y-10">
           <Link href={lead.href} prefetch={false} className="group lg:col-span-7 block">
-            <div className="relative aspect-[16/10] overflow-hidden bg-black">
-              <Image src={lead.image} alt={lead.coverAlt || lead.title} fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+            <div className="relative aspect-[16/9] overflow-hidden bg-[#0B0B0F]">
+              <Image src={lead.image} alt={lead.coverAlt || lead.title} fill sizes="(min-width:1024px) 58vw, 100vw" className="object-contain" />
             </div>
             <p className="mt-4 text-sm text-[#FFF9F4]/60">{lead.category} · {STATUS_LABEL[lead.statusType]}</p>
             <h3 className="v6-display mt-1 text-3xl sm:text-4xl group-hover:text-[#FF8A3D] transition-colors">{lead.title}</h3>
@@ -49,8 +49,8 @@ export async function ServiceProjectsShowcase({
           <div className="lg:col-span-5 flex flex-col gap-8">
             {rest.map((p) => (
               <Link key={p.slug ?? p.title} href={p.href} prefetch={false} className="group grid grid-cols-5 gap-x-5 items-center">
-                <div className="relative col-span-2 aspect-[4/3] overflow-hidden bg-black">
-                  <Image src={p.image} alt={p.coverAlt || p.title} fill sizes="(min-width:1024px) 14vw, 40vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+                <div className="relative col-span-2 aspect-[16/9] overflow-hidden bg-[#0B0B0F]">
+                  <Image src={p.image} alt={p.coverAlt || p.title} fill sizes="(min-width:1024px) 14vw, 40vw" className="object-contain" />
                 </div>
                 <div className="col-span-3">
                   <p className="text-sm text-[#FFF9F4]/60">{STATUS_LABEL[p.statusType]}</p>

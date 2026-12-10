@@ -29,7 +29,7 @@ export function InteractiveIndustrySolutions() {
         </div>
 
         {/* Desktop: a row of panels where the chosen one opens. Mobile: stacked bands, all readable. */}
-        <ul className="flex flex-col gap-3 lg:flex-row lg:h-[30rem]">
+        <ul className="flex flex-col gap-3 lg:flex-row lg:h-[36rem]">
           {INDUSTRIES.map((ind, i) => {
             const open = active === i;
             return (
@@ -37,11 +37,13 @@ export function InteractiveIndustrySolutions() {
                 key={ind.id}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
-                className={`group relative overflow-hidden bg-[#0B0B0F] text-[#FFF9F4] transition-[flex-grow] duration-500 ease-out lg:min-w-[5.5rem] ${open ? "lg:flex-[5]" : "lg:flex-[1]"} flex-1`}
+                className={`group relative flex flex-col overflow-hidden bg-[#0B0B0F] text-[#FFF9F4] transition-[flex-grow] duration-500 ease-out lg:min-w-[5.5rem] ${open ? "lg:flex-[5]" : "lg:flex-[1]"} flex-1`}
               >
-                <Image src={ind.image} alt={ind.alt} fill sizes="(min-width:1024px) 45vw, 100vw" className={`object-cover transition-opacity duration-500 opacity-30 ${open ? "lg:opacity-60" : "lg:opacity-35"} lg:group-hover:opacity-60`} />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0B0B0F] via-[#0B0B0F]/40 to-transparent" />
-                <Link href={ind.link} prefetch={false} className="relative z-10 flex h-full min-h-[15rem] flex-col justify-end p-6 sm:p-8 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF8A3D]">
+                {/* The complete cover sits above the text, so nothing is cropped or covered. */}
+                <div className="relative aspect-[16/9] w-full shrink-0 bg-[#0B0B0F]">
+                  <Image src={ind.image} alt={ind.alt} fill sizes="(min-width:1024px) 45vw, 100vw" className={`object-contain transition-opacity duration-500 ${open ? "lg:opacity-100" : "lg:opacity-50"} lg:group-hover:opacity-100`} />
+                </div>
+                <Link href={ind.link} prefetch={false} className="relative z-10 flex min-h-[11rem] flex-1 flex-col justify-end p-6 sm:p-8 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF8A3D]">
                   <span className={`v6-display text-3xl sm:text-4xl ${open ? "" : "lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-2xl lg:self-start"}`}>{ind.name}</span>
                   <span className={`${open ? "lg:block" : "lg:hidden"} mt-4 max-w-md text-base leading-relaxed text-[#FFF9F4]/85`}>{ind.line}</span>
                   <span className={`${open ? "lg:block" : "lg:hidden"} mt-3 text-sm text-[#FF8A3D]`}>{ind.example}</span>

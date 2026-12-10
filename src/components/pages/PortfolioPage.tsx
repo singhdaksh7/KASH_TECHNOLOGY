@@ -90,13 +90,13 @@ function Card({ p, span, big }: { p: Project; span: string; big?: boolean }) {
   return (
     <article className={span}>
       <Link href={p.href} prefetch={false} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF5A00]">
-        <div className="relative aspect-[16/10] overflow-hidden bg-[#0B0B0F]">
+        <div className="relative aspect-[16/9] overflow-hidden bg-[#0B0B0F]">
           <Image
             src={p.image}
             alt={p.coverAlt || `${p.title}, ${p.category}`}
             fill
             sizes={big ? "(min-width:1024px) 90vw, 100vw" : "(min-width:1024px) 55vw, 100vw"}
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            className="object-contain"
             priority={big}
           />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 translate-y-full bg-[#0B0B0F]/90 p-5 text-sm leading-relaxed text-[#FFF9F4] transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0 hidden lg:block">
