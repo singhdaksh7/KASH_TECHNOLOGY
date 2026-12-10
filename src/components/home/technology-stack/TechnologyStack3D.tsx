@@ -11,6 +11,8 @@ export interface TechnologyStack3DProps {
   overallProgress: number; // 0..1 across all 5 stages
   progressRef?: React.MutableRefObject<{ stageProgress: number; overallProgress: number }>;
   prefersReducedMotion?: boolean;
+  /** Fraction of the canvas width the scene centre is pushed to the right (text sits on the left). */
+  shiftFraction?: number;
   onWebGLFallback?: () => void;
   onReady?: () => void;
 }
@@ -40,15 +42,15 @@ function createUICanvasTexture(
   if (!ctx) return new THREE.CanvasTexture(canvas);
 
   const bg = ctx.createLinearGradient(0, 0, 512, 320);
-  bg.addColorStop(0, "#171c2b");
-  bg.addColorStop(1, "#0b0e17");
+  bg.addColorStop(0, "#1b1b21");
+  bg.addColorStop(1, "#0f0f13");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 512, 320);
 
   // Header chrome
-  ctx.fillStyle = "#22293e";
+  ctx.fillStyle = "#2a2a30";
   ctx.fillRect(0, 0, 512, 36);
-  const dots = ["#ef4444", "#f59e0b", "#10b981"];
+  const dots = ["#6b6b74", "#6b6b74", "#FFB677"];
   dots.forEach((c, i) => {
     ctx.fillStyle = c;
     ctx.beginPath();
@@ -57,24 +59,24 @@ function createUICanvasTexture(
   });
 
   if (variant === "browser") {
-    ctx.fillStyle = "#2f3852";
+    ctx.fillStyle = "#3a3a44";
     ctx.fillRect(82, 10, 210, 16);
-    ctx.fillStyle = "#161b29";
+    ctx.fillStyle = "#1b1b21";
     ctx.fillRect(0, 36, 94, 284);
     for (let i = 0; i < 6; i++) {
-      ctx.fillStyle = i === 1 ? "#FF5A00" : "#334155";
+      ctx.fillStyle = i === 1 ? "#FF5A00" : "#44444d";
       ctx.fillRect(14, 56 + i * 32, 66, 14);
     }
-    const cardColors = ["#FF5A00", "#38bdf8", "#10b981"];
+    const cardColors = ["#FF5A00", "#FFE7D2", "#FFB677"];
     for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = "#1e2538";
+      ctx.fillStyle = "#23232a";
       ctx.fillRect(112 + i * 128, 54, 114, 68);
       ctx.fillStyle = cardColors[i];
       ctx.fillRect(122 + i * 128, 66, 44, 8);
       ctx.fillStyle = "#f1f5f9";
       ctx.fillRect(122 + i * 128, 86, 72, 16);
     }
-    ctx.fillStyle = "#181e2e";
+    ctx.fillStyle = "#1d1d23";
     ctx.fillRect(112, 138, 370, 158);
     for (let i = 0; i < 10; i++) {
       const h = 32 + ((i * 23) % 74);
@@ -91,20 +93,20 @@ function createUICanvasTexture(
   } else if (variant === "code") {
     const widths = [180, 280, 220, 320, 150, 260, 300, 190, 240, 160];
     widths.forEach((w, i) => {
-      ctx.fillStyle = "#475569";
+      ctx.fillStyle = "#5a5a64";
       ctx.fillRect(18, 56 + i * 24, 22, 10);
-      ctx.fillStyle = i % 3 === 0 ? "#FF8A3D" : i % 2 === 0 ? "#38bdf8" : "#e2e8f0";
+      ctx.fillStyle = i % 3 === 0 ? "#FF8A3D" : i % 2 === 0 ? "#FFE7D2" : "#ece7e1";
       ctx.fillRect(54 + (i % 3) * 18, 56 + i * 24, w, 10);
     });
   } else {
     const meta: Record<string, { label: string; accent: string; sub: string }> = {
       erp: { label: "ERP LEDGER", accent: "#FF5A00", sub: "Inventory & Billing" },
-      crm: { label: "CLIENT CRM", accent: "#38bdf8", sub: "Leads & Follow-ups" },
-      web: { label: "WEB PORTAL", accent: "#10b981", sub: "Customer Storefront" },
-      app: { label: "MOBILE APP", accent: "#a855f7", sub: "Field & Staff Sync" },
+      crm: { label: "CLIENT CRM", accent: "#FFE7D2", sub: "Leads & Follow-ups" },
+      web: { label: "WEB PORTAL", accent: "#FFB677", sub: "Customer Storefront" },
+      app: { label: "MOBILE APP", accent: "#FFE7D2", sub: "Field & Staff Sync" },
       approval: { label: "APPROVALS", accent: "#FF5A00", sub: "Role Review Step" },
-      billing: { label: "INVOICING", accent: "#38bdf8", sub: "Automated Ledger" },
-      reports: { label: "REPORTING", accent: "#10b981", sub: "Daily Summary" },
+      billing: { label: "INVOICING", accent: "#FFE7D2", sub: "Automated Ledger" },
+      reports: { label: "REPORTING", accent: "#FFB677", sub: "Daily Summary" },
     };
     const m = meta[variant] || { label: "MODULE", accent: "#FF5A00", sub: "Connected" };
 
@@ -112,17 +114,17 @@ function createUICanvasTexture(
     ctx.font = "bold 36px system-ui, -apple-system, sans-serif";
     ctx.fillText(m.label, 32, 104);
 
-    ctx.fillStyle = "#cbd5e1";
+    ctx.fillStyle = "#cfc9c2";
     ctx.font = "500 22px system-ui, -apple-system, sans-serif";
     ctx.fillText(m.sub, 32, 140);
 
     // Visual status bars
     for (let r = 0; r < 3; r++) {
-      ctx.fillStyle = "#1f273b";
+      ctx.fillStyle = "#25252c";
       ctx.fillRect(32, 168 + r * 44, 448, 30);
-      ctx.fillStyle = r === 0 ? m.accent : "#334155";
+      ctx.fillStyle = r === 0 ? m.accent : "#44444d";
       ctx.fillRect(32, 168 + r * 44, 140 + r * 85, 30);
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = "#faf6f1";
       ctx.beginPath();
       ctx.arc(458, 183 + r * 44, 6, 0, Math.PI * 2);
       ctx.fill();
@@ -189,19 +191,19 @@ function createGearGeometry(
 function makeMaterials(THREE: typeof THREE_TYPE) {
   return {
     chassis: new THREE.MeshStandardMaterial({
-      color: 0x252b3b,
+      color: 0x2b2b33,
       metalness: 0.68,
       roughness: 0.28,
     }),
     trim: new THREE.MeshStandardMaterial({
-      color: 0x3b445e,
+      color: 0x4a4a55,
       metalness: 0.78,
       roughness: 0.22,
     }),
     plinth: new THREE.MeshStandardMaterial({
-      color: 0x151924,
-      metalness: 0.6,
-      roughness: 0.36,
+      color: 0x141418,
+      metalness: 0.35,
+      roughness: 0.62,
     }),
     orangeGlow: new THREE.MeshStandardMaterial({
       color: 0xff5a00,
@@ -217,20 +219,20 @@ function makeMaterials(THREE: typeof THREE_TYPE) {
       roughness: 0.2,
     }),
     cyanGlow: new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x38bdf8,
+      color: 0xfff1e4,
+      emissive: 0xfff1e4,
       emissiveIntensity: 1.5,
       roughness: 0.2,
     }),
     emeraldGlow: new THREE.MeshStandardMaterial({
-      color: 0x10b981,
-      emissive: 0x10b981,
+      color: 0xffb677,
+      emissive: 0xffb677,
       emissiveIntensity: 1.5,
       roughness: 0.2,
     }),
     purpleGlow: new THREE.MeshStandardMaterial({
-      color: 0xa855f7,
-      emissive: 0xa855f7,
+      color: 0xffe7d2,
+      emissive: 0xffe7d2,
       emissiveIntensity: 1.4,
       roughness: 0.2,
     }),
@@ -242,8 +244,8 @@ function makeMaterials(THREE: typeof THREE_TYPE) {
       opacity: 0.55,
     }),
     tubeCyan: new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x0ea5e9,
+      color: 0xfff1e4,
+      emissive: 0xffd9bd,
       emissiveIntensity: 0.6,
       transparent: true,
       opacity: 0.5,
@@ -671,7 +673,7 @@ function buildStage04AI(THREE: typeof THREE_TYPE): StageController {
   const coreSolid = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.92, 1),
     new THREE.MeshStandardMaterial({
-      color: 0x1a1f30,
+      color: 0x1c1c22,
       metalness: 0.82,
       roughness: 0.2,
       flatShading: true,
@@ -861,8 +863,8 @@ function buildStage05Infrastructure(THREE: typeof THREE_TYPE): StageController {
   // Expanding Cloud Infrastructure Canopy (Top Center)
   const cloudGroup = new THREE.Group();
   const cloudMat = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    emissive: 0x0284c7,
+    color: 0xfff1e4,
+    emissive: 0xffc79a,
     emissiveIntensity: 0.45,
     roughness: 0.25,
     metalness: 0.3,
@@ -898,8 +900,8 @@ function buildStage05Infrastructure(THREE: typeof THREE_TYPE): StageController {
   const shieldInner = new THREE.Mesh(
     new THREE.IcosahedronGeometry(2.58, 1),
     new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
-      emissive: 0x0ea5e9,
+      color: 0xfff1e4,
+      emissive: 0xffd9bd,
       emissiveIntensity: 0.35,
       transparent: true,
       opacity: 0.08,
@@ -965,21 +967,22 @@ export function TechnologyStack3D({
   overallProgress,
   progressRef,
   prefersReducedMotion = false,
+  shiftFraction = 0,
   onWebGLFallback,
   onReady,
 }: TechnologyStack3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef({ activeStage, stageProgress, overallProgress, prefersReducedMotion });
+  const stateRef = useRef({ activeStage, stageProgress, overallProgress, prefersReducedMotion, shiftFraction });
   const progressRefHolder = useRef(progressRef);
   const onReadyRef = useRef(onReady);
   const pointerRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
-    stateRef.current = { activeStage, stageProgress, overallProgress, prefersReducedMotion };
+    stateRef.current = { activeStage, stageProgress, overallProgress, prefersReducedMotion, shiftFraction };
     progressRefHolder.current = progressRef;
     onReadyRef.current = onReady;
-  }, [activeStage, stageProgress, overallProgress, prefersReducedMotion, progressRef, onReady]);
+  }, [activeStage, stageProgress, overallProgress, prefersReducedMotion, shiftFraction, progressRef, onReady]);
 
   useEffect(() => {
     if (prefersReducedMotion || webglFailed) return;
@@ -1045,19 +1048,19 @@ export function TechnologyStack3D({
         container.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x07070b, 0.036);
+        scene.fog = new THREE.FogExp2(0x0b0b0f, 0.03);
 
         const camera = new THREE.PerspectiveCamera(40, 1672 / 941, 0.1, 60);
         camera.position.set(0.4, 2.2, 8.0);
 
         // Rich Studio Lighting
-        scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x161a29, 1.15));
+        scene.add(new THREE.HemisphereLight(0xf5f1ec, 0x17171c, 1.15));
 
         const keyLight = new THREE.DirectionalLight(0xfff4e8, 2.35);
         keyLight.position.set(5, 8, 6);
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.0);
+        const rimLight = new THREE.DirectionalLight(0xe9e4dd, 1.0);
         rimLight.position.set(-5, 4, -5);
         scene.add(rimLight);
 
@@ -1065,12 +1068,12 @@ export function TechnologyStack3D({
         orangeLight.position.set(-3.5, 2.4, 3.2);
         scene.add(orangeLight);
 
-        const coolLight = new THREE.PointLight(0x38bdf8, 16, 20, 1.4);
+        const coolLight = new THREE.PointLight(0xfff1e4, 16, 20, 1.4);
         coolLight.position.set(4.0, 1.8, -2.5);
         scene.add(coolLight);
 
         // Perspective grid floor
-        const grid = new THREE.GridHelper(20, 26, 0xff5a00, 0x22293e);
+        const grid = new THREE.GridHelper(20, 26, 0xff5a00, 0x2a2a30);
         grid.position.y = -1.78;
         const gridMats = Array.isArray(grid.material) ? grid.material : [grid.material];
         gridMats.forEach((m) => {
@@ -1134,12 +1137,22 @@ export function TechnologyStack3D({
         const initialStage = ensureStage(stateRef.current.activeStage);
         schedulePreload(stateRef.current.activeStage + 1);
 
+        const sizeRef = { w: 1, h: 1 };
+        // Push the scene to the right of the text column without changing perspective.
+        const applyView = () => {
+          const shift = sizeRef.w / sizeRef.h > 1.35 ? stateRef.current.shiftFraction : 0;
+          if (shift > 0) camera.setViewOffset(sizeRef.w, sizeRef.h, -sizeRef.w * shift, 0, sizeRef.w, sizeRef.h);
+          else camera.clearViewOffset();
+          camera.updateProjectionMatrix();
+        };
         const resize = () => {
           if (!container) return;
           const w = Math.max(container.clientWidth, 1);
           const h = Math.max(container.clientHeight, 1);
           camera.aspect = w / h;
-          camera.updateProjectionMatrix();
+          sizeRef.w = w;
+          sizeRef.h = h;
+          applyView();
           renderer.setSize(w, h, false);
         };
         resize();
@@ -1154,6 +1167,11 @@ export function TechnologyStack3D({
         let currentCamRadius = initialStage.cameraBase.radius;
         let currentCamY = initialStage.cameraBase.y;
         let lastPreparedStage = stateRef.current.activeStage;
+        const summaryW = [0, 0, 0, 0];
+        let currentCamAngle = initialStage.cameraBase.startAngle;
+        let frameCount = 0;
+        let frameAccum = 0;
+        let dprNow = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
         let notifiedReady = false;
 
         const stopLoop = () => {
@@ -1179,6 +1197,9 @@ export function TechnologyStack3D({
           if (!stages[targetStage]) {
             ensureStage(targetStage);
           }
+          if (targetStage === stages.length - 1) {
+            for (let b = 0; b < stages.length - 1; b++) if (!stages[b]) ensureStage(b);
+          }
           if (targetStage !== lastPreparedStage) {
             lastPreparedStage = targetStage;
             schedulePreload(targetStage + 1);
@@ -1198,18 +1219,54 @@ export function TechnologyStack3D({
             st.update(elapsed, prog, visWeights[idx]);
           }
 
-          // Smoothly interpolate camera framing per stage
-          const activeCfg = (stages[targetStage] || initialStage).cameraBase;
-          currentCamRadius += (activeCfg.radius - currentCamRadius) * Math.min(1, dt * 5);
-          currentCamY += (activeCfg.y - currentCamY) * Math.min(1, dt * 5);
+          // Journey summary: when the last stage is reached the earlier scenes come back as
+          // small models around the finished infrastructure.
+          const summary = targetStage === stages.length - 1;
+          for (let idx = 0; idx < stages.length - 1; idx++) {
+            const st = stages[idx];
+            if (!st) continue;
+            summaryW[idx] += ((summary ? 1 : 0) - summaryW[idx]) * Math.min(1, dt * 3.2);
+            const k = summaryW[idx];
+            if (k > 0.01) {
+              const a = (idx / 3) * Math.PI * 1.0 + Math.PI * 1.0;
+              st.group.visible = true;
+              st.group.scale.setScalar(0.34 + (1 - k) * 0.66 * Math.max(visWeights[idx], 0.001));
+              st.group.position.set(Math.cos(a) * 3.9 * k, 0.15 * k + Math.sin(elapsed * 0.9 + idx) * 0.05 * k, Math.sin(a) * 2.0 * k);
+              st.group.rotation.y = elapsed * 0.35 * k;
+            } else {
+              st.group.position.set(0, 0, 0);
+              st.group.rotation.y = 0;
+            }
+          }
 
-          const orbitAngle =
-            activeCfg.startAngle + smoothedProgress * activeCfg.sweep + pointerRef.current.x * 0.24;
+          // One continuous camera path across all stages; framing eases between stages.
+          const activeCfg = (stages[targetStage] || initialStage).cameraBase;
+          const aspect = sizeRef.w / sizeRef.h;
+          const fit = aspect > 1.35 ? 1.38 : Math.min(2, Math.max(1.05, 1.3 / aspect));
+          const wantRadius = (activeCfg.radius + (summary ? 4.2 : 0)) * fit;
+          currentCamRadius += (wantRadius - currentCamRadius) * Math.min(1, dt * 3);
+          currentCamY += (activeCfg.y * (0.7 + 0.3 * fit) + (summary ? 1.6 : 0) - currentCamY) * Math.min(1, dt * 3);
+          const wantAngle = activeCfg.startAngle + smoothedProgress * activeCfg.sweep + pointerRef.current.x * 0.24;
+          currentCamAngle += (wantAngle - currentCamAngle) * Math.min(1, dt * 3.4);
+
           const r = currentCamRadius - smoothedProgress * 0.65;
-          camera.position.x = Math.sin(orbitAngle) * r;
-          camera.position.z = Math.cos(orbitAngle) * r;
+          camera.position.x = Math.sin(currentCamAngle) * r;
+          camera.position.z = Math.cos(currentCamAngle) * r;
           camera.position.y = currentCamY - smoothedProgress * 0.28 + pointerRef.current.y * 0.35;
           camera.lookAt(0, 0.05, 0);
+
+          // Adaptive resolution: drop the pixel ratio if frames stay slow.
+          frameCount++;
+          frameAccum += dt;
+          if (frameCount === 45) {
+            if (frameAccum / frameCount > 0.03 && dprNow > 1) {
+              dprNow = Math.max(1, dprNow - 0.25);
+              renderer.setPixelRatio(dprNow);
+              renderer.setSize(sizeRef.w, sizeRef.h, false);
+            }
+            frameCount = 0;
+            frameAccum = 0;
+          }
 
           orangeLight.position.x = -3.2 + Math.sin(elapsed * 0.7) * 1.4;
           coolLight.position.z = -2.2 + Math.cos(elapsed * 0.6) * 1.4;
@@ -1300,12 +1357,12 @@ export function TechnologyStack3D({
   if (prefersReducedMotion || webglFailed) {
     const fallbackConfig = ARCHITECTURE_CONFIGS[activeStage] || ARCHITECTURE_CONFIGS[0];
     return (
-      <div className="relative w-full h-full aspect-[1672/941] bg-[#07070B]">
+      <div className="relative w-full h-full bg-[#0B0B0F]">
         <Image
           src={fallbackConfig.imageWebp}
           alt={fallbackConfig.title}
           fill
-          className="object-cover"
+          className="object-contain"
           sizes="(max-width: 1024px) 100vw, 50vw"
         />
       </div>
@@ -1317,17 +1374,10 @@ export function TechnologyStack3D({
       ref={hostRef}
       onMouseMove={handlePointerMove}
       onMouseLeave={handlePointerLeave}
-      className="relative w-full h-full aspect-[1672/941] bg-[#07070B] overflow-hidden select-none"
+      className="absolute inset-0 overflow-hidden select-none"
       role="img"
       aria-label={`Interactive 3D architectural visualization for stage ${activeStage + 1}`}
     >
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 50%, transparent 58%, rgba(7, 7, 11, 0.48) 100%)",
-        }}
-      />
     </div>
   );
 }
