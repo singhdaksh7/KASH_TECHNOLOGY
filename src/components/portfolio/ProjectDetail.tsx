@@ -1,330 +1,273 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, Info } from "lucide-react";
+import Image from "next/image";
 import type { ProjectDocument } from "@/lib/cms/types";
 import { RichText } from "@/components/cms/RichText";
 import { SafeImage } from "@/components/cms/SafeImage";
 import { safeImageSrc } from "@/lib/cms/url-safety";
-import { ProjectStatusBadge } from "./ProjectStatusBadge";
+import { STATUS_LABEL } from "@/components/home/v6/status";
 import {
   ProjectViewTracker,
   TrackedExternalProjectLink,
 } from "@/components/analytics/AnalyticsProvider";
 
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
+export interface RelatedProject {
+  slug: string;
+  title: string;
+  category: string;
+  image: string;
+  href: string;
+  statusLabel: string;
+}
+
+function Part({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-4">
-      <h2 className="text-2xl font-bold tracking-tight text-[#0B0B0F]">{title}</h2>
-      {children}
+    <section className="grid lg:grid-cols-12 gap-x-12 gap-y-6 border-t border-[#0B0B0F]/15 py-12 lg:py-16">
+      <h2 className="v6-display lg:col-span-4 text-3xl sm:text-4xl">{title}</h2>
+      <div className="lg:col-span-8">{children}</div>
     </section>
   );
 }
 
-/** Public project case-study page. Renders truthful status, media assets, and details without invented metrics. */
+/** Public project case-study page. Shows only what the project record contains: status, media and details, no invented metrics. */
 export function ProjectDetail({
   project,
   statusNote,
   isPromotionalCover,
   relatedServices,
+  related,
 }: {
   project: ProjectDocument;
   statusNote?: string;
   isPromotionalCover?: boolean;
   relatedServices?: Array<{ label: string; href: string }>;
+  related?: RelatedProject[];
 }) {
   const heroSrc = safeImageSrc(project.hero ?? project.thumbnail);
+  const live = project.projectStatus === "REAL PROJECT";
+  const facts: Array<[string, string]> = [
+    ["Stage", STATUS_LABEL[project.projectStatus]],
+    ["Type", project.category],
+    ...(project.industry ? ([["Industry", project.industry]] as Array<[string, string]>) : []),
+    ...(project.targetCustomers ? ([["Built for", project.targetCustomers]] as Array<[string, string]>) : []),
+    ...(project.pricingLabel ? ([["Pricing", project.pricingLabel]] as Array<[string, string]>) : []),
+    ...(project.freeTrialLabel ? ([["Trial", project.freeTrialLabel]] as Array<[string, string]>) : []),
+  ];
 
   return (
-    <article className="bg-[#FFF9F4] pb-24 pt-28 text-[#0B0B0F]">
+    <article className="bg-[#FFF9F4] text-[#0B0B0F]">
       <ProjectViewTracker
         projectName={project.title}
         projectSlug={project.slug}
         projectCategory={project.category}
         projectStatus={project.projectStatus}
       />
-      <div className="mx-auto max-w-4xl space-y-12 px-6 sm:px-8">
-        <div>
-          <Link
-            href="/portfolio"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#FF5A00] transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Portfolio</span>
-          </Link>
-        </div>
 
-        <header className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            {project.isOwnProduct && (
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#FF5A00] bg-[#FFF3E9] border border-[#FF5A00]/25 px-2.5 py-0.5 rounded-full">
-                {project.ownershipLabel || "KASH Technology Own Product"}
-              </span>
-            )}
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#FF5A00]">
-              {project.category}
-            </span>
-            {project.industry && (
-              <span className="text-xs font-medium text-[#4B5563] bg-white border border-[#E8E5E2] px-2.5 py-0.5 rounded-full">
-                {project.industry}
-              </span>
-            )}
-            <ProjectStatusBadge status={project.projectStatus} />
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-[#0B0B0F]">
-            {project.title}
-          </h1>
-          <p className="text-lg text-[#4B5563] leading-relaxed">{project.description}</p>
+      <header className="bg-[#0B0B0F] pt-32 pb-16 lg:pt-40 text-[#FFF9F4]">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+          <Link href="/portfolio" className="text-sm text-[#FFF9F4]/60 hover:text-[#FF8A3D] transition-colors">Portfolio</Link>
+          <p className="mt-8 text-sm text-[#FF8A3D]">
+            {project.isOwnProduct ? project.ownershipLabel || "A KASH Technology product" : project.category}
+          </p>
+          <h1 className="v6-display mt-3 text-[clamp(3rem,10vw,9rem)]">{project.title}</h1>
+          <p className="mt-8 max-w-2xl text-xl leading-relaxed text-[#FFF9F4]/80">{project.description}</p>
 
-          {(project.pricingLabel || project.freeTrialLabel || project.targetCustomers) && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              {project.pricingLabel && (
-                <div className="rounded-2xl bg-white border border-[#E8E5E2] px-4 py-3">
-                  <span className="block text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280]">
-                    Annual Subscription
-                  </span>
-                  <span className="mt-1 block text-lg font-extrabold text-[#0B0B0F]">
-                    {project.pricingLabel}
-                  </span>
-                </div>
-              )}
-              {project.freeTrialLabel && (
-                <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 px-4 py-3">
-                  <span className="block text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700">
-                    Free Trial
-                  </span>
-                  <span className="mt-1 block text-lg font-extrabold text-emerald-950">
-                    {project.freeTrialLabel}
-                  </span>
-                </div>
-              )}
-              {project.targetCustomers && (
-                <div className="rounded-2xl bg-white border border-[#E8E5E2] px-4 py-3">
-                  <span className="block text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280]">
-                    Built For
-                  </span>
-                  <span className="mt-1 block text-xs font-semibold text-[#0B0B0F] leading-snug">
-                    {project.targetCustomers}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {statusNote && (
-            <div className="flex items-start gap-2.5 rounded-2xl bg-white border border-[#E8E5E2] px-4 py-3 text-xs text-[#4B5563] leading-relaxed">
-              <Info className="w-4 h-4 text-[#FF5A00] shrink-0 mt-0.5" />
-              <span>{statusNote}</span>
-            </div>
-          )}
-
-          {/* Launch-gated CTAs: Official website & free trial buttons only activate once launched (REAL PROJECT) */}
-          <div className="pt-1 flex flex-wrap items-center gap-3">
-            {project.externalUrl && (project.projectStatus === "REAL PROJECT" || !project.isOwnProduct) && (
+          <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
+            {project.externalUrl && (live || !project.isOwnProduct) && (
               <TrackedExternalProjectLink
                 href={project.externalUrl}
                 projectName={project.title}
                 projectSlug={project.slug}
                 buttonLocation="case_study_header"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0B0F] px-5 py-2.5 font-semibold text-xs sm:text-sm text-white hover:bg-black transition-colors"
+                className="inline-flex items-center rounded-full bg-[#FF5A00] px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#FF8A3D]"
               >
-                Visit official website &rarr;
+                Visit the live site
               </TrackedExternalProjectLink>
             )}
-            {project.isOwnProduct && project.projectStatus === "REAL PROJECT" && project.trialUrl && (
+            {project.isOwnProduct && live && project.trialUrl && (
               <TrackedExternalProjectLink
                 href={project.trialUrl}
                 projectName={project.title}
                 projectSlug={project.slug}
                 buttonLocation="case_study_free_trial"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5A00] px-5 py-2.5 font-bold text-xs sm:text-sm text-white hover:bg-[#e85200] transition-colors"
+                className="inline-flex items-center rounded-full border border-white/30 px-7 py-3.5 text-sm font-bold text-white transition-colors hover:border-[#FF8A3D] hover:text-[#FF8A3D]"
               >
-                Start {project.freeTrialLabel || "Free Trial"} &rarr;
+                Start the {project.freeTrialLabel || "free trial"}
               </TrackedExternalProjectLink>
             )}
-            {project.isOwnProduct && project.projectStatus !== "REAL PROJECT" && (
-              <Link
-                href={`/contact?service=${encodeURIComponent(project.title)}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A00] px-5 py-2.5 font-bold text-xs sm:text-sm text-white hover:bg-[#e85200] transition-colors"
-              >
-                <span>Request Pre-Launch Demo</span>
-                <ArrowRight className="w-4 h-4" />
+            {project.isOwnProduct && !live && (
+              <Link href={`/contact?service=${encodeURIComponent(project.title)}`} className="inline-flex items-center rounded-full bg-[#FF5A00] px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#FF8A3D]">
+                Ask for a demo
               </Link>
             )}
+            <Link href="/contact" className="text-sm font-semibold underline decoration-[#FF5A00] decoration-2 underline-offset-8 hover:text-[#FF8A3D]">
+              Discuss a similar project
+            </Link>
           </div>
-        </header>
+        </div>
+      </header>
 
-        {heroSrc && (
-          <figure className="space-y-2">
+      {heroSrc && (
+        <div className="bg-gradient-to-b from-[#0B0B0F] from-50% to-[#FFF9F4] to-50%">
+          <figure className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
             <SafeImage
               src={heroSrc}
               alt={project.heroAlt || project.coverAlt || `${project.title} showcase`}
               priority
-              wrapperClassName="aspect-video w-full rounded-3xl border border-[#E8E5E2] overflow-hidden shadow-lg bg-[#0B0B0F]"
+              wrapperClassName="aspect-[16/9] w-full overflow-hidden bg-[#0B0B0F] shadow-[0_40px_90px_-40px_rgba(0,0,0,0.6)] ring-1 ring-white/10"
             />
             {isPromotionalCover && (
-              <figcaption className="text-xs text-[#6B7280] text-center">
-                Illustrative product showcase visual. Contact us to walk through the live application or staging environment.
+              <figcaption className="mt-3 text-sm text-[#4B5563]">
+                Illustrative product visual. Ask us for a walkthrough of the working application.
               </figcaption>
             )}
           </figure>
-        )}
+        </div>
+      )}
 
-        {project.fullDescription && (
-          <Block title="Overview">
-            <p className="text-base text-[#374151] leading-relaxed whitespace-pre-line">
-              {project.fullDescription}
-            </p>
-          </Block>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {!!project.problem?.length && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8E5E2] space-y-3">
-              <h2 className="text-xl font-bold text-[#0B0B0F]">The Business Problem</h2>
-              <div className="text-sm text-[#4B5563] leading-relaxed">
-                <RichText value={project.problem} />
-              </div>
+      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 pb-20 lg:pb-28">
+        <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
+          {facts.map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-sm text-[#4B5563]">{k}</dt>
+              <dd className="mt-1 text-lg font-semibold leading-snug">{v}</dd>
             </div>
+          ))}
+        </dl>
+
+        {statusNote && <p className="mt-10 max-w-3xl border-l-2 border-[#FF5A00] pl-5 text-base leading-relaxed text-[#4B5563]">{statusNote}</p>}
+
+        <div className="mt-16">
+          {project.fullDescription && (
+            <Part title="Overview">
+              <p className="text-lg leading-relaxed text-[#374151] whitespace-pre-line max-w-2xl">{project.fullDescription}</p>
+            </Part>
           )}
-
+          {!!project.problem?.length && (
+            <Part title="What the business needed">
+              <div className="max-w-2xl text-lg leading-relaxed text-[#374151]"><RichText value={project.problem} /></div>
+            </Part>
+          )}
           {!!project.solution?.length && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8E5E2] space-y-3">
-              <h2 className="text-xl font-bold text-[#0B0B0F]">What KASH Built</h2>
-              <div className="text-sm text-[#4B5563] leading-relaxed">
-                <RichText value={project.solution} />
-              </div>
-            </div>
+            <Part title="What we built">
+              <div className="max-w-2xl text-lg leading-relaxed text-[#374151]"><RichText value={project.solution} /></div>
+            </Part>
+          )}
+          {!!project.features?.length && (
+            <Part title="What it does">
+              <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+                {project.features.map((f) => (
+                  <li key={f} className="border-l-2 border-[#FF5A00] pl-4 text-base leading-snug">{f}</li>
+                ))}
+              </ul>
+            </Part>
           )}
         </div>
 
-        {!!project.features?.length && (
-          <Block title="Main Implemented Features">
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {project.features.map((f) => (
-                <li
-                  key={f}
-                  className="flex items-start gap-2.5 p-4 rounded-2xl bg-white border border-[#E8E5E2] text-sm text-[#0B0B0F]"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-[#FF5A00] shrink-0 mt-0.5" />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-          </Block>
-        )}
-
-        {!!project.architecture?.length && (
-          <Block title="System Structure">
-            <div className="p-6 rounded-3xl bg-white border border-[#E8E5E2] text-sm text-[#4B5563] leading-relaxed">
-              <RichText value={project.architecture} />
-            </div>
-          </Block>
-        )}
-
-        {!!project.technologies?.length && (
-          <Block title="Technologies Used">
-            <ul className="flex flex-wrap gap-2">
-              {project.technologies.map((t) => (
-                <li
-                  key={t}
-                  className="rounded-full bg-white border border-[#E8E5E2] px-3.5 py-1.5 font-mono text-xs font-medium text-[#0B0B0F]"
-                >
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </Block>
-        )}
-
         {!!project.desktopScreenshots?.length && (
-          <Block title="Desktop Screenshots">
-            <div className="grid gap-6 sm:grid-cols-2">
+          <section className="border-t border-[#0B0B0F]/15 py-12 lg:py-16" aria-label="Desktop screens">
+            <h2 className="v6-display text-3xl sm:text-4xl">On a desktop</h2>
+            <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-12">
               {project.desktopScreenshots.map((shot, i) => (
-                <figure key={i} className="space-y-2">
+                <figure key={i} className={i === 0 ? "md:col-span-12" : "md:col-span-6"}>
                   <SafeImage
                     src={safeImageSrc(shot.url)}
                     alt={shot.alt || `${project.title} desktop view ${i + 1}`}
-                    wrapperClassName="aspect-video w-full rounded-2xl border border-[#E8E5E2] overflow-hidden bg-white"
+                    wrapperClassName="aspect-video w-full overflow-hidden bg-white ring-1 ring-[#0B0B0F]/10 shadow-[0_30px_60px_-35px_rgba(11,11,15,0.4)]"
                   />
-                  {shot.caption && (
-                    <figcaption className="text-xs text-[#4B5563]">{shot.caption}</figcaption>
-                  )}
+                  {shot.caption && <figcaption className="mt-3 max-w-xl text-sm leading-relaxed text-[#4B5563]">{shot.caption}</figcaption>}
                 </figure>
               ))}
             </div>
-          </Block>
+          </section>
         )}
 
         {!!project.mobileScreenshots?.length && (
-          <Block title="Mobile Screenshots">
-            <div className="grid gap-6 grid-cols-2 sm:grid-cols-3">
+          <section className="border-t border-[#0B0B0F]/15 py-12 lg:py-16" aria-label="Mobile screens">
+            <h2 className="v6-display text-3xl sm:text-4xl">On a phone</h2>
+            <div className="mt-10 flex gap-6 overflow-x-auto pb-4 md:grid md:grid-cols-4 md:overflow-visible">
               {project.mobileScreenshots.map((shot, i) => (
-                <figure key={i} className="space-y-2">
+                <figure key={i} className="w-[60vw] shrink-0 sm:w-[34vw] md:w-auto">
                   <SafeImage
                     src={safeImageSrc(shot.url)}
                     alt={shot.alt || `${project.title} mobile view ${i + 1}`}
-                    wrapperClassName="aspect-[9/16] w-full rounded-2xl border border-[#E8E5E2] overflow-hidden bg-white"
+                    wrapperClassName="aspect-[9/16] w-full overflow-hidden rounded-[1.4rem] bg-white ring-1 ring-[#0B0B0F]/15 shadow-[0_30px_60px_-35px_rgba(11,11,15,0.45)]"
                   />
-                  {shot.caption && (
-                    <figcaption className="text-xs text-[#4B5563]">{shot.caption}</figcaption>
-                  )}
+                  {shot.caption && <figcaption className="mt-3 text-sm leading-relaxed text-[#4B5563]">{shot.caption}</figcaption>}
                 </figure>
               ))}
             </div>
-          </Block>
+          </section>
         )}
 
         {!!project.gallery?.length && (
-          <Block title="Project Gallery">
-            <ul className="grid gap-4 sm:grid-cols-2">
+          <section className="border-t border-[#0B0B0F]/15 py-12 lg:py-16" aria-label="Gallery">
+            <h2 className="v6-display text-3xl sm:text-4xl">Gallery</h2>
+            <ul className="mt-10 grid gap-6 sm:grid-cols-2">
               {project.gallery.map((g, i) => (
                 <li key={i}>
-                  <SafeImage
-                    src={safeImageSrc(g)}
-                    alt={`${project.title} image ${i + 1}`}
-                    wrapperClassName="aspect-video w-full rounded-2xl border border-[#E8E5E2] overflow-hidden bg-white"
-                  />
+                  <SafeImage src={safeImageSrc(g)} alt={`${project.title} image ${i + 1}`} wrapperClassName="aspect-video w-full overflow-hidden bg-white ring-1 ring-[#0B0B0F]/10" />
                 </li>
               ))}
             </ul>
-          </Block>
+          </section>
+        )}
+
+        {(!!project.technologies?.length || !!project.architecture?.length) && (
+          <Part title="How it is built">
+            {!!project.architecture?.length && (
+              <div className="max-w-2xl text-base leading-relaxed text-[#4B5563] mb-8"><RichText value={project.architecture} /></div>
+            )}
+            {!!project.technologies?.length && (
+              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                {project.technologies.map((t) => (
+                  <li key={t} className="v6-display text-xl sm:text-2xl">{t}</li>
+                ))}
+              </ul>
+            )}
+          </Part>
         )}
 
         {!!relatedServices?.length && (
-          <Block title="Related Services">
-            <div className="flex flex-wrap gap-3">
+          <Part title="Related services">
+            <ul className="flex flex-wrap gap-3">
               {relatedServices.map((svc) => (
-                <Link
-                  key={svc.href}
-                  href={svc.href}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E8E5E2] text-xs font-bold text-[#0B0B0F] hover:border-[#FF5A00] hover:text-[#FF5A00] transition-colors"
-                >
-                  <span>{svc.label}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#FF5A00]" />
-                </Link>
+                <li key={svc.href}>
+                  <Link href={svc.href} className="inline-block rounded-full border border-[#0B0B0F]/25 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-[#FF5A00] hover:text-[#FF5A00]">{svc.label}</Link>
+                </li>
               ))}
-            </div>
-          </Block>
+            </ul>
+          </Part>
         )}
 
-        {/* Bottom CTA */}
-        <section className="rounded-3xl bg-[#0B0B0F] text-white p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold tracking-tight">
-              Need something similar for your business?
-            </h2>
-            <p className="text-sm text-stone-300 max-w-xl">
-              Tell us about your team&apos;s workflow and we will share a practical plan, timeline and estimate.
-            </p>
-          </div>
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white text-xs font-bold hover:brightness-110 transition-all shrink-0"
-          >
-            <span>Discuss Your Project</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </section>
+        {!!related?.length && (
+          <section className="border-t border-[#0B0B0F]/15 pt-12 lg:pt-16" aria-label="More projects">
+            <h2 className="v6-display text-3xl sm:text-4xl">More from the portfolio</h2>
+            <ul className="mt-10 grid gap-x-8 gap-y-10 md:grid-cols-3">
+              {related.map((r) => (
+                <li key={r.slug}>
+                  <Link href={r.href} prefetch={false} className="group block">
+                    <div className="relative aspect-[16/10] overflow-hidden bg-[#0B0B0F]">
+                      <Image src={r.image} alt="" fill sizes="(min-width:768px) 30vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                    </div>
+                    <p className="mt-3 text-sm text-[#4B5563]">{r.category} · {r.statusLabel}</p>
+                    <h3 className="v6-display text-2xl group-hover:text-[#FF5A00] transition-colors">{r.title}</h3>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
+
+      <section className="bg-[#FF5A00] py-20 lg:py-28 text-[#0B0B0F]">
+        <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
+          <h2 className="v6-display max-w-4xl text-[clamp(2.4rem,6vw,5rem)]">Need something like this for your business?</h2>
+          <p className="mt-5 max-w-xl text-lg text-[#0B0B0F]/80">Tell us how your team works and we will come back with a practical plan, a timeline and an estimate.</p>
+          <Link href="/contact" className="mt-9 inline-flex items-center rounded-full bg-[#0B0B0F] px-8 py-4 text-base font-bold text-white transition-colors hover:bg-white hover:text-[#0B0B0F]">
+            Discuss your project
+          </Link>
+        </div>
+      </section>
     </article>
   );
 }

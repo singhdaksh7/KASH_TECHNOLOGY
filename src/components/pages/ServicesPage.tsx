@@ -1,9 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { ArrowRight, Terminal, Palette, TrendingUp, Check } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { SectionHeading, StudioButton } from "@/components/public-ui";
 
 const BUILD_SERVICES = [
   {
@@ -158,247 +154,66 @@ const GROW_SERVICES = [
   },
 ];
 
+const GROUPS = [
+  { id: "build", title: "Build", intro: "Websites, apps and software that run your business.", items: BUILD_SERVICES, dark: false },
+  { id: "create", title: "Create", intro: "Brand, design and video that make you easy to trust.", items: CREATE_SERVICES, dark: true },
+  { id: "grow", title: "Grow", intro: "Search and marketing that bring in the right enquiries.", items: GROW_SERVICES, dark: false },
+];
+
 export function ServicesPage() {
   return (
-    <div className="bg-[#FFF9F4] text-[#0B0B0F] overflow-hidden pt-20">
-      {/* 1. HERO */}
-      <section className="relative pt-12 pb-20 lg:pt-20 lg:pb-28">
+    <div className="bg-[#FFF9F4] text-[#0B0B0F] pt-[73px]">
+      <section className="py-16 lg:py-28">
         <Container>
-          <div className="max-w-4xl space-y-6">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#FF5A00] font-semibold">
-              Our Services
-            </span>
-            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#0B0B0F] leading-[1.08]">
-              Everything you need to build and grow <span className="text-[#FF5A00]">your business online.</span>
-            </h1>
-            <p className="text-lg sm:text-xl text-[#4B5563] leading-relaxed max-w-2xl font-normal">
-              From business websites and custom software to branding, video and digital marketing, delivered by one coordinated team.
-            </p>
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-              <StudioButton href="/contact" variant="primary">
-                Request a Proposal
-              </StudioButton>
-              <StudioButton href="/portfolio" variant="secondary">
-                See Our Work
-              </StudioButton>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* 2. PILLAR 01: BUILD */}
-      <section id="build" className="py-24 bg-white border-y border-[#E8E5E2]">
-        <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#FF5A00] font-bold">
-                <Terminal className="w-4 h-4" />
-                <span>01 &bull; Software &amp; Web</span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0B0F] tracking-tight">
-                Build.
-              </h2>
-            </div>
-            <p className="text-sm sm:text-base text-[#4B5563] max-w-md">
-              Websites, mobile apps and custom business software built with reliable, widely supported technology.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {BUILD_SERVICES.map((s) => (
-              <Link
-                key={s.title}
-                href={s.slug}
-                className="bg-[#FFF9F4] rounded-3xl border border-[#E8E5E2] p-8 flex flex-col justify-between hover:border-[#FF5A00]/50 hover:shadow-lg transition-all group"
-              >
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
-                    {s.title}
-                  </h3>
-                  <p className="text-sm text-[#4B5563] leading-relaxed">
-                    {s.description}
-                  </p>
-                  <ul className="space-y-2 pt-2">
-                    {s.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-xs text-[#0B0B0F] font-medium">
-                        <Check className="w-3.5 h-3.5 text-[#FF5A00] shrink-0 mt-0.5" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="pt-6 mt-6 border-t border-[#E8E5E2]/80">
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] group-hover:text-[#0B0B0F] transition-colors">
-                    <span>Explore {s.title}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </Link>
+          <h1 className="v6-display max-w-5xl text-[clamp(2.5rem,6.4vw,5.6rem)]">
+            Everything you need to build and grow your business online.
+          </h1>
+          <p className="mt-8 max-w-2xl text-xl leading-relaxed text-[#4B5563]">
+            From business websites and custom software to branding, video and digital marketing, delivered by one coordinated team.
+          </p>
+          <nav aria-label="Service groups" className="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+            {GROUPS.map((g) => (
+              <a key={g.id} href={`#${g.id}`} className="text-base font-semibold underline decoration-[#FF5A00] decoration-2 underline-offset-8 hover:text-[#FF5A00]">{g.title}</a>
             ))}
-          </div>
+          </nav>
         </Container>
       </section>
 
-      {/* 3. PILLAR 02: CREATE */}
-      <section id="create" className="py-24 bg-[#FFF9F4]">
-        <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#FF5A00] font-bold">
-                <Palette className="w-4 h-4" />
-                <span>02 &bull; Design &amp; Media</span>
+      {GROUPS.map((g) => (
+        <section key={g.id} id={g.id} className={`py-20 lg:py-28 ${g.dark ? "bg-[#0B0B0F] text-[#FFF9F4]" : g.id === "build" ? "bg-white border-y border-[#E8E5E2]" : ""}`}>
+          <Container>
+            <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <h2 className="v6-display text-[clamp(3rem,7vw,6rem)] text-[#FF5A00] lg:sticky lg:top-28">{g.title}</h2>
+                <p className={`mt-4 max-w-xs text-lg leading-relaxed ${g.dark ? "text-[#FFF9F4]/70" : "text-[#4B5563]"}`}>{g.intro}</p>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0B0F] tracking-tight">
-                Create.
-              </h2>
+              <ul className={`lg:col-span-8 border-t ${g.dark ? "border-white/15" : "border-[#0B0B0F]/15"}`}>
+                {g.items.map((svc) => (
+                  <li key={svc.slug} className={`border-b ${g.dark ? "border-white/15" : "border-[#0B0B0F]/15"}`}>
+                    <Link href={svc.slug} prefetch={false} className="group grid gap-x-8 gap-y-3 py-8 outline-none focus-visible:bg-[#FF5A00]/10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                      <span>
+                        <span className="v6-display block text-2xl sm:text-3xl transition-transform duration-300 group-hover:translate-x-2 group-hover:text-[#FF5A00]">{svc.title}</span>
+                        <span className={`mt-3 block text-base leading-relaxed ${g.dark ? "text-[#FFF9F4]/70" : "text-[#4B5563]"}`}>{svc.description}</span>
+                      </span>
+                      <ul className={`space-y-1.5 text-[15px] ${g.dark ? "text-[#FFF9F4]/80" : "text-[#0B0B0F]/85"}`}>
+                        {svc.features.map((f) => (<li key={f} className="border-l-2 border-[#FF5A00] pl-3 leading-snug">{f}</li>))}
+                      </ul>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="text-sm sm:text-base text-[#4B5563] max-w-md">
-              Clear brand identities, thoughtful design and video content that make your company easy to trust.
-            </p>
-          </div>
+          </Container>
+        </section>
+      ))}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {CREATE_SERVICES.map((s) => (
-              <Link
-                key={s.title}
-                href={s.slug}
-                className="bg-white rounded-3xl border border-[#E8E5E2] p-8 flex flex-col justify-between hover:border-[#FF5A00]/50 hover:shadow-lg transition-all group"
-              >
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
-                    {s.title}
-                  </h3>
-                  <p className="text-sm text-[#4B5563] leading-relaxed">
-                    {s.description}
-                  </p>
-                  <ul className="space-y-2 pt-2">
-                    {s.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-xs text-[#0B0B0F] font-medium">
-                        <Check className="w-3.5 h-3.5 text-[#FF5A00] shrink-0 mt-0.5" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="pt-6 mt-6 border-t border-[#E8E5E2]/80">
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] group-hover:text-[#0B0B0F] transition-colors">
-                    <span>Explore {s.title}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* 4. PILLAR 03: GROW */}
-      <section id="grow" className="py-24 bg-white border-y border-[#E8E5E2]">
+      <section className="bg-[#FF5A00] py-20 lg:py-28 text-[#0B0B0F]">
         <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#FF5A00] font-bold">
-                <TrendingUp className="w-4 h-4" />
-                <span>03 &bull; Search &amp; Marketing</span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B0B0F] tracking-tight">
-                Grow.
-              </h2>
-            </div>
-            <p className="text-sm sm:text-base text-[#4B5563] max-w-md">
-              Practical SEO, consistent social media and targeted ad campaigns focused on bringing in real inquiries.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {GROW_SERVICES.map((s) => (
-              <Link
-                key={s.title}
-                href={s.slug}
-                className="bg-[#FFF9F4] rounded-3xl border border-[#E8E5E2] p-8 flex flex-col justify-between hover:border-[#FF5A00]/50 hover:shadow-lg transition-all group"
-              >
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
-                    {s.title}
-                  </h3>
-                  <p className="text-sm text-[#4B5563] leading-relaxed">
-                    {s.description}
-                  </p>
-                  <ul className="space-y-2 pt-2">
-                    {s.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-xs text-[#0B0B0F] font-medium">
-                        <Check className="w-3.5 h-3.5 text-[#FF5A00] shrink-0 mt-0.5" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="pt-6 mt-6 border-t border-[#E8E5E2]/80">
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#FF5A00] group-hover:text-[#0B0B0F] transition-colors">
-                    <span>Explore {s.title}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* 5. HOW WE DELIVER */}
-      <section className="py-24 bg-[#FFF9F4]">
-        <Container>
-          <div className="max-w-2xl mb-14">
-            <SectionHeading
-              eyebrow="How We Work"
-              title="A clear, step-by-step process."
-              description="You always know what we are working on, what comes next and when to expect previews."
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-            {[
-              { step: "01", name: "Understand", desc: "We talk through your goals, daily workflows and budget before recommending a plan." },
-              { step: "02", name: "Scope", desc: "We agree on features, screen designs, timeline and clear deliverables." },
-              { step: "03", name: "Build", desc: "We build in clear stages and share private preview links so you can test along the way." },
-              { step: "04", name: "Launch", desc: "We test across devices, set up hosting and backups, and help your team get started." },
-              { step: "05", name: "Support", desc: "We stay available for updates, SEO, marketing and future improvements." },
-            ].map((p) => (
-              <div key={p.step} className="p-6 rounded-2xl bg-white border border-[#E8E5E2] space-y-3">
-                <div className="font-mono text-2xl font-black text-[#FF5A00]">{p.step}</div>
-                <h3 className="text-base font-bold text-[#0B0B0F]">{p.name}</h3>
-                <p className="text-xs text-[#4B5563] leading-relaxed">{p.desc}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* 6. CTA */}
-      <section className="py-20 bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white">
-        <Container>
-          <div className="max-w-3xl mx-auto text-center space-y-6">
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-              Not sure where to start?
-            </h2>
-            <p className="text-base sm:text-lg text-white/90 leading-relaxed font-normal">
-              Tell us what you are trying to achieve and we will suggest a practical scope, timeline and cost estimate.
-            </p>
-            <div className="pt-4 flex flex-wrap justify-center gap-4">
-              <Link
-                href="/contact"
-                className="px-8 py-4 rounded-xl bg-[#0B0B0F] text-white font-bold text-sm hover:bg-black transition-all shadow-xl inline-flex items-center gap-2"
-              >
-                <span>Request a Quote</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/portfolio"
-                className="px-8 py-4 rounded-xl bg-white text-[#0B0B0F] font-bold text-sm hover:bg-[#FFF3E9] transition-all shadow-md inline-flex items-center gap-2"
-              >
-                <span>View Our Work</span>
-              </Link>
-            </div>
+          <h2 className="v6-display max-w-4xl text-[clamp(2.4rem,6vw,5rem)]">Not sure where to start?</h2>
+          <p className="mt-5 max-w-xl text-lg text-[#0B0B0F]/80">Tell us what you are trying to achieve and we will suggest a practical scope, timeline and cost estimate.</p>
+          <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Link href="/contact" className="inline-flex items-center rounded-full bg-[#0B0B0F] px-8 py-4 text-base font-bold text-white transition-colors hover:bg-white hover:text-[#0B0B0F]">Request a quote</Link>
+            <Link href="/portfolio" className="text-base font-semibold underline decoration-2 underline-offset-8 hover:text-white">View our work</Link>
           </div>
         </Container>
       </section>

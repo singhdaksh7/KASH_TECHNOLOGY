@@ -31,9 +31,9 @@ export const APPROVED_PROJECTS: Project[] = [
     category: "SaaS / Restaurant POS",
     industry: "Restaurants, Cafés & Food Businesses",
     tag: "Software / SaaS",
-    statusType: "STAGING",
+    statusType: "REAL PROJECT",
     description:
-      "Affordable multi-tenant restaurant billing and POS software by KASH Technology built for restaurants, cafés, pizza outlets and bakeries — ₹1,999/year with a 15-day free trial.",
+      "Affordable multi-tenant restaurant billing and POS software by KASH Technology built for restaurants, cafés, pizza outlets and bakeries — from ₹2,499/year with a 7-day free trial.",
     image: "/images/projects/restroclik-cover.webp",
     coverAlt: "RestroClik restaurant billing and POS software on desktop, tablet POS, mobile PWA and thermal receipt printer",
     href: "/work/restroclik",
@@ -41,8 +41,9 @@ export const APPROVED_PROJECTS: Project[] = [
     featuredOrder: 1,
     isOwnProduct: true,
     ownershipLabel: "KASH Technology Proprietary SaaS",
-    pricingLabel: "₹1,999 / year",
-    freeTrialLabel: "15-day free trial",
+    pricingLabel: "From ₹2,499 / year",
+    freeTrialLabel: "7-day free trial",
+    externalUrl: "https://restroclik.in",
   },
   {
     slug: "icds-learning-platform",

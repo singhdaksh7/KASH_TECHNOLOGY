@@ -1,3 +1,6 @@
+import { ServiceFeatures } from "@/components/service/ServiceFeatures";
+import { ServiceCrossLinks } from "@/components/service/ServiceCrossLinks";
+import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsShowcase";
 import type { Metadata } from "next";
 import { HeroDiagonal } from "@/components/sections/HeroDiagonal";
 import { ProcessSteps } from "@/components/sections/ProcessSteps";
@@ -122,47 +125,7 @@ function PerformanceMarketingPage() {
       />
 
       {/* Services Grid on Ivory */}
-      <section className="py-20 md:py-28 bg-[#fbf8f2] text-[#111827] relative overflow-hidden border-b border-black/5">
-        <div className="absolute inset-0 circuit-pattern-ivory opacity-35 pointer-events-none" />
-
-        <Container className="relative z-10">
-          <div className="max-w-3xl mx-auto text-center mb-16 space-y-3">
-            <span className="text-[11px] font-mono font-bold tracking-[0.25em] text-[#f36b21] uppercase block">
-              ADVERTISING METHODOLOGY
-            </span>
-            <h2 className="font-serif-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#111827]">
-              Disciplined Paid Traffic Management
-            </h2>
-            <p className="text-sm sm:text-base text-[#6b7280] max-w-xl mx-auto">
-              We eliminate ad waste through tight targeting, server-side tracking, and dedicated conversion landing pages.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {PERFORMANCE_PILLARS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="bg-white rounded-2xl p-7 border border-black/5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(243,107,33,0.1)] hover:border-[#f36b21]/40 transition-all duration-300 flex flex-col justify-between group"
-                >
-                  <div>
-                    <div className="w-12 h-12 rounded-xl bg-[#f36b21]/10 border border-[#f36b21]/20 flex items-center justify-center text-[#f36b21] mb-5 group-hover:bg-[#f36b21] group-hover:text-white transition-colors duration-300">
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-serif-heading text-xl font-bold text-[#111827] mb-2.5 group-hover:text-[#f36b21] transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#6b7280] leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
+      <ServiceFeatures title="Disciplined Paid Traffic Management" intro="We eliminate ad waste through tight targeting, server-side tracking, and dedicated conversion landing pages." layout="ruled" items={PERFORMANCE_PILLARS.map((x) => ({ title: x.title, text: x.description }))} />
 
       {/* Execution Steps on Dark */}
       <ProcessSteps
@@ -173,16 +136,14 @@ function PerformanceMarketingPage() {
       />
 
       {/* Ethics & Standards on Ivory */}
-      <section className="py-20 md:py-24 bg-[#fbf8f2] text-[#111827] relative overflow-hidden border-b border-black/5">
+      <section className="py-20 lg:py-28 bg-[#FFF9F4] text-[#0B0B0F] border-b border-[#E8E5E2]">
         <Container className="relative z-10">
-          <div className="max-w-4xl mx-auto bg-white rounded-3xl p-8 sm:p-12 border border-black/5 shadow-xl">
-            <span className="text-[11px] font-mono font-bold tracking-[0.25em] text-[#f36b21] uppercase block mb-3">
-              INTEGRITY FIRST
-            </span>
-            <h3 className="font-serif-heading text-2xl sm:text-3xl font-bold text-[#111827] mb-4">
+          <div className="max-w-4xl border-t-2 border-[#FF5A00] pt-8">
+            <span className="block text-sm text-[#4B5563] mb-3">Integrity first</span>
+            <h3 className="v6-display text-3xl sm:text-4xl mb-5">
               Real Reporting. Zero Fabricated Claims.
             </h3>
-            <p className="text-sm sm:text-base text-[#4b5563] leading-relaxed mb-6">
+            <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed mb-8">
               We never fabricate screenshots, ROAS guarantees, or imaginary ad spend numbers. Paid marketing is an iterative process governed by data, message-market resonance, and technical rigor.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs font-medium text-[#111827]">
@@ -208,6 +169,7 @@ function PerformanceMarketingPage() {
       </section>
 
       {/* FAQs */}
+      <ServiceProjectsShowcase slugs={["digitalclik"]} />
       <FaqAccordion
         badge="FAQS"
         title="Frequently Asked Questions"
@@ -216,6 +178,7 @@ function PerformanceMarketingPage() {
       />
 
       {/* CTA */}
+      <ServiceCrossLinks current="/performance-marketing" />
       <CtaBanner
         variant="ivory"
         title="Ready to Build High-Yield Paid Campaigns?"

@@ -1,7 +1,4 @@
-"use client";
-
-import React, { useState } from "react";
-import { Plus, Minus } from "lucide-react";
+import React from "react";
 import { Container } from "@/components/ui/Container";
 
 export interface FaqItem {
@@ -44,70 +41,27 @@ interface FaqAccordionProps {
   columns?: 1 | 2;
 }
 
+/** Native details/summary: readable without JavaScript, every answer stays in the page. */
 export function FaqAccordion({
   faqs = SERVICES_FAQS,
-  title = "Frequently Asked Questions",
-  badge = "FREQUENTLY ASKED QUESTIONS",
-  columns = 2,
+  title = "Questions we often hear",
 }: FaqAccordionProps) {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  const toggle = (idx: number) => {
-    setOpenIndex(openIndex === idx ? null : idx);
-  };
-
   return (
-    <section className="py-16 md:py-24 relative overflow-hidden border-b bg-[#FFF9F4] border-[#E8E5E2] text-[#0B0B0F]">
-      <Container className="relative z-10 max-w-5xl">
-        {/* Header */}
-        <div className="text-center mb-14 space-y-2">
-          {badge && (
-            <span className="inline-block text-[11px] font-bold tracking-wider text-[#FF5A00] bg-[#FFF3E9] px-3 py-1 rounded-md uppercase">
-              {badge}
-            </span>
-          )}
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B0B0F]">
-            {title}
-          </h2>
-        </div>
-
-        {/* 2-Column Accordion List */}
-        <div className={columns === 2 ? "grid grid-cols-1 md:grid-cols-2 gap-4 items-start" : "space-y-4"}>
-          {faqs.map((faq, idx) => {
-            const isOpen = openIndex === idx;
-            return (
-              <div
-                key={faq.question}
-                className="rounded-2xl border border-[#E8E5E2] bg-white transition-all duration-200 overflow-hidden hover:border-[#FF5A00]/40 shadow-xs"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggle(idx)}
-                  className="w-full py-4 px-5 flex items-center justify-between text-left gap-4 select-none focus:outline-none cursor-pointer"
-                  aria-expanded={isOpen}
-                >
-                  <span className="text-sm font-bold text-[#0B0B0F]">
-                    {faq.question}
-                  </span>
-                  <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[#FF5A00]">
-                    {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                  </div>
-                </button>
-
-                <div
-                  className={
-                    isOpen
-                      ? "px-5 pb-5 pt-3 border-t border-[#E8E5E2]"
-                      : "hidden"
-                  }
-                >
-                  <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                    {faq.answer}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+    <section className="bg-[#FFF9F4] py-20 lg:py-28 text-[#0B0B0F]">
+      <Container>
+        <div className="grid lg:grid-cols-12 gap-x-12 gap-y-10">
+          <h2 className="v6-display lg:col-span-4 text-[clamp(2rem,4vw,3.4rem)]">{title}</h2>
+          <div className="lg:col-span-8 border-t border-[#0B0B0F]/15">
+            {faqs.map((faq) => (
+              <details key={faq.question} className="group border-b border-[#0B0B0F]/15">
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-lg sm:text-xl font-semibold leading-snug outline-none focus-visible:bg-[#FF5A00]/10 [&::-webkit-details-marker]:hidden">
+                  <span>{faq.question}</span>
+                  <span aria-hidden="true" className="mt-1 text-2xl leading-none text-[#FF5A00] transition-transform duration-300 group-open:rotate-45">+</span>
+                </summary>
+                <p className="pb-7 pr-10 max-w-2xl text-base leading-relaxed text-[#4B5563]">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </Container>
     </section>

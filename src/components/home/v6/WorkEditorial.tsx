@@ -4,9 +4,14 @@ import type { Project } from "@/data/approved-projects";
 import { STATUS_LABEL } from "./status";
 
 const FEATURE_COUNT = 5;
+/** Soft ordering for the large compositions; anything not listed follows the CMS featured order. */
+const PRIORITY = ["icds-learning-platform", "fuelops", "schoolsync", "taxisegrator", "greenkart-plants"];
 
 export function WorkEditorial({ projects }: { projects: Project[] }) {
   const ordered = [...projects].sort((a, b) => {
+    const pa = PRIORITY.indexOf(a.slug ?? "");
+    const pb = PRIORITY.indexOf(b.slug ?? "");
+    if (pa !== pb && (pa >= 0 || pb >= 0)) return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
     const fa = a.featuredOnHomepage ? 0 : 1;
     const fb = b.featuredOnHomepage ? 0 : 1;
     return fa - fb || (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99);
@@ -72,10 +77,10 @@ export function WorkEditorial({ projects }: { projects: Project[] }) {
             <ul className="border-t border-[#0B0B0F]/15">
               {rest.map((p) => (
                 <li key={p.slug ?? p.title} className="border-b border-[#0B0B0F]/15">
-                  <Link href={p.href} prefetch={false} className="group grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] items-baseline gap-x-8 gap-y-1 py-5 outline-none focus-visible:bg-[#FF5A00]/10">
+                  <Link href={p.href} prefetch={false} className="group grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_7.5rem] items-baseline gap-x-8 gap-y-1 py-5 outline-none focus-visible:bg-[#FF5A00]/10">
                     <span className="v6-display text-2xl sm:text-3xl transition-transform duration-300 group-hover:translate-x-2 group-hover:text-[#FF5A00]">{p.title}</span>
                     <span className="order-3 sm:order-none col-span-2 sm:col-span-1 text-sm text-[#4B5563]">{p.category}</span>
-                    <span className="text-sm text-[#0B0B0F]">{STATUS_LABEL[p.statusType]}</span>
+                    <span className="text-sm text-[#0B0B0F] text-right">{STATUS_LABEL[p.statusType]}</span>
                   </Link>
                 </li>
               ))}

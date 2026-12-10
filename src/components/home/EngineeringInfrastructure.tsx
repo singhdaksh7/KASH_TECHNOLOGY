@@ -1,74 +1,41 @@
-"use client";
-
 import React from "react";
 import { Container } from "@/components/ui/Container";
 
+const PARTS = [
+  {
+    word: "Build",
+    text: "We write the software ourselves, in modern web tools such as Next.js and React, with a PostgreSQL database behind it. Every project is split into small deliverables you can check as we go, on a private preview link.",
+    note: "Web, mobile and backend, one team",
+  },
+  {
+    word: "Launch",
+    text: "Before go-live we test on desktop and phone, then set up hosting, HTTPS and backups. Your company owns the code and the assets.",
+    note: "Hosting, security basics, backups",
+  },
+  {
+    word: "Look after",
+    text: "After launch we fix issues, apply updates and add features. Where a system has staff logins, each person sees only what their role allows.",
+    note: "Updates, fixes and growth",
+  },
+];
+
 export function EngineeringInfrastructure() {
-  const STACK_ITEMS = [
-    {
-      title: "Next.js & React",
-      desc: "Modern web applications and marketing sites that load quickly, work well on mobile and stay easy to update.",
-      tag: "WEB",
-    },
-    {
-      title: "PostgreSQL & Prisma",
-      desc: "Structured relational databases built to keep financial records, orders and customer data accurate and organized.",
-      tag: "DATABASE",
-    },
-    {
-      title: "React Native & Expo",
-      desc: "Clean Android and iOS mobile apps for customers, drivers, field supervisors and store teams.",
-      tag: "MOBILE",
-    },
-    {
-      title: "Node.js & NestJS APIs",
-      desc: "Well-organized backend services and third-party integrations for payments, messaging and business tools.",
-      tag: "BACKEND",
-    },
-    {
-      title: "Docker & Cloud Hosting",
-      desc: "Consistent server deployments with HTTPS security, monitoring and scheduled backups configured for each project.",
-      tag: "HOSTING",
-    },
-    {
-      title: "Permissions & Audit Logs",
-      desc: "Clear role-based access so staff, managers and administrators see only the tools and records meant for them.",
-      tag: "SECURITY",
-    },
-  ];
-
   return (
-    <section className="py-24 bg-[#0B0B0F] text-white border-t border-white/10 overflow-hidden relative">
-      <Container>
-        <div className="max-w-3xl mb-14 space-y-4">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#FF5A00]" />
-            <span className="text-xs font-mono font-bold tracking-widest text-[#FF5A00] uppercase">
-              MODERN TOOLS &amp; PRACTICES
-            </span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-            Built with dependable, widely supported technology.
-          </h2>
-          <p className="text-stone-300 text-sm sm:text-base leading-relaxed font-normal">
-            We choose proven tools that are fast to build with, secure to run and easy for your team or future developers to maintain.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {STACK_ITEMS.map((item) => (
-            <div
-              key={item.title}
-              className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5 hover:border-[#FF5A00]/40 transition-colors"
-            >
-              <span className="text-[10px] font-mono font-bold text-[#FF8A3D] bg-white/5 px-2.5 py-1 rounded">
-                {item.tag}
-              </span>
-              <h3 className="text-base font-bold text-white pt-1">{item.title}</h3>
-              <p className="text-sm text-stone-300 leading-relaxed font-normal">{item.desc}</p>
-            </div>
+    <section className="relative overflow-hidden bg-[#0B0B0F] py-20 lg:py-28 text-[#FFF9F4]" aria-labelledby="engineering-heading">
+      <div aria-hidden="true" className="pointer-events-none absolute right-[-10rem] top-1/2 h-[520px] w-[520px] -translate-y-1/2 rounded-full border-[70px] border-[#FF5A00]/10" />
+      <Container className="relative">
+        <h2 id="engineering-heading" className="v6-display max-w-4xl text-[clamp(2.3rem,5vw,4.5rem)]">
+          How we build, launch and look after your software.
+        </h2>
+        <ol className="mt-16 grid gap-px bg-white/15 lg:grid-cols-3">
+          {PARTS.map((p) => (
+            <li key={p.word} className="bg-[#0B0B0F] pt-8 pb-10 lg:pr-10 lg:first:pl-0 lg:not-first:pl-10">
+              <p className="v6-display text-[clamp(2.6rem,5vw,4.4rem)] text-[#FF5A00]">{p.word}</p>
+              <p className="mt-5 max-w-sm text-base leading-relaxed text-[#FFF9F4]/80">{p.text}</p>
+              <p className="mt-5 text-sm text-[#FFF9F4]/50">{p.note}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </Container>
     </section>
   );

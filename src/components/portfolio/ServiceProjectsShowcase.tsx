@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { ProjectStatusBadge } from "@/components/portfolio/ProjectStatusBadge";
+import { STATUS_LABEL } from "@/components/home/v6/status";
 import { getPortfolioProjects } from "@/lib/cms";
 import { toPortfolioCard } from "@/lib/cms/portfolio-cards";
 
@@ -19,9 +18,8 @@ interface ServiceProjectsShowcaseProps {
  */
 export async function ServiceProjectsShowcase({
   slugs,
-  badge = "RELEVANT WORK",
-  title = "Relevant Portfolio Projects",
-  description = "Verified websites, applications and software platforms built by KASH Technology.",
+  title = "Related work",
+  description = "Projects we have built that show this service in practice.",
 }: ServiceProjectsShowcaseProps) {
   const all = await getPortfolioProjects();
   const bySlug = new Map(all.map((p) => [p.slug, p]));
@@ -31,74 +29,37 @@ export async function ServiceProjectsShowcase({
     .map((p) => toPortfolioCard(p));
 
   if (selected.length === 0) return null;
+  const [lead, ...rest] = selected;
 
   return (
-    <section className="py-16 md:py-24 bg-[#FFF9F4] text-[#0B0B0F] border-b border-[#E8E5E2]">
+    <section className="bg-[#0B0B0F] py-20 lg:py-28 text-[#FFF9F4]" aria-labelledby="related-work">
       <Container>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-          <div className="space-y-2 max-w-2xl">
-            <span className="inline-block text-[11px] font-bold tracking-wider text-[#FF5A00] bg-[#FFF3E9] px-3 py-1 rounded-md uppercase">
-              {badge}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B0B0F]">
-              {title}
-            </h2>
-            <p className="text-sm sm:text-base text-[#4B5563]">{description}</p>
-          </div>
-          <Link
-            href="/portfolio"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#FF5A00] hover:text-[#e04f00] transition-colors shrink-0"
-          >
-            <span>View All Projects</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+        <div className="grid lg:grid-cols-12 gap-6 items-end mb-12">
+          <h2 id="related-work" className="v6-display lg:col-span-7 text-[clamp(2rem,4.4vw,3.8rem)]">{title}</h2>
+          <p className="lg:col-span-5 text-base text-[#FFF9F4]/65 leading-relaxed">{description}</p>
         </div>
-
-        <div
-          className={
-            selected.length === 3
-              ? "grid grid-cols-1 md:grid-cols-3 gap-7"
-              : "grid grid-cols-1 md:grid-cols-2 gap-7"
-          }
-        >
-          {selected.map((project) => (
-            <Link
-              key={project.slug || project.title}
-              href={project.href}
-              className="group bg-white rounded-2xl border border-[#E8E5E2] overflow-hidden shadow-2xs hover:shadow-xl hover:border-[#FF5A00]/40 transition-all duration-300 flex flex-col"
-            >
-              <div className="relative aspect-video w-full overflow-hidden bg-[#0B0B0F]">
-                <Image
-                  src={project.image}
-                  alt={project.coverAlt || `${project.title} — ${project.category}`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                />
-              </div>
-              <div className="p-6 flex-1 flex flex-col justify-between gap-4">
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-semibold text-[#6B7280] bg-[#F3F4F6] px-2.5 py-0.5 rounded-md">
-                      {project.category}
-                    </span>
-                    <ProjectStatusBadge status={project.statusType} />
-                  </div>
-                  <h3 className="text-xl font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                    {project.description}
-                  </p>
+        <div className="grid lg:grid-cols-12 gap-x-8 gap-y-10">
+          <Link href={lead.href} prefetch={false} className="group lg:col-span-7 block">
+            <div className="relative aspect-[16/10] overflow-hidden bg-black">
+              <Image src={lead.image} alt={lead.coverAlt || lead.title} fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+            </div>
+            <p className="mt-4 text-sm text-[#FFF9F4]/60">{lead.category} · {STATUS_LABEL[lead.statusType]}</p>
+            <h3 className="v6-display mt-1 text-3xl sm:text-4xl group-hover:text-[#FF8A3D] transition-colors">{lead.title}</h3>
+          </Link>
+          <div className="lg:col-span-5 flex flex-col gap-8">
+            {rest.map((p) => (
+              <Link key={p.slug ?? p.title} href={p.href} prefetch={false} className="group grid grid-cols-5 gap-x-5 items-center">
+                <div className="relative col-span-2 aspect-[4/3] overflow-hidden bg-black">
+                  <Image src={p.image} alt={p.coverAlt || p.title} fill sizes="(min-width:1024px) 14vw, 40vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
                 </div>
-
-                <div className="pt-3 border-t border-[#E8E5E2] flex items-center justify-between text-xs font-bold text-[#0B0B0F]">
-                  <span>View Project</span>
-                  <ArrowRight className="w-4 h-4 text-[#FF5A00] group-hover:translate-x-1 transition-transform" />
+                <div className="col-span-3">
+                  <p className="text-sm text-[#FFF9F4]/60">{STATUS_LABEL[p.statusType]}</p>
+                  <h3 className="v6-display text-2xl group-hover:text-[#FF8A3D] transition-colors">{p.title}</h3>
                 </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            ))}
+            <Link href="/portfolio" className="text-sm font-semibold underline decoration-[#FF5A00] decoration-2 underline-offset-8 hover:text-[#FF8A3D] w-fit">See all projects</Link>
+          </div>
         </div>
       </Container>
     </section>

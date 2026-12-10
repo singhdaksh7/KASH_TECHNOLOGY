@@ -3,17 +3,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   Building2,
-  CheckCircle2,
   Code2,
   FileText,
-  Globe,
   Layers,
   Layout,
   MessageSquare,
   Phone,
   Rocket,
   Search,
-  ShieldCheck,
   ShoppingCart,
   Smartphone,
 } from "lucide-react";
@@ -280,20 +277,20 @@ async function WebsiteDevelopmentPage() {
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <span className="inline-block text-[11px] font-bold tracking-wider text-[#FF5A00] bg-[#FFF3E9] px-3 py-1 rounded-md uppercase">
-                TAILORED WEB SOLUTIONS
+              <span className="block text-sm text-[#4B5563]">
+                Tailored web solutions
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B0B0F] leading-tight">
+              <h2 className="v6-display text-[clamp(2rem,4vw,3.4rem)]">
                 Custom Website Development Services in Baghpat
               </h2>
-              <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+              <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed">
                 Whether you are a startup, small business, service provider, or established company,
                 your website should reflect your brand identity and business goals clearly. As a
                 custom website development company in Baghpat, KASH Technology focuses on building
                 responsive, visually clean, and SEO-friendly websites that deliver a smooth browsing
                 experience across desktops, tablets, and mobile devices.
               </p>
-              <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+              <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed">
                 At KASH Technology, we understand that every business has unique requirements. From
                 professional business websites and corporate sites to dynamic web platforms and
                 e-commerce stores, we build customized digital solutions tailored to your workflow
@@ -302,7 +299,7 @@ async function WebsiteDevelopmentPage() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B0B0F] text-white text-xs sm:text-sm font-bold hover:bg-[#1f2937] transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B0B0F] text-white text-sm font-bold hover:bg-[#FF5A00] transition-colors"
                 >
                   <span>Discuss Your Requirements</span>
                   <ArrowRight className="w-4 h-4 text-[#FF5A00]" />
@@ -317,35 +314,20 @@ async function WebsiteDevelopmentPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-2xl bg-[#FFF9F4] border border-[#E8E5E2] p-6 sm:p-8 space-y-5 shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#FF5A00]/10 border border-[#FF5A00]/20 flex items-center justify-center text-[#FF5A00]">
-                    <Globe className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-[#0B0B0F]">Built for Real Business Use</h3>
-                    <p className="text-xs text-[#6B7280]">Startups, local businesses, clinics, schools & enterprises</p>
-                  </div>
-                </div>
-
-                <ul className="space-y-3 text-xs sm:text-sm text-[#374151]">
+              <div className="border-t-2 border-[#FF5A00] pt-6">
+                <h3 className="v6-display text-2xl">Built for real business use</h3>
+                <p className="mt-2 text-sm text-[#4B5563]">Startups, local businesses, clinics, schools & enterprises</p>
+                <ul className="mt-6 divide-y divide-[#0B0B0F]/12 border-y border-[#0B0B0F]/12 text-base text-[#0B0B0F]">
                   {[
                     "Custom designs aligned with your services and customers",
                     "Responsive layouts tested on smartphones, tablets, and desktops",
                     "Clean page structure for Google indexing and local visibility",
                     "Direct consultation and ongoing support from our in-house team",
                   ].map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF5A00] shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
+                    <li key={item} className="py-3.5 leading-snug">{item}</li>
                   ))}
                 </ul>
-
-                <div className="pt-4 border-t border-[#E8E5E2] flex items-center justify-between text-xs">
-                  <span className="text-[#6B7280]">Service coverage</span>
-                  <span className="font-semibold text-[#0B0B0F]">Baghpat • Western UP • Delhi NCR</span>
-                </div>
+                <p className="mt-5 text-sm text-[#4B5563]">Service coverage: <span className="font-semibold text-[#0B0B0F]">Baghpat • Western UP • Delhi NCR</span></p>
               </div>
             </div>
           </div>
@@ -355,39 +337,25 @@ async function WebsiteDevelopmentPage() {
       {/* 3. Our Website Development Services */}
       <section className="py-16 md:py-24 bg-[#FFF9F4] text-[#0B0B0F] border-b border-[#E8E5E2]">
         <Container>
-          <div className="max-w-3xl mx-auto text-center mb-14 space-y-3">
-            <span className="inline-block text-[11px] font-bold tracking-wider text-[#FF5A00] bg-[#FFF3E9] px-3 py-1 rounded-md uppercase">
-              WHAT WE BUILD
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B0B0F]">
-              Our Website Development Services
-            </h2>
-            <p className="text-sm sm:text-base text-[#4B5563] max-w-2xl mx-auto">
-              Practical website development options designed around your business goals, whether you
-              need a focused company website, a WordPress setup, or a custom e-commerce storefront.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {WEBSITE_SERVICES.map((service) => {
-              const Icon = service.icon;
-              return (
-                <div
-                  key={service.title}
-                  className="bg-white rounded-2xl p-7 border border-[#E8E5E2] shadow-2xs hover:shadow-lg hover:border-[#FF5A00]/40 transition-all duration-300 flex flex-col"
-                >
-                  <div className="w-11 h-11 rounded-xl bg-[#FFF3E9] border border-[#FF5A00]/15 flex items-center justify-center text-[#FF5A00] mb-5">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-bold text-[#0B0B0F] mb-2.5">
-                    {service.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                    {service.description}
-                  </p>
-                </div>
-              );
-            })}
+          <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <span className="block text-sm text-[#4B5563]">What we build</span>
+              <h2 className="v6-display mt-3 text-[clamp(2rem,4vw,3.4rem)] lg:sticky lg:top-28">
+                Our Website Development Services
+              </h2>
+              <p className="mt-5 max-w-sm text-base leading-relaxed text-[#4B5563]">
+                Practical website development options designed around your business goals, whether you
+                need a focused company website, a WordPress setup, or a custom e-commerce storefront.
+              </p>
+            </div>
+            <ul className="lg:col-span-8 border-t border-[#0B0B0F]/15">
+              {WEBSITE_SERVICES.map((service) => (
+                <li key={service.title} className="grid gap-x-8 gap-y-2 border-b border-[#0B0B0F]/15 py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+                  <h3 className="v6-display text-xl sm:text-2xl">{service.title}</h3>
+                  <p className="text-[15px] leading-relaxed text-[#4B5563]">{service.description}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </Container>
       </section>
@@ -395,40 +363,25 @@ async function WebsiteDevelopmentPage() {
       {/* 4. Why Choose KASH Technology? */}
       <section className="py-16 md:py-24 bg-[#0B0B0F] text-white border-b border-white/10">
         <Container>
-          <div className="max-w-3xl mx-auto text-center mb-14 space-y-3">
-            <span className="inline-block text-[11px] font-bold tracking-wider text-[#FF8A3D] bg-white/10 px-3 py-1 rounded-md uppercase">
-              WHY KASH TECHNOLOGY
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-              Why Choose KASH Technology for Website Development in Baghpat?
-            </h2>
-            <p className="text-sm sm:text-base text-[#9CA3AF] max-w-2xl mx-auto">
-              We focus on delivering reliable websites with careful attention to design,
-              functionality, performance, and user experience.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
-            {WHY_CHOOSE_POINTS.map((point, index) => (
-              <div
-                key={point.title}
-                className={`rounded-2xl p-6 bg-[#13141B] border border-white/10 hover:border-[#FF5A00]/40 transition-colors ${
-                  index === WHY_CHOOSE_POINTS.length - 1 ? "sm:col-span-2 lg:col-span-3 lg:max-w-2xl lg:mx-auto lg:w-full" : ""
-                }`}
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#FF5A00]/15 text-[#FF8A3D] flex items-center justify-center shrink-0 mt-0.5">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <h3 className="text-base font-bold text-white">{point.title}</h3>
-                    <p className="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">
-                      {point.description}
-                    </p>
-                  </div>
+          <div className="grid gap-x-16 gap-y-10 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <span className="block text-sm text-[#FF8A3D]">Why KASH Technology</span>
+              <h2 className="v6-display mt-3 text-[clamp(2rem,4vw,3.4rem)] text-white">
+                Why Choose KASH Technology for Website Development in Baghpat?
+              </h2>
+              <p className="mt-5 max-w-sm text-base leading-relaxed text-[#FFF9F4]/65">
+                We focus on delivering reliable websites with careful attention to design,
+                functionality, performance, and user experience.
+              </p>
+            </div>
+            <dl className="lg:col-span-7 border-t border-white/15">
+              {WHY_CHOOSE_POINTS.map((point) => (
+                <div key={point.title} className="grid gap-x-8 gap-y-1 border-b border-white/15 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+                  <dt className="v6-display text-xl text-white">{point.title}</dt>
+                  <dd className="text-[15px] leading-relaxed text-[#FFF9F4]/65">{point.description}</dd>
                 </div>
-              </div>
-            ))}
+              ))}
+            </dl>
           </div>
         </Container>
       </section>
@@ -459,13 +412,13 @@ async function WebsiteDevelopmentPage() {
       {/* 8. Contact and Project Consultation + Internal Links */}
       <section className="py-16 md:py-24 bg-[#0B0B0F] text-white">
         <Container>
-          <div className="rounded-3xl bg-gradient-to-br from-[#14151E] via-[#12131A] to-[#1D1512] border border-white/10 p-8 sm:p-12 mb-14">
+          <div className="border-y border-white/15 py-12 sm:py-16 mb-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8 space-y-4">
-                <span className="inline-block text-[11px] font-bold tracking-wider text-[#FF8A3D] bg-white/10 px-3 py-1 rounded-md uppercase">
-                  CONTACT & PROJECT CONSULTATION
+                <span className="block text-sm text-[#FF8A3D]">
+                  Contact and project consultation
                 </span>
-                <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                <h2 className="v6-display text-[clamp(2rem,4.4vw,3.8rem)] text-white">
                   Grow Your Business with KASH Technology — Your Website Development Partner in Baghpat
                 </h2>
                 <p className="text-sm sm:text-base text-[#D1D5DB] leading-relaxed max-w-2xl">
@@ -478,14 +431,14 @@ async function WebsiteDevelopmentPage() {
               <div className="lg:col-span-4 flex flex-col gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white text-sm font-bold shadow-lg shadow-[#FF5A00]/25 hover:brightness-105 transition-all"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#FF5A00] text-white text-sm font-bold hover:bg-[#FF8A3D] transition-colors shadow-lg shadow-[#FF5A00]/25 hover:brightness-105 transition-all"
                 >
                   <span>Book a Project Consultation</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
                   href={`tel:${SITE_CONFIG.contactPhonePrimary.replace(/\s+/g, "")}`}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/5 border border-white/15 text-white text-sm font-semibold hover:bg-white/10 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-transparent border border-white/25 text-white text-sm font-semibold hover:bg-white/10 transition-colors"
                 >
                   <Phone className="w-4 h-4 text-[#FF8A3D]" />
                   <span>Call {SITE_CONFIG.contactPhonePrimary}</span>
@@ -494,7 +447,7 @@ async function WebsiteDevelopmentPage() {
                   href={SITE_CONFIG.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white/5 border border-white/15 text-white text-sm font-semibold hover:bg-white/10 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-transparent border border-white/25 text-white text-sm font-semibold hover:bg-white/10 transition-colors"
                 >
                   <MessageSquare className="w-4 h-4 text-[#FF8A3D]" />
                   <span>Message on WhatsApp</span>
@@ -505,7 +458,7 @@ async function WebsiteDevelopmentPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm border-t border-white/10 pt-12">
             <div>
-              <h3 className="text-xs font-bold text-[#FF8A3D] uppercase tracking-wider mb-4">
+              <h3 className="text-base font-semibold text-white mb-4">
                 Related Services
               </h3>
               <ul className="space-y-2.5 text-[#9CA3AF]">
@@ -538,7 +491,7 @@ async function WebsiteDevelopmentPage() {
             </div>
 
             <div>
-              <h3 className="text-xs font-bold text-[#FF8A3D] uppercase tracking-wider mb-4">
+              <h3 className="text-base font-semibold text-white mb-4">
                 Featured Case Studies
               </h3>
               <ul className="space-y-2.5 text-[#9CA3AF]">
@@ -571,7 +524,7 @@ async function WebsiteDevelopmentPage() {
             </div>
 
             <div>
-              <h3 className="text-xs font-bold text-[#FF8A3D] uppercase tracking-wider mb-4">
+              <h3 className="text-base font-semibold text-white mb-4">
                 Service Areas
               </h3>
               <p className="text-xs text-[#9CA3AF] mb-3 leading-relaxed">
@@ -593,7 +546,7 @@ async function WebsiteDevelopmentPage() {
                   <Link
                     key={loc.href}
                     href={loc.href}
-                    className="text-xs px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-[#D1D5DB] hover:border-[#FF5A00]/50 hover:text-white transition-colors"
+                    className="text-xs px-2.5 py-1 rounded-full bg-transparent border border-white/20 text-[#D1D5DB] hover:border-[#FF5A00]/50 hover:text-white transition-colors"
                   >
                     {loc.name}
                   </Link>

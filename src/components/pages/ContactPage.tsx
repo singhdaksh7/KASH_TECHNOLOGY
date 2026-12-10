@@ -1,37 +1,65 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  Phone,
-  Mail,
-  MessageSquare,
-  Send,
-  CheckCircle2,
-  Clock,
-  ShieldCheck,
-} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
-import { StudioButton } from "@/components/public-ui";
 import { SITE_CONFIG } from "@/lib/constants";
 import { trackLeadGenerated } from "@/lib/analytics";
 
+const SERVICES = [
+  "Website Development",
+  "Custom Software & CRM",
+  "Mobile App Development",
+  "ERP / Operations Software",
+  "SaaS Development",
+  "AI & Automation",
+  "Branding & Video",
+  "Digital Marketing & SEO",
+];
+
+type Field = "fullName" | "email" | "message";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function problem(field: Field, value: string): string {
+  const v = value.trim();
+  if (field === "fullName") return v.length < 2 ? "Tell us your name." : "";
+  if (field === "email") return !v ? "Add an email so we can reply." : !EMAIL_RE.test(v) ? "That email does not look complete. Check the part after the @." : "";
+  return v.length < 10 ? "A sentence or two about the project is enough." : "";
+}
+
+const inputCls = (bad: boolean) =>
+  `mt-2 block w-full border-0 border-b-2 bg-transparent px-0 py-3 text-lg outline-none transition-colors placeholder:text-[#0B0B0F]/35 focus:border-[#FF5A00] ${bad ? "border-[#B42318]" : "border-[#0B0B0F]/25"}`;
+
 export function ContactPage() {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    serviceInterested: "Website Development",
-    message: "",
-  });
+  const [formData, setFormData] = useState({ fullName: "", email: "", phone: "", serviceInterested: "Website Development", message: "" });
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
+  // Project pages link here with ?service=<name>.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("service");
+    if (!wanted) return;
+    const match = SERVICES.find((s) => s.toLowerCase().includes(wanted.toLowerCase().split(" ")[0]));
+    if (!match) return;
+    const t = setTimeout(() => setFormData((d) => ({ ...d, serviceInterested: match })), 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  const errors: Record<Field, string> = {
+    fullName: problem("fullName", formData.fullName),
+    email: problem("email", formData.email),
+    message: problem("message", formData.message),
+  };
+  const show = (f: Field) => (touched[f] ? errors[f] : "");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setTouched({ fullName: true, email: true, message: true });
+    if (errors.fullName || errors.email || errors.message) return;
     setLoading(true);
     setErrorMsg("");
-
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -45,11 +73,9 @@ export function ContactPage() {
           source: "contact_page",
         }),
       });
-
       if (!res.ok) {
-        throw new Error("We could not send your message right now. Please contact us directly by phone or WhatsApp.");
+        throw new Error("Your message did not go through. Call or WhatsApp us using the details on this page and we will pick it up there.");
       }
-
       setSubmitted(true);
       trackLeadGenerated({
         formName: "contact_page_form",
@@ -57,205 +83,127 @@ export function ContactPage() {
         leadSource: "contact_page",
       });
     } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : "Something went wrong. Please reach out directly.");
+      setErrorMsg(err instanceof Error ? err.message : "Something went wrong. Call or WhatsApp us instead.");
     } finally {
       setLoading(false);
     }
   };
 
+  const phoneHref = `tel:${SITE_CONFIG.contactPhonePrimary.replace(/[^\d+]/g, "")}`;
+
   return (
-    <div className="bg-[#FFF9F4] text-[#0B0B0F] overflow-hidden pt-20">
-      <section className="py-14 lg:py-24 bg-white border-b border-[#E8E5E2]">
+    <div className="bg-[#FFF9F4] text-[#0B0B0F] pt-[73px]">
+      <section className="py-16 lg:py-24">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left Column: Direct Contact Info */}
-            <div className="lg:col-span-5 space-y-8">
-              <div className="space-y-4">
-                <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#FF5A00]">
-                  Contact Us
-                </span>
+          <div className="grid gap-x-16 gap-y-14 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <h1 className="v6-display text-[clamp(2.6rem,6vw,5rem)]">Tell us about your project.</h1>
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-[#4B5563]">
+                Send a short brief here, or skip the form and talk to us directly. We read every message ourselves.
+              </p>
 
-                <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#0B0B0F]">
-                  Tell us about your project.
-                </h1>
-
-                <p className="text-base text-[#4B5563] leading-relaxed">
-                  Share what you want to build or improve. You can send a quick brief here or reach out directly by phone, email or WhatsApp.
-                </p>
-              </div>
-
-              <div className="space-y-4 pt-2">
-                <a
-                  href={`tel:${SITE_CONFIG.contactPhonePrimary.replace(/[^\d+]/g, "")}`}
-                  className="flex items-center gap-4 p-4 rounded-2xl bg-[#FFF9F4] border border-[#E8E5E2] hover:border-[#FF5A00] transition-colors group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#E8E5E2] flex items-center justify-center text-[#FF5A00] group-hover:scale-105 transition-transform">
-                    <Phone className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-400 block">Phone</span>
-                    <span className="text-sm font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
-                      {SITE_CONFIG.contactPhonePrimary}
-                    </span>
-                  </div>
-                </a>
-
-                <a
-                  href={`mailto:${SITE_CONFIG.contactEmail}`}
-                  className="flex items-center gap-4 p-4 rounded-2xl bg-[#FFF9F4] border border-[#E8E5E2] hover:border-[#FF5A00] transition-colors group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#E8E5E2] flex items-center justify-center text-[#FF5A00] group-hover:scale-105 transition-transform">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-400 block">Email</span>
-                    <span className="text-sm font-bold text-[#0B0B0F] group-hover:text-[#FF5A00] transition-colors">
-                      {SITE_CONFIG.contactEmail}
-                    </span>
-                  </div>
-                </a>
-
+              <ul className="mt-10 border-t border-[#0B0B0F]/15">
                 {SITE_CONFIG.whatsappUrl && (
-                  <a
-                    href={SITE_CONFIG.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-2xl bg-[#FFF9F4] border border-[#E8E5E2] hover:border-emerald-500 transition-colors group"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-white border border-[#E8E5E2] flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform">
-                      <MessageSquare className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-stone-400 block">WhatsApp</span>
-                      <span className="text-sm font-bold text-[#0B0B0F] group-hover:text-emerald-600 transition-colors">
-                        Message us on WhatsApp &rarr;
+                  <li className="border-b border-[#0B0B0F]/15">
+                    <a href={SITE_CONFIG.whatsappUrl} target="_blank" rel="noopener noreferrer" className="group flex items-baseline justify-between gap-4 py-5">
+                      <span>
+                        <span className="block text-sm text-[#4B5563]">Quickest reply</span>
+                        <span className="v6-display text-2xl group-hover:text-[#FF5A00] transition-colors">WhatsApp us</span>
                       </span>
-                    </div>
-                  </a>
+                      <span aria-hidden="true" className="text-xl text-[#0B0B0F]/40 group-hover:text-[#FF5A00]">→</span>
+                    </a>
+                  </li>
                 )}
-              </div>
-
-              <div className="pt-4 border-t border-[#E8E5E2] space-y-2.5 text-xs text-[#4B5563]">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#FF5A00]" />
-                  <span>We review every inquiry directly and follow up promptly.</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#FF5A00]" />
-                  <span>Your project details and contact information stay private.</span>
-                </div>
-              </div>
+                <li className="border-b border-[#0B0B0F]/15">
+                  <a href={phoneHref} className="group flex items-baseline justify-between gap-4 py-5">
+                    <span>
+                      <span className="block text-sm text-[#4B5563]">Call</span>
+                      <span className="v6-display text-2xl group-hover:text-[#FF5A00] transition-colors">{SITE_CONFIG.contactPhonePrimary}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-xl text-[#0B0B0F]/40 group-hover:text-[#FF5A00]">→</span>
+                  </a>
+                </li>
+                <li className="border-b border-[#0B0B0F]/15">
+                  <a href={`mailto:${SITE_CONFIG.contactEmail}`} className="group flex items-baseline justify-between gap-4 py-5">
+                    <span className="min-w-0">
+                      <span className="block text-sm text-[#4B5563]">Email</span>
+                      <span className="v6-display block break-all text-2xl group-hover:text-[#FF5A00] transition-colors">{SITE_CONFIG.contactEmail}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-xl text-[#0B0B0F]/40 group-hover:text-[#FF5A00]">→</span>
+                  </a>
+                </li>
+              </ul>
+              <p className="mt-6 max-w-sm text-sm leading-relaxed text-[#4B5563]">
+                Your details are used only to reply to you about this project.
+              </p>
             </div>
 
-            {/* Right Column: Project Inquiry Form */}
-            <div className="lg:col-span-7 bg-[#FFF9F4] p-8 sm:p-10 rounded-3xl border border-[#E8E5E2]">
-              {submitted ? (
-                <div className="py-16 text-center space-y-4">
-                  <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-[#0B0B0F]">Message Received</h3>
-                  <p className="text-sm text-[#4B5563] max-w-md mx-auto">
-                    Thank you for reaching out. Our team has received your project details and will get back to you soon.
-                  </p>
-                  <div className="pt-4">
-                    <StudioButton href="/" variant="secondary" size="md">
-                      Back to Homepage
-                    </StudioButton>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="pb-2 border-b border-[#E8E5E2]">
-                    <h3 className="text-xl font-bold text-[#0B0B0F]">Project Brief</h3>
-                    <p className="text-xs text-[#4B5563] mt-0.5">Share a few details about what you need and how we can reach you.</p>
-                  </div>
-
-                  {errorMsg && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-                      {errorMsg}
+            <div className="lg:col-span-7">
+              <div className="bg-white p-6 shadow-[0_30px_70px_-40px_rgba(11,11,15,0.35)] ring-1 ring-[#0B0B0F]/8 sm:p-10">
+                {submitted ? (
+                  <div role="status" className="py-12">
+                    <h2 className="v6-display text-4xl">Thanks, we have your message.</h2>
+                    <p className="mt-5 max-w-md text-lg leading-relaxed text-[#4B5563]">
+                      We will read it and reply to {formData.email} with questions or a plan. If it is urgent, WhatsApp or call us.
+                    </p>
+                    <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+                      <Link href="/portfolio" className="text-base font-semibold underline decoration-[#FF5A00] decoration-2 underline-offset-8 hover:text-[#FF5A00]">Look at our work while you wait</Link>
+                      <Link href="/" className="text-base font-semibold underline decoration-[#FF5A00] decoration-2 underline-offset-8 hover:text-[#FF5A00]">Back to the homepage</Link>
                     </div>
-                  )}
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} noValidate className="space-y-8" aria-label="Project enquiry">
+                    <h2 className="v6-display text-3xl">Project brief</h2>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {errorMsg && (
+                      <div role="alert" className="border-l-4 border-[#B42318] bg-[#FEF3F2] px-4 py-3 text-sm leading-relaxed text-[#7A271A]">{errorMsg}</div>
+                    )}
+
+                    <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="c-name" className="text-sm font-semibold">Your name</label>
+                        <input id="c-name" type="text" autoComplete="name" required aria-invalid={!!show("fullName")} aria-describedby="c-name-err"
+                          value={formData.fullName} onBlur={() => setTouched((t) => ({ ...t, fullName: true }))}
+                          onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} className={inputCls(!!show("fullName"))} />
+                        <p id="c-name-err" className="mt-1 min-h-5 text-sm text-[#B42318]">{show("fullName")}</p>
+                      </div>
+                      <div>
+                        <label htmlFor="c-email" className="text-sm font-semibold">Email</label>
+                        <input id="c-email" type="email" autoComplete="email" required aria-invalid={!!show("email")} aria-describedby="c-email-err"
+                          value={formData.email} onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={inputCls(!!show("email"))} />
+                        <p id="c-email-err" className="mt-1 min-h-5 text-sm text-[#B42318]">{show("email")}</p>
+                      </div>
+                      <div>
+                        <label htmlFor="c-phone" className="text-sm font-semibold">Phone or WhatsApp <span className="font-normal text-[#4B5563]">(optional)</span></label>
+                        <input id="c-phone" type="tel" autoComplete="tel" value={formData.phone}
+                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className={inputCls(false)} />
+                      </div>
+                      <div>
+                        <label htmlFor="c-service" className="text-sm font-semibold">What do you need?</label>
+                        <select id="c-service" value={formData.serviceInterested}
+                          onChange={(e) => setFormData({ ...formData, serviceInterested: e.target.value })} className={`${inputCls(false)} cursor-pointer`}>
+                          {SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
+                        </select>
+                      </div>
+                    </div>
+
                     <div>
-                      <label className="block text-xs font-bold text-[#0B0B0F] mb-1.5">Your Name *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Rahul Sharma"
-                        value={formData.fullName}
-                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-[#E8E5E2] text-sm focus:outline-none focus:border-[#FF5A00]"
-                      />
+                      <label htmlFor="c-message" className="text-sm font-semibold">About the project</label>
+                      <textarea id="c-message" rows={4} required aria-invalid={!!show("message")} aria-describedby="c-message-err"
+                        placeholder="What do you want to build or fix? Mention any existing website or software."
+                        value={formData.message} onBlur={() => setTouched((t) => ({ ...t, message: true }))}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })} className={`${inputCls(!!show("message"))} resize-y leading-relaxed`} />
+                      <p id="c-message-err" className="mt-1 min-h-5 text-sm text-[#B42318]">{show("message")}</p>
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#0B0B0F] mb-1.5">Email Address *</label>
-                      <input
-                        type="email"
-                        required
-                        placeholder="e.g. rahul@company.com"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-[#E8E5E2] text-sm focus:outline-none focus:border-[#FF5A00]"
-                      />
-                    </div>
-                  </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-[#0B0B0F] mb-1.5">Phone / WhatsApp</label>
-                      <input
-                        type="tel"
-                        placeholder="+91 98765 43210"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-[#E8E5E2] text-sm focus:outline-none focus:border-[#FF5A00]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#0B0B0F] mb-1.5">What do you need help with?</label>
-                      <select
-                        value={formData.serviceInterested}
-                        onChange={(e) => setFormData({ ...formData, serviceInterested: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-[#E8E5E2] text-sm focus:outline-none focus:border-[#FF5A00]"
-                      >
-                        <option value="Website Development">Website Development</option>
-                        <option value="Custom Software & CRM">Custom Software &amp; CRM</option>
-                        <option value="Mobile App Development">Mobile App Development</option>
-                        <option value="ERP / Operations Software">ERP / Operations Software</option>
-                        <option value="SaaS Development">SaaS Application</option>
-                        <option value="AI & Automation">AI &amp; Workflow Automation</option>
-                        <option value="Branding & Video">Branding, Design &amp; Video</option>
-                        <option value="Digital Marketing & SEO">Digital Marketing &amp; SEO</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[#0B0B0F] mb-1.5">Tell us about your project *</label>
-                    <textarea
-                      required
-                      rows={4}
-                      placeholder="Describe what you want to build, your goals or any existing website or software..."
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#E8E5E2] text-sm focus:outline-none focus:border-[#FF5A00] leading-relaxed"
-                    />
-                  </div>
-
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#FF5A00] to-[#FF8A3D] text-white font-bold text-sm hover:brightness-105 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>{loading ? "Sending..." : "Send Project Inquiry"}</span>
+                    <button type="submit" disabled={loading}
+                      className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#0B0B0F] px-8 py-4 text-base font-bold text-white transition-colors hover:bg-[#FF5A00] disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+                      {loading ? "Sending…" : "Send project brief"}
                     </button>
-                  </div>
-                </form>
-              )}
+                  </form>
+                )}
+              </div>
             </div>
           </div>
         </Container>

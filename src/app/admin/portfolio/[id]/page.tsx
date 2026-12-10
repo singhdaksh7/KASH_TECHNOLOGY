@@ -344,7 +344,7 @@ export default function PortfolioEditorPage() {
                   <label className="block font-semibold text-[#0B0B0F] mb-1">Pricing Display Label</label>
                   <input
                     type="text"
-                    placeholder="₹1,999 / year"
+                    placeholder="From ₹2,499 / year"
                     value={project.pricingLabel ?? ""}
                     onChange={(e) => setProject({ ...project, pricingLabel: e.target.value })}
                     className="w-full px-3 py-2 bg-white border border-[#E8E5E2] rounded-lg text-xs"
@@ -355,7 +355,7 @@ export default function PortfolioEditorPage() {
                   <input
                     type="number"
                     min={0}
-                    placeholder="1999"
+                    placeholder="2499"
                     value={project.annualPriceInr ?? ""}
                     onChange={(e) =>
                       setProject({
@@ -370,7 +370,7 @@ export default function PortfolioEditorPage() {
                   <label className="block font-semibold text-[#0B0B0F] mb-1">Free Trial Label</label>
                   <input
                     type="text"
-                    placeholder="15-day free trial"
+                    placeholder="7-day free trial"
                     value={project.freeTrialLabel ?? ""}
                     onChange={(e) => setProject({ ...project, freeTrialLabel: e.target.value })}
                     className="w-full px-3 py-2 bg-white border border-[#E8E5E2] rounded-lg text-xs"

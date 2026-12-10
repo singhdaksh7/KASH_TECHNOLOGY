@@ -1,21 +1,20 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Project } from "@/data/approved-projects";
-import { STATUS_LABEL } from "./status";
+import { RESTROCLIK_PRODUCT as RC } from "@/data/restroclik-product";
 
 /**
  * Product launch presentation for KASH Technology's own SaaS product.
  * Pricing, trial and status come from the portfolio record, never hardcoded here.
  */
 export function RestroClikShowcase({ project }: { project: Project }) {
-  const facts = [project.pricingLabel, project.freeTrialLabel].filter(Boolean) as string[];
 
   return (
     <section className="relative overflow-hidden bg-[#0B0B0F] text-[#FFF9F4]" aria-labelledby="restroclik-heading">
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rounded-full bg-[#FF5A00]/25 blur-[140px]" />
       <div className="relative mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 pt-20 lg:pt-28 pb-20 lg:pb-28">
         <p className="text-sm text-[#FF8A3D]">
-          Our own product · {STATUS_LABEL[project.statusType]}
+          A SaaS product by KASH Technology, live at restroclik.in
         </p>
 
         <div className="mt-6 grid lg:grid-cols-12 gap-x-10 gap-y-14 items-end">
@@ -24,34 +23,30 @@ export function RestroClikShowcase({ project }: { project: Project }) {
               Restro<span className="text-[#FF5A00]">Clik</span>
             </h2>
             <p className="mt-6 text-xl sm:text-2xl leading-snug text-[#FFF9F4]/90 max-w-md">
-              Billing software for restaurants, built and owned by KASH Technology.
+              Billing software for restaurants, cafés, bakeries and shops. Built and owned by KASH Technology.
             </p>
             <p className="mt-4 text-base leading-relaxed text-[#FFF9F4]/65 max-w-md">
-              Take dine-in, takeaway and delivery orders at the counter, print GST bills on a normal receipt printer and check the day&apos;s sales from your phone. It runs in the browser on the laptop, tablet or phone you already have.
+              Take dine-in, takeaway and delivery orders at the counter, print GST bills on a thermal receipt printer and read the day&apos;s sales reports. It runs in the browser on the laptop, tablet or phone you already have.
             </p>
 
-            {facts.length > 0 && (
-              <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
-                {facts.map((f) => (
-                  <div key={f}>
-                    <dt className="sr-only">Plan</dt>
-                    <dd className="v6-display text-3xl text-[#FFF9F4]">{f}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {project.statusType !== "REAL PROJECT" && (
-              <p className="mt-4 text-sm text-[#FFF9F4]/55 max-w-md">
-                RestroClik is currently {STATUS_LABEL[project.statusType].toLowerCase()}. Ask us for an early demo.
-              </p>
-            )}
+            <dl className="mt-8 grid grid-cols-2 gap-x-10 gap-y-2 max-w-md">
+              <div>
+                <dt className="text-sm text-[#FFF9F4]/55">Core POS from</dt>
+                <dd className="v6-display text-3xl text-[#FFF9F4]">{RC.startingPrice}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-[#FFF9F4]/55">Try it first</dt>
+                <dd className="v6-display text-3xl text-[#FFF9F4]">{RC.trial}</dd>
+              </div>
+            </dl>
+            <p className="mt-4 text-sm text-[#FFF9F4]/55 max-w-md">{RC.planNote}</p>
 
             <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <Link href={project.href} className="inline-flex items-center rounded-full bg-[#FF5A00] px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#FF8A3D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8A3D]">
-                See how it works
-              </Link>
-              <Link href="/contact" className="text-sm font-semibold text-[#FFF9F4] underline decoration-[#FF5A00] decoration-2 underline-offset-8 hover:text-[#FF8A3D]">
-                Ask for a demo
+              <a href={RC.url} target="_blank" rel="noopener" className="inline-flex items-center rounded-full bg-[#FF5A00] px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#FF8A3D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8A3D]">
+                Visit restroclik.in
+              </a>
+              <Link href={project.href} className="text-sm font-semibold text-[#FFF9F4] underline decoration-[#FF5A00] decoration-2 underline-offset-8 hover:text-[#FF8A3D]">
+                How we built it
               </Link>
             </div>
           </div>

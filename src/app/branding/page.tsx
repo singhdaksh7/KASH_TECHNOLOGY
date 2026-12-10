@@ -1,3 +1,5 @@
+import { ServiceFeatures } from "@/components/service/ServiceFeatures";
+import { ServiceCrossLinks } from "@/components/service/ServiceCrossLinks";
 import type { Metadata } from "next";
 import { HeroDiagonal } from "@/components/sections/HeroDiagonal";
 import { ProcessSteps } from "@/components/sections/ProcessSteps";
@@ -122,47 +124,7 @@ function BrandingPage() {
       />
 
       {/* Offerings Grid on Ivory */}
-      <section className="py-20 md:py-28 bg-[#fbf8f2] text-[#111827] relative overflow-hidden border-b border-black/5">
-        <div className="absolute inset-0 circuit-pattern-ivory opacity-35 pointer-events-none" />
-
-        <Container className="relative z-10">
-          <div className="max-w-3xl mx-auto text-center mb-16 space-y-3">
-            <span className="text-[11px] font-mono font-bold tracking-[0.25em] text-[#f36b21] uppercase block">
-              DESIGN DISCIPLINE
-            </span>
-            <h2 className="font-serif-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#111827]">
-              Identity Systems Engineered to Scale
-            </h2>
-            <p className="text-sm sm:text-base text-[#6b7280] max-w-xl mx-auto">
-              We create cohesive brand languages that look authoritative across software interfaces, social feeds, and print media.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {BRANDING_CAPABILITIES.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="bg-white rounded-2xl p-7 border border-black/5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(243,107,33,0.1)] hover:border-[#f36b21]/40 transition-all duration-300 flex flex-col justify-between group"
-                >
-                  <div>
-                    <div className="w-12 h-12 rounded-xl bg-[#c5a880]/15 border border-[#c5a880]/30 flex items-center justify-center text-[#c5a880] mb-5 group-hover:bg-[#f36b21] group-hover:text-white transition-colors duration-300">
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-serif-heading text-xl font-bold text-[#111827] mb-2.5 group-hover:text-[#f36b21] transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#6b7280] leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
+      <ServiceFeatures title="Identity Systems Engineered to Scale" intro="We create cohesive brand languages that look authoritative across software interfaces, social feeds, and print media." layout="ruled" items={BRANDING_CAPABILITIES.map((x) => ({ title: x.title, text: x.description }))} />
 
       {/* Brand Process on Dark */}
       <ProcessSteps
@@ -173,16 +135,14 @@ function BrandingPage() {
       />
 
       {/* Philosophy Section on Ivory */}
-      <section className="py-20 md:py-24 bg-[#fbf8f2] text-[#111827] relative overflow-hidden border-b border-black/5">
+      <section className="py-20 lg:py-28 bg-[#FFF9F4] text-[#0B0B0F] border-b border-[#E8E5E2]">
         <Container className="relative z-10">
-          <div className="max-w-4xl mx-auto bg-white rounded-3xl p-8 sm:p-12 border border-black/5 shadow-xl">
-            <span className="text-[11px] font-mono font-bold tracking-[0.25em] text-[#f36b21] uppercase block mb-3">
-              REAL DESIGN STANDARDS
-            </span>
-            <h3 className="font-serif-heading text-2xl sm:text-3xl font-bold text-[#111827] mb-4">
+          <div className="max-w-4xl border-t-2 border-[#FF5A00] pt-8">
+            <span className="block text-sm text-[#4B5563] mb-3">Real design standards</span>
+            <h3 className="v6-display text-3xl sm:text-4xl mb-5">
               More Than Just a Logo
             </h3>
-            <p className="text-sm sm:text-base text-[#4b5563] leading-relaxed mb-6">
+            <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed mb-8">
               A logo without a system fails the moment you build a website or launch a campaign. We build complete visual identities—colors, typography rules, component tokens, and spacing geometry—that empower your team to communicate with absolute consistency.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs font-medium text-[#111827]">
@@ -216,6 +176,7 @@ function BrandingPage() {
       />
 
       {/* Conversion Banner */}
+      <ServiceCrossLinks current="/branding" />
       <CtaBanner
         variant="ivory"
         title="Ready to Build an Unmistakable Brand?"

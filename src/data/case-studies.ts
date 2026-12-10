@@ -31,18 +31,18 @@ export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
     subtitle: "SaaS / Restaurant POS / Billing Software",
     industry: "Restaurants, Cafés & Food Businesses",
     category: "SaaS / Restaurant POS",
-    status: "STAGING",
+    status: "REAL PROJECT",
     statusNote:
-      "KASH Technology proprietary SaaS product currently in Staging / Pre-launch. Annual plan: ₹1,999/year with a 15-day free trial. Official product website and self-serve free trial buttons will activate publicly upon production launch. Contact us for an early demo or pre-launch onboarding.",
+      "KASH Technology proprietary SaaS product, available at restroclik.in. Core POS from ₹2,499/year with a 7-day free trial; optional modules and extra stores are priced separately. Pricing checked against restroclik.in on 10 Dec 2026.",
     coverImage: "/images/projects/restroclik-cover.webp",
     coverAlt: "RestroClik restaurant billing and POS software on desktop, tablet POS, mobile PWA and thermal receipt printer",
     isPromotionalCover: false,
     isOwnProduct: true,
     ownershipLabel: "KASH Technology Proprietary SaaS",
     targetCustomers: "Restaurants, cafés, pizza outlets, bakeries and food businesses",
-    pricingLabel: "₹1,999 / year",
-    annualPriceInr: 1999,
-    freeTrialLabel: "15-day free trial",
+    pricingLabel: "From ₹2,499 / year",
+    annualPriceInr: 2499,
+    freeTrialLabel: "7-day free trial",
     seoTitle: "RestroClik – Restaurant Billing & POS Software | KASH Technology",
     seoDescription:
       "RestroClik is an affordable restaurant billing and POS software by KASH Technology, designed for restaurants, cafés and food businesses.",
@@ -54,7 +54,7 @@ export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
       },
       {
         url: "/images/projects/screenshots/restroclik-dashboard.webp",
-        alt: "RestroClik restaurant overview dashboard showing 15-day free trial and sales summary",
+        alt: "RestroClik restaurant overview dashboard showing 7-day free trial and sales summary",
         caption: "Restaurant overview dashboard showing subscription trial status, gross sales, completed orders and payment breakdown",
       },
       {
@@ -77,7 +77,7 @@ export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
       { label: "E-commerce Development", href: "/ecommerce-development" },
     ],
     description:
-      "RestroClik is an affordable, multi-tenant restaurant billing and POS SaaS platform built and owned by KASH Technology for restaurants, cafés, pizza outlets, bakeries and food businesses — priced at ₹1,999/year with a 15-day free trial.",
+      "RestroClik is an affordable, multi-tenant restaurant billing and POS SaaS platform built and owned by KASH Technology for restaurants, cafés, pizza outlets, bakeries and food businesses — priced at from ₹2,499/year with a 7-day free trial.",
     problem: [
       "Independent restaurants, cafés, pizza outlets and bakeries often face expensive, complicated POS software locked to proprietary hardware or heavy annual fees.",
       "Counter staff need fast GST billing for dine-in, takeaway and delivery orders across desktop, tablet and mobile browsers, while owners need clear daily sales reports and clean multi-outlet management.",
@@ -97,7 +97,7 @@ export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
       { title: "Mobile-Friendly PWA", description: "Installable Progressive Web App responsive across desktop monitors, counter tablets and smartphones." },
       { title: "Multi-Tenant Restaurant Management", description: "Separate restaurant accounts with strict tenant isolation so each food business manages its own menu, bills and staff." },
       { title: "Master Administrator Dashboard", description: "Central super-admin console for onboarding restaurants, monitoring active tenants and overseeing accounts." },
-      { title: "Subscription Management", description: "Automated 15-day free trial tracking and ₹1,999/year annual subscription lifecycle controls." },
+      { title: "Subscription Management", description: "Automated 7-day free trial tracking and ₹2,499/year annual subscription lifecycle controls." },
       { title: "Separate Restaurant Accounts", description: "Dedicated restaurant workspaces with isolated login sessions, settings, menus and order histories." },
     ],
     technologies: ["React 19", "TypeScript", "Vite PWA", "Fastify", "PostgreSQL", "Multi-Tenant SaaS", "PDFKit", "ExcelJS"],
@@ -109,7 +109,7 @@ export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
     ],
     process: [
       { title: "Counter Workflow Research", description: "Mapped real billing speeds, menu search shortcuts, GST rules and split-payment patterns used at busy cafés and food counters." },
-      { title: "Multi-Tenant SaaS Foundation", description: "Built isolated restaurant accounts, master admin onboarding and 15-day trial / annual subscription controls." },
+      { title: "Multi-Tenant SaaS Foundation", description: "Built isolated restaurant accounts, master admin onboarding and 7-day trial / annual subscription controls." },
       { title: "Staging & Pre-Launch QA", description: "Validated POS billing speed, menu imports, GST receipts and mobile PWA layouts across devices in staging ahead of public launch." },
     ],
     security: [
@@ -124,7 +124,7 @@ export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
       },
       {
         title: "Native Multi-Tenant Subscription Architecture",
-        description: "Supports transparent ₹1,999/year annual billing, 15-day free trial management and clean isolation across separate restaurant accounts.",
+        description: "Supports transparent ₹2,499/year annual billing, 7-day free trial management and clean isolation across separate restaurant accounts.",
       },
     ],
   },

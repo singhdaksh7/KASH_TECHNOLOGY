@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cms, getSettings } from "@/lib/cms";
+import { cms, getSettings, getPortfolioProjects } from "@/lib/cms";
+import { STATUS_LABEL } from "@/components/home/v6/status";
 import { isValidSlugSegment } from "@/lib/cms/reserved-slugs";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema } from "@/lib/seo/schema";
@@ -215,6 +216,20 @@ export default async function ProjectPage({ params }: Props) {
     });
   }
 
+  const portfolio = await getPortfolioProjects();
+  const related = portfolio
+    .filter((p) => p.slug !== slug)
+    .sort((a, b) => Number(b.category === project.category) - Number(a.category === project.category) || (a.displayOrder ?? 999) - (b.displayOrder ?? 999))
+    .slice(0, 3)
+    .map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      category: p.category,
+      image: p.thumbnail || p.hero || "/images/projects/fuelops-cover.webp",
+      href: p.internalHref || `/work/${p.slug}`,
+      statusLabel: STATUS_LABEL[p.projectStatus],
+    }));
+
   return (
     <>
       {crumbs && <JsonLd data={crumbs} />}
@@ -224,6 +239,7 @@ export default async function ProjectPage({ params }: Props) {
         statusNote={loaded.statusNote}
         isPromotionalCover={loaded.isPromotionalCover}
         relatedServices={loaded.relatedServices}
+        related={related}
       />
     </>
   );
