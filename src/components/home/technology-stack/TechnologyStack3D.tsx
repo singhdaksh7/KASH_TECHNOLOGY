@@ -11,8 +11,8 @@ export interface TechnologyStack3DProps {
   overallProgress: number; // 0..1 across all 5 stages
   progressRef?: React.MutableRefObject<{ stageProgress: number; overallProgress: number }>;
   prefersReducedMotion?: boolean;
-  /** Fraction of the canvas width the scene centre is pushed to the right (text sits on the left). */
-  shiftFraction?: number;
+  /** Width in px, measured from the canvas' left edge, that the text column occupies. The scene is framed in the space to its right. */
+  safeLeftPx?: number;
   onWebGLFallback?: () => void;
   onReady?: () => void;
 }
@@ -27,7 +27,7 @@ interface PacketTrack {
 
 interface StageController {
   group: THREE_TYPE.Group;
-  cameraBase: { radius: number; y: number; startAngle: number; sweep: number };
+  cameraBase: { radius: number; y: number; startAngle: number; sweep: number; halfW?: number };
   update: (time: number, progress: number, visibility: number) => void;
 }
 
@@ -661,121 +661,330 @@ function buildStage03Workflows(THREE: typeof THREE_TYPE): StageController {
 }
 
 /* ========================================================================= */
-/* STAGE 04 — ARTIFICIAL INTELLIGENCE                                        */
-/* Rotating faceted AI core, 3 orbital gimbal rings, processing nodes        */
+/* STAGE 04 — INTELLIGENT AUTOMATION                                         */
+/* Incoming data → processing unit → connected workflow modules → decision   */
+/* gate → structured outputs, carried on a belt by animated data packets.    */
 /* ========================================================================= */
-function buildStage04AI(THREE: typeof THREE_TYPE): StageController {
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+function buildStage04Automation(THREE: typeof THREE_TYPE): StageController {
   const group = new THREE.Group();
   const M = makeMaterials(THREE);
+  const BELT_TOP = -0.42;
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-  // Faceted AI Core + Wireframe Lattice + Inner Glowing Energy Sphere
-  const coreGroup = new THREE.Group();
-  const coreSolid = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.92, 1),
-    new THREE.MeshStandardMaterial({
-      color: 0x1c1c22,
-      metalness: 0.82,
-      roughness: 0.2,
-      flatShading: true,
-    })
-  );
-  const coreWire = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.98, 1),
-    new THREE.MeshBasicMaterial({
-      color: 0xff8a3d,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.55,
-    })
-  );
-  const coreInner = new THREE.Mesh(new THREE.SphereGeometry(0.54, 24, 24), M.orangeGlow);
-  coreGroup.add(coreSolid, coreWire, coreInner);
-  group.add(coreGroup);
-
-  // 3 Independent Tilted Orbital Gimbal Rings
-  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.036, 14, 64), M.orangeGlow);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.12, 0.028, 14, 64), M.cyanGlow);
-  const ring3 = new THREE.Mesh(new THREE.TorusGeometry(2.58, 0.022, 14, 64), M.purpleGlow);
-  group.add(ring1, ring2, ring3);
-
-  // 6 Orbiting Processing Nodes with Luminous Neural Links
-  const nodeConfigs = [
-    { radius: 2.35, speed: 0.65, phase: 0, elev: 0.85, mat: M.orangeGlow },
-    { radius: 2.45, speed: -0.55, phase: 1.1, elev: -0.75, mat: M.cyanGlow },
-    { radius: 2.2, speed: 0.72, phase: 2.2, elev: 0.55, mat: M.emeraldGlow },
-    { radius: 2.55, speed: -0.62, phase: 3.3, elev: -0.45, mat: M.amberGlow },
-    { radius: 2.3, speed: 0.58, phase: 4.4, elev: 0.95, mat: M.purpleGlow },
-    { radius: 2.4, speed: -0.68, phase: 5.4, elev: -0.85, mat: M.cyanGlow },
-  ];
-
-  const satNodes: Array<{
-    group: THREE_TYPE.Group;
-    line: THREE_TYPE.Line;
-    cfg: (typeof nodeConfigs)[number];
-  }> = [];
-
-  nodeConfigs.forEach((cfg) => {
-    const nGroup = new THREE.Group();
-    nGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), M.trim));
-    nGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), cfg.mat));
-    group.add(nGroup);
-
-    const lineGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(cfg.radius, cfg.elev, 0),
-    ]);
-    const lineMat = new THREE.LineBasicMaterial({
-      color: cfg.mat.color,
-      transparent: true,
-      opacity: 0.55,
-    });
-    const line = new THREE.Line(lineGeo, lineMat);
-    group.add(line);
-
-    satNodes.push({ group: nGroup, line, cfg });
+  // Ground plate with a fine orange edge
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.14, 3.5), M.plinth);
+  plate.position.set(0, -0.99, 0);
+  group.add(plate);
+  [-1, 1].forEach((s) => {
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(9.9, 0.026, 0.026), M.orangeGlow);
+    edge.position.set(0, -0.915, s * 1.75);
+    group.add(edge);
   });
+
+  /* ---- Path definitions: shared trunk, then an approve / review fork ---- */
+  const trunkPts = [
+    V(-4.35, -0.8, 0.3), V(-3.7, -0.62, 0.12), V(-3.0, BELT_TOP, 0.02), V(-2.3, BELT_TOP, 0),
+    V(-0.8, BELT_TOP, 0), V(0.5, BELT_TOP, 0), V(1.95, BELT_TOP, 0),
+  ];
+  const branchPts = (s: number) => [V(1.95, BELT_TOP, 0), V(2.55, BELT_TOP, s * 0.42), V(3.1, BELT_TOP, s * 1.0), V(3.62, BELT_TOP, s * 1.02)];
+  const trunk = new THREE.CatmullRomCurve3(trunkPts);
+  const branchA = new THREE.CatmullRomCurve3(branchPts(-1));
+  const branchB = new THREE.CatmullRomCurve3(branchPts(1));
+  const lenT = trunk.getLength();
+  const lenB = branchA.getLength();
+  const F = lenT / (lenT + lenB);
+
+  // Conveyor: a tube squashed flat (baked into the geometry).
+  const buildBelt = (pts: THREE_TYPE.Vector3[]) => {
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((v) => v.clone().add(V(0, -0.1, 0)))), 56, 0.14, 6, false);
+    const pos = geo.getAttribute("position") as THREE_TYPE.BufferAttribute;
+    const c = new THREE.CatmullRomCurve3(pts.map((v) => v.clone().add(V(0, -0.1, 0))));
+    for (let i = 0; i < pos.count; i++) {
+      // squash vertices vertically toward the curve's local height (approx: use nearest sample by index)
+      const ring = Math.floor(i / 7);
+      const centre = c.getPointAt(Math.min(1, ring / 56));
+      pos.setY(i, centre.y + (pos.getY(i) - centre.y) * 0.36);
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    return new THREE.Mesh(geo, M.chassis);
+  };
+  group.add(buildBelt(trunkPts.slice(2)));
+  group.add(buildBelt(branchPts(-1)));
+  group.add(buildBelt(branchPts(1)));
+  [trunkPts.slice(2), branchPts(-1), branchPts(1)].forEach((pts) => {
+    const groove = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((v) => v.clone().add(V(0, -0.046, 0)))), 56, 0.014, 6, false),
+      M.tubeOrange
+    );
+    group.add(groove);
+  });
+
+  /* ---- Incoming data: a loose pile of mismatched records ---- */
+  const rawMat = [0xd9a066, 0xece3d8, 0x7a7a84, 0xff8a3d].map(
+    (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.15 })
+  );
+  const pile: Array<{ mesh: THREE_TYPE.Mesh; base: number; ph: number }> = [];
+  for (let i = 0; i < 11; i++) {
+    const w = 0.16 + ((i * 37) % 13) / 60;
+    const h = 0.1 + ((i * 53) % 11) / 70;
+    const d = 0.14 + ((i * 29) % 9) / 60;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rawMat[i % 4]);
+    const px = -4.75 + ((i * 7) % 5) * 0.22 + (i % 2) * 0.08;
+    const pz = -0.8 + ((i * 11) % 7) * 0.26;
+    const py = -0.92 + h / 2 + (i > 6 ? 0.12 : 0);
+    m.position.set(px, py, pz);
+    m.rotation.set(((i * 13) % 7) * 0.08, ((i * 19) % 9) * 0.35, ((i * 5) % 5) * 0.06);
+    group.add(m);
+    pile.push({ mesh: m, base: py, ph: i * 0.9 });
+  }
+
+  /* ---- Processing unit: an open tunnel through a graphite housing ---- */
+  const proc = new THREE.Group();
+  proc.position.set(-1.55, 0, 0);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.5), M.chassis);
+  top.position.y = 0.41;
+  const wallF = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.52, 0.55), M.chassis);
+  wallF.position.set(0, -0.3, 0.475);
+  const wallB = wallF.clone();
+  wallB.position.z = -0.475;
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.05, 1.56), M.trim);
+  lid.position.y = 0.88;
+  proc.add(top, wallF, wallB, lid);
+
+  const frameMats: THREE_TYPE.MeshStandardMaterial[] = [];
+  [-0.76, 0.76].forEach((fx) => {
+    const fm = M.orangeGlow.clone();
+    frameMats.push(fm);
+    const bars: Array<[number, number, number, number, number]> = [
+      [0.03, 0.03, 0.46, 0, -0.04], [0.03, 0.03, 0.46, 0, -0.5],
+      [0.03, 0.46, 0.03, 0.2, -0.27], [0.03, 0.46, 0.03, -0.2, -0.27],
+    ];
+    bars.forEach(([bx, by, bz, oz, oy]) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(bx, by, bz), fm);
+      b.position.set(fx, oy, oz);
+      proc.add(b);
+    });
+  });
+  // Face: a readable "rules running" panel + status lights
+  const panel = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.12, 0.52),
+    new THREE.MeshBasicMaterial({ map: createUICanvasTexture(THREE, "code") })
+  );
+  panel.position.set(0, 0.5, 0.756);
+  proc.add(panel);
+  const procLeds: THREE_TYPE.Mesh[] = [];
+  for (let i = 0; i < 5; i++) {
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), M.orangeGlow.clone());
+    led.position.set(-0.4 + i * 0.2, 0.12, 0.76);
+    proc.add(led);
+    procLeds.push(led);
+  }
+  // Sorting rotor on the roof
+  const rotor = new THREE.Group();
+  rotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 20), M.trim));
+  for (let i = 0; i < 8; i++) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.05), M.trim);
+    fin.position.set(Math.cos((i / 8) * Math.PI * 2) * 0.3, 0, Math.sin((i / 8) * Math.PI * 2) * 0.3);
+    fin.rotation.y = -(i / 8) * Math.PI * 2;
+    rotor.add(fin);
+  }
+  const rotorRing = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.022, 8, 40), M.orangeGlow);
+  rotorRing.rotation.x = Math.PI / 2;
+  rotor.add(rotorRing);
+  rotor.position.set(0, 1.02, 0);
+  proc.add(rotor);
+  group.add(proc);
+
+  /* ---- Connected workflow stations along the belt ---- */
+  const stationDefs: Array<{ x: number; variant: "approval" | "billing" | "reports" }> = [
+    { x: -0.2, variant: "approval" },
+    { x: 0.55, variant: "billing" },
+    { x: 1.25, variant: "reports" },
+  ];
+  const stations: Array<{ g: THREE_TYPE.Group; x: number; accent: THREE_TYPE.MeshStandardMaterial }> = [];
+  stationDefs.forEach((s) => {
+    const g = new THREE.Group();
+    [-0.3, 0.3].forEach((z) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.08), M.trim);
+      leg.position.set(0, -0.2, z);
+      g.add(leg);
+    });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.7), M.trim);
+    beam.position.y = 0.1;
+    g.add(beam);
+    const accent = M.orangeGlow.clone();
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.025, 0.5), accent);
+    strip.position.y = 0.146;
+    g.add(strip);
+    const card = new THREE.Group();
+    card.add(new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.46, 0.08), M.trim));
+    const face = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.6, 0.4),
+      new THREE.MeshBasicMaterial({ map: createUICanvasTexture(THREE, s.variant) })
+    );
+    face.position.z = 0.046;
+    card.add(face);
+    card.position.set(0, 0.46, 0);
+    g.add(card);
+    g.position.set(s.x, 0, 0);
+    group.add(g);
+    stations.push({ g, x: s.x, accent });
+  });
+  // Overhead link joining the modules to each other and to the decision gate
+  const linkCurve = new THREE.CatmullRomCurve3([V(-0.2, 0.46, 0), V(0.55, 0.52, 0), V(1.25, 0.52, 0), V(1.95, 0.4, 0)]);
+  group.add(new THREE.Mesh(new THREE.TubeGeometry(linkCurve, 32, 0.016, 6, false), M.tubeCyan));
+  const linkPackets: THREE_TYPE.Mesh[] = [];
+  for (let k = 0; k < 3; k++) {
+    const lp = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), M.amberGlow);
+    group.add(lp);
+    linkPackets.push(lp);
+  }
+
+  /* ---- Decision gate ---- */
+  const gate = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.8, 0.06), M.trim);
+  post.position.y = -0.05;
+  const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), M.orangeGlow);
+  diamond.position.y = 0.46;
+  const flapGeo = new THREE.BoxGeometry(0.5, 0.09, 0.045);
+  flapGeo.translate(0.25, 0, 0);
+  const flap = new THREE.Mesh(flapGeo, M.amberGlow);
+  flap.position.y = BELT_TOP + 0.1;
+  gate.add(post, diamond, flap);
+  gate.position.set(1.95, 0, 0);
+  group.add(gate);
+
+  /* ---- Structured outputs ---- */
+  const slabMat = new THREE.MeshStandardMaterial({ color: 0xf4e8dc, emissive: 0xffb677, emissiveIntensity: 0.16, roughness: 0.45, metalness: 0.1 });
+  const slabMatReview = new THREE.MeshStandardMaterial({ color: 0xffa04a, emissive: 0xff5a00, emissiveIntensity: 0.22, roughness: 0.45, metalness: 0.1 });
+  const tray = (z: number, count: number, mat: THREE_TYPE.MeshStandardMaterial) => {
+    const t = new THREE.Group();
+    t.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.9), M.chassis));
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.03, 0.03), M.orangeGlow);
+    rim.position.set(0, 0.07, 0.45);
+    t.add(rim);
+    const slabs: THREE_TYPE.Mesh[] = [];
+    for (let i = 0; i < count; i++) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.07, 0.54), mat);
+      s.position.set(((i % 2) - 0.5) * 0.02, 0.1 + i * 0.085, 0);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.074, 0.06), M.orangeGlow);
+      stripe.position.set(0, 0, 0.2);
+      s.add(stripe);
+      t.add(s);
+      slabs.push(s);
+    }
+    t.position.set(4.18, -0.5, z);
+    group.add(t);
+    return { t, slabs };
+  };
+  const trayA = tray(-1.02, 6, slabMat);
+  const trayB = tray(1.02, 3, slabMatReview);
+
+  /* ---- Data packets ---- */
+  const N = 12;
+  const packetGeo = new THREE.BoxGeometry(1, 1, 1);
+  const finalOk = new THREE.Color(0xf4e8dc);
+  const finalReview = new THREE.Color(0xffa04a);
+  const rawCols = [0xd9a066, 0xece3d8, 0x7a7a84, 0xff8a3d].map((c) => new THREE.Color(c));
+  const tmpCol = new THREE.Color();
+  const tmpV = new THREE.Vector3();
+  const rnd = (i: number, k: number) => {
+    const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const packets = Array.from({ length: N }, (_, i) => {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xd9a066, emissive: 0xff5a00, emissiveIntensity: 0, roughness: 0.5, metalness: 0.12 });
+    const mesh = new THREE.Mesh(packetGeo, mat);
+    group.add(mesh);
+    return {
+      mesh, mat, i,
+      review: i % 3 === 2,
+      raw: rawCols[i % 4],
+      rw: 0.19 + rnd(i, 1) * 0.12, rh: 0.15 + rnd(i, 2) * 0.1, rd: 0.17 + rnd(i, 3) * 0.1,
+      sx: rnd(i, 4) - 0.5, sy: rnd(i, 5), sz: (rnd(i, 6) - 0.5) * 2,
+      tx: 1 + rnd(i, 7) * 1.6, ty: 1 + rnd(i, 8) * 1.4, tz: 1 + rnd(i, 9) * 1.8,
+    };
+  });
+  const FINAL_W = 0.34, FINAL_H = 0.085, FINAL_D = 0.25;
+  const SPEED = 0.092;
 
   return {
     group,
-    cameraBase: { radius: 7.7, y: 1.7, startAngle: -0.35, sweep: 1.05 },
+    cameraBase: { radius: 8.6, y: 5.6, startAngle: -0.45, sweep: 0.5, halfW: 5.15 },
     update: (time, progress, visibility) => {
-      const easeOut = 1 - Math.pow(1 - Math.min(1, Math.max(0, progress * 1.15)), 3);
+      const e = 1 - Math.pow(1 - Math.min(1, Math.max(0, progress * 1.25)), 3);
 
-      // Core rotates & breathes
-      coreSolid.rotation.y = time * 0.55;
-      coreSolid.rotation.x = time * 0.32;
-      coreWire.rotation.y = -time * 0.42;
-      coreWire.rotation.z = time * 0.28;
-      const pulse = 0.92 + Math.sin(time * 2.8) * 0.1;
-      coreInner.scale.setScalar(pulse);
-
-      // Rings expand outward with scroll & tumble on independent axes
-      const expand = 0.72 + easeOut * 0.32;
-      ring1.scale.setScalar(expand);
-      ring1.rotation.set(Math.PI / 3 + time * 0.65, time * 0.45, 0);
-
-      ring2.scale.setScalar(expand);
-      ring2.rotation.set(-Math.PI / 4 + time * 0.42, -time * 0.58, time * 0.25);
-
-      ring3.scale.setScalar(expand);
-      ring3.rotation.set(Math.PI / 2.2, time * 0.35, -time * 0.48);
-
-      // Processing nodes orbit in 3D and update neural beam geometry live
-      satNodes.forEach(({ group: ng, line, cfg }, idx) => {
-        const a = time * cfg.speed + cfg.phase + progress * 1.2;
-        const r = cfg.radius * (0.78 + easeOut * 0.28);
-        const x = Math.cos(a) * r;
-        const z = Math.sin(a) * r;
-        const y = cfg.elev * Math.cos(time * 0.8 + idx) * (0.7 + easeOut * 0.35);
-
-        ng.position.set(x, y, z);
-        ng.rotation.y = time * 1.5;
-        ng.rotation.x = time * 1.1;
-
-        const posAttr = line.geometry.getAttribute("position") as THREE_TYPE.BufferAttribute;
-        posAttr.setXYZ(1, x, y, z);
-        posAttr.needsUpdate = true;
+      // Assembly driven by scroll (reversible)
+      proc.position.y = -(1 - e) * 1.0;
+      stations.forEach((s, i) => {
+        s.g.position.y = (1 - Math.min(1, Math.max(0, e * 1.3 - i * 0.12))) * (0.9 + i * 0.2);
       });
+      trayA.slabs.forEach((s, i) => s.scale.y = Math.max(0.001, smoothstep(i / 9, i / 9 + 0.4, e)));
+      trayB.slabs.forEach((s, i) => s.scale.y = Math.max(0.001, smoothstep(i / 5, i / 5 + 0.4, e)));
+      trayA.t.position.x = 4.18 + (1 - e) * 0.8;
+      trayB.t.position.x = 4.18 + (1 - e) * 0.8;
+
+      // Independent ambient motion
+      rotor.rotation.y = time * 1.2;
+      rotorRing.rotation.z = time * 0.6;
+      diamond.rotation.y = time * 1.5;
+      diamond.position.y = 0.46 + Math.sin(time * 1.6) * 0.04;
+      flap.rotation.y = Math.sin(time * 1.1) * 0.55;
+      pile.forEach((p) => {
+        p.mesh.position.y = p.base + Math.sin(time * 1.3 + p.ph) * 0.012;
+      });
+      procLeds.forEach((led, i) => {
+        (led.material as THREE_TYPE.MeshStandardMaterial).emissiveIntensity = 0.5 + 1.6 * Math.abs(Math.sin(time * 3 + i * 0.9));
+      });
+      linkPackets.forEach((lp, k) => linkCurve.getPointAt((time * 0.3 + k / 3) % 1, lp.position));
+
+      // Packets travel one continuous path and are re-shaped by the processing unit
+      let glowIn = 0;
+      let glowOut = 0;
+      const stationGlow = [0, 0, 0];
+      packets.forEach((p) => {
+        const u = (time * SPEED + p.i / N) % 1;
+        const onTrunk = u < F;
+        const curve = onTrunk ? trunk : p.review ? branchB : branchA;
+        curve.getPointAt(onTrunk ? u / F : (u - F) / (1 - F), tmpV);
+        const x = tmpV.x;
+        const b = smoothstep(-2.35, -0.9, x);
+        const rv = p.review ? smoothstep(1.95, 2.7, x) : 0;
+        const scatter = 1 - smoothstep(-4.3, -2.9, x);
+        const appear = smoothstep(0, 0.03, u) * (1 - smoothstep(0.955, 0.99, u));
+
+        const sx = (p.rw + (FINAL_W - p.rw) * b) * appear;
+        const sy = (p.rh + (FINAL_H - p.rh) * b) * appear;
+        const sz = (p.rd + (FINAL_D - p.rd) * b) * appear;
+        p.mesh.scale.set(Math.max(sx, 0.0001), Math.max(sy, 0.0001), Math.max(sz, 0.0001));
+        p.mesh.position.set(
+          tmpV.x + p.sx * scatter * 0.5,
+          tmpV.y + sy / 2 + p.sy * scatter * 0.22,
+          tmpV.z + p.sz * scatter * 0.55
+        );
+        const tumble = (1 - b) * time;
+        p.mesh.rotation.set(tumble * p.tx * 0.8, tumble * p.ty * 0.6 + p.i, tumble * p.tz * 0.7);
+        if (b >= 0.999) p.mesh.rotation.set(0, 0, 0);
+
+        tmpCol.copy(p.raw).lerp(p.review ? finalReview : finalOk, b);
+        p.mat.color.copy(tmpCol);
+        p.mat.emissiveIntensity = 0.04 + 0.34 * b + rv * 0.2;
+
+        glowIn = Math.max(glowIn, Math.exp(-Math.pow((x + 2.3) / 0.4, 2)));
+        glowOut = Math.max(glowOut, Math.exp(-Math.pow((x + 0.8) / 0.4, 2)));
+        stations.forEach((s, si) => {
+          stationGlow[si] = Math.max(stationGlow[si], Math.exp(-Math.pow((x - s.x) / 0.32, 2)));
+        });
+      });
+      frameMats[0].emissiveIntensity = 0.6 + 2.0 * glowIn;
+      frameMats[1].emissiveIntensity = 0.6 + 2.0 * glowOut;
+      stations.forEach((s, si) => (s.accent.emissiveIntensity = 0.5 + 2.2 * stationGlow[si]));
 
       group.visible = visibility > 0.02;
       group.scale.setScalar(0.86 + visibility * 0.14);
@@ -784,17 +993,59 @@ function buildStage04AI(THREE: typeof THREE_TYPE): StageController {
 }
 
 /* ========================================================================= */
-/* STAGE 05 — SECURE INFRASTRUCTURE                                          */
-/* Server racks assemble, cloud canopy expands, DBs sync, shield forms       */
+/* STAGE 05 — FINAL INFRASTRUCTURE                                           */
+/* A deployed platform core. The four earlier systems (built by the other    */
+/* stage controllers) dock around it on pads and are wired to it.            */
 /* ========================================================================= */
+export const SATELLITE_LAYOUT: Array<{ x: number; z: number; scale: number; y: number; yaw: number }> = [
+  { x: -3.55, z: 2.25, scale: 0.52, y: -0.15, yaw: 0.3 }, // engineering
+  { x: -3.55, z: -2.25, scale: 0.42, y: -0.43, yaw: 0.2 }, // connected systems
+  { x: 3.55, z: -2.25, scale: 0.5, y: -0.29, yaw: -0.2 }, // workflows
+  { x: 3.55, z: 2.25, scale: 0.34, y: -0.65, yaw: -0.3 }, // automation
+];
+
 function buildStage05Infrastructure(THREE: typeof THREE_TYPE): StageController {
   const group = new THREE.Group();
   const M = makeMaterials(THREE);
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const PAD_Y = -1.06;
 
-  // Twin Modular Server Racks (Left & Right)
+  // Foundation disc + integration loop that passes through every pad
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(5.3, 5.4, 0.05, 72), M.plinth);
+  disc.position.y = PAD_Y - 0.08;
+  group.add(disc);
+  const loopR = Math.hypot(SATELLITE_LAYOUT[0].x, SATELLITE_LAYOUT[0].z);
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(loopR, 0.02, 8, 120), M.orangeGlow);
+  loop.rotation.x = Math.PI / 2;
+  loop.position.y = PAD_Y + 0.02;
+  group.add(loop);
+
+  // Pads for the four docked systems
+  SATELLITE_LAYOUT.forEach((s) => {
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.78, 0.1, 6), M.plinth);
+    pad.position.set(s.x, PAD_Y - 0.02, s.z);
+    group.add(pad);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.74, 0.024, 8, 6), M.amberGlow);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(s.x, PAD_Y + 0.04, s.z);
+    group.add(rim);
+  });
+
+  // Platform core: server racks, databases and cloud tier
+  const core = new THREE.Group();
+  core.scale.setScalar(0.82);
+  core.position.y = 0.06;
+  group.add(core);
+  const corePad = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.55, 0.1, 6), M.plinth);
+  corePad.position.y = PAD_Y - 0.02;
+  group.add(corePad);
+  const coreRim = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.03, 8, 6), M.orangeGlow);
+  coreRim.rotation.x = Math.PI / 2;
+  coreRim.position.y = PAD_Y + 0.04;
+  group.add(coreRim);
+
   const rackBlades: Array<{ mesh: THREE_TYPE.Group; side: number; idx: number }> = [];
   const rackLeds: THREE_TYPE.Mesh[] = [];
-
   [-1.55, 1.55].forEach((xPos, sideIdx) => {
     const side = sideIdx === 0 ? -1 : 1;
     for (let i = 0; i < 5; i++) {
@@ -803,152 +1054,88 @@ function buildStage05Infrastructure(THREE: typeof THREE_TYPE): StageController {
       const face = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.045, 0.04), sideIdx === 0 ? M.orangeGlow : M.cyanGlow);
       face.position.set(-0.18, 0, 0.5);
       blade.add(face);
-
       const led = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), M.emeraldGlow.clone());
       led.position.set(0.38, 0, 0.5);
       blade.add(led);
       rackLeds.push(led);
-
       blade.position.set(xPos, -1.2 + i * 0.36, -0.2);
-      group.add(blade);
+      core.add(blade);
       rackBlades.push({ mesh: blade, side, idx: i });
     }
   });
 
-  // Synchronizing Twin Databases (Center Bottom)
-  const dbLeft = new THREE.Group();
-  dbLeft.add(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.72, 24), M.trim));
-  const dbLeftRing = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.028, 10, 24), M.cyanGlow);
-  dbLeftRing.rotation.x = Math.PI / 2;
-  dbLeft.add(dbLeftRing);
-  dbLeft.position.set(-0.52, -1.05, 0.75);
-  group.add(dbLeft);
+  const dbs: THREE_TYPE.Group[] = [];
+  [-0.52, 0.52].forEach((x, k) => {
+    const db = new THREE.Group();
+    db.add(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.72, 24), M.trim));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.028, 10, 24), k === 0 ? M.cyanGlow : M.emeraldGlow);
+    ring.rotation.x = Math.PI / 2;
+    db.add(ring);
+    db.position.set(x, -1.05, 0.75);
+    core.add(db);
+    dbs.push(db);
+  });
 
-  const dbRight = new THREE.Group();
-  dbRight.add(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.72, 24), M.trim));
-  const dbRightRing = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.028, 10, 24), M.emeraldGlow);
-  dbRightRing.rotation.x = Math.PI / 2;
-  dbRight.add(dbRightRing);
-  dbRight.position.set(0.52, -1.05, 0.75);
-  group.add(dbRight);
-
-  // Live Sync Bridge between DBs and Racks
-  const syncCurves = [
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.52, -0.95, 0.75),
-      new THREE.Vector3(0, -0.72, 0.92),
-      new THREE.Vector3(0.52, -0.95, 0.75),
-    ]),
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.55, 0.25, -0.2),
-      new THREE.Vector3(-0.85, 1.05, 0.1),
-      new THREE.Vector3(0, 1.48, 0),
-    ]),
-    new THREE.CatmullRomCurve3([
-      new THREE.Vector3(1.55, 0.25, -0.2),
-      new THREE.Vector3(0.85, 1.05, 0.1),
-      new THREE.Vector3(0, 1.48, 0),
-    ]),
+  const cloudGroup = new THREE.Group();
+  const cloudMat = new THREE.MeshStandardMaterial({
+    color: 0xfff1e4, emissive: 0xffc79a, emissiveIntensity: 0.4, roughness: 0.3, metalness: 0.25, transparent: true, opacity: 0.9,
+  });
+  ([[0, 0.15, 0, 0.55], [-0.58, -0.02, 0.05, 0.42], [0.58, -0.02, -0.05, 0.44], [-0.28, 0.26, -0.18, 0.36], [0.32, 0.22, 0.16, 0.34]] as const).forEach(
+    ([x, y, z, r]) => {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 20), cloudMat);
+      s.position.set(x, y, z);
+      cloudGroup.add(s);
+    }
+  );
+  core.add(cloudGroup);
+  // Core links: racks → cloud
+  const coreCurves = [
+    new THREE.CatmullRomCurve3([V(-1.55, 0.25, -0.2), V(-0.85, 1.05, 0.1), V(0, 1.35, 0)]),
+    new THREE.CatmullRomCurve3([V(1.55, 0.25, -0.2), V(0.85, 1.05, 0.1), V(0, 1.35, 0)]),
+    new THREE.CatmullRomCurve3([V(-0.52, -0.7, 0.75), V(0, -0.5, 0.9), V(0.52, -0.7, 0.75)]),
   ];
   const packets: PacketTrack[] = [];
-  syncCurves.forEach((curve, idx) => {
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.024, 8, false), idx === 0 ? M.tubeCyan : M.tubeOrange));
+  coreCurves.forEach((curve, idx) => {
+    core.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.024, 8, false), idx === 2 ? M.tubeCyan : M.tubeOrange));
+    const pm = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), idx === 2 ? M.emeraldGlow : M.orangeGlow);
+    core.add(pm);
+    packets.push({ curve, mesh: pm, speed: 0.46, offset: idx * 0.2, reverse: idx === 1 });
+  });
+
+  // Wires from the core to each docked system, with data moving both ways
+  const hubPoint = V(0, 0.65, 0);
+  const linkCurves = SATELLITE_LAYOUT.map((s) => {
+    const end = V(s.x * 0.8, 0.25, s.z * 0.8);
+    return new THREE.CatmullRomCurve3([hubPoint.clone(), V(s.x * 0.45, 1.0, s.z * 0.45), end]);
+  });
+  linkCurves.forEach((curve, idx) => {
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.03, 8, false), idx % 2 === 0 ? M.tubeOrange : M.tubeCyan));
     for (let k = 0; k < 2; k++) {
-      const pMesh = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), idx === 0 ? M.emeraldGlow : M.orangeGlow);
-      group.add(pMesh);
-      packets.push({ curve, mesh: pMesh, speed: 0.48, offset: k * 0.5 + idx * 0.2, reverse: k === 1 });
+      const pm = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), k === 0 ? M.orangeGlow : M.cyanGlow);
+      group.add(pm);
+      packets.push({ curve, mesh: pm, speed: 0.34, offset: k * 0.5 + idx * 0.13, reverse: k === 1 });
     }
   });
 
-  // Expanding Cloud Infrastructure Canopy (Top Center)
-  const cloudGroup = new THREE.Group();
-  const cloudMat = new THREE.MeshStandardMaterial({
-    color: 0xfff1e4,
-    emissive: 0xffc79a,
-    emissiveIntensity: 0.45,
-    roughness: 0.25,
-    metalness: 0.3,
-    transparent: true,
-    opacity: 0.85,
-  });
-  const cloudSpheres: Array<[number, number, number, number]> = [
-    [0, 0.15, 0, 0.55],
-    [-0.58, -0.02, 0.05, 0.42],
-    [0.58, -0.02, -0.05, 0.44],
-    [-0.28, 0.26, -0.18, 0.36],
-    [0.32, 0.22, 0.16, 0.34],
-  ];
-  cloudSpheres.forEach(([x, y, z, r]) => {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 20), cloudMat);
-    s.position.set(x, y, z);
-    cloudGroup.add(s);
-  });
-  cloudGroup.position.set(0, 1.48, 0);
-  group.add(cloudGroup);
-
-  // Animated Holographic Security Shield Dome
-  const shieldGroup = new THREE.Group();
-  const shieldMesh = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(2.65, 1),
-    new THREE.MeshBasicMaterial({
-      color: 0xff5a00,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.26,
-    })
-  );
-  const shieldInner = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(2.58, 1),
-    new THREE.MeshStandardMaterial({
-      color: 0xfff1e4,
-      emissive: 0xffd9bd,
-      emissiveIntensity: 0.35,
-      transparent: true,
-      opacity: 0.08,
-      side: THREE.DoubleSide,
-    })
-  );
-  const shieldRing = new THREE.Mesh(new THREE.TorusGeometry(2.68, 0.028, 12, 6), M.orangeGlow);
-  shieldRing.rotation.x = Math.PI / 2;
-  shieldRing.position.y = -1.35;
-  shieldGroup.add(shieldMesh, shieldInner, shieldRing);
-  group.add(shieldGroup);
-
   return {
     group,
-    cameraBase: { radius: 8.6, y: 2.15, startAngle: -0.32, sweep: 0.78 },
+    cameraBase: { radius: 9.6, y: 5.0, startAngle: -0.3, sweep: 0.6, halfW: 5.4 },
     update: (time, progress, visibility) => {
       const easeOut = 1 - Math.pow(1 - Math.min(1, Math.max(0, progress * 1.2)), 3);
 
-      // Racks assemble cleanly
       rackBlades.forEach(({ mesh, side, idx }) => {
         const baseY = -1.12 + idx * 0.36;
         mesh.position.y = baseY + (idx - 2) * 0.25 * (1 - easeOut) + Math.sin(time * 1.4 + idx) * 0.02;
         mesh.position.x = side * (1.55 + (1 - easeOut) * 0.65);
       });
-
       rackLeds.forEach((led, idx) => {
-        const mat = led.material as THREE_TYPE.MeshStandardMaterial;
-        mat.emissiveIntensity = 0.5 + 1.5 * Math.abs(Math.sin(time * 3.4 + idx * 0.7));
+        (led.material as THREE_TYPE.MeshStandardMaterial).emissiveIntensity = 0.5 + 1.5 * Math.abs(Math.sin(time * 3.4 + idx * 0.7));
       });
-
-      // Twin DBs rotate & pulse in sync
-      dbLeft.rotation.y = time * 0.7;
-      dbRight.rotation.y = -time * 0.7;
-
-      // Cloud canopy expands & floats upward
-      const cloudScale = 0.65 + easeOut * 0.45;
-      cloudGroup.scale.setScalar(cloudScale);
-      cloudGroup.position.y = 1.25 + easeOut * 0.3 + Math.sin(time * 1.3) * 0.08;
+      dbs.forEach((db, k) => (db.rotation.y = (k === 0 ? 1 : -1) * time * 0.7));
+      cloudGroup.scale.setScalar(0.65 + easeOut * 0.45);
+      cloudGroup.position.set(0, 1.25 + easeOut * 0.3 + Math.sin(time * 1.3) * 0.08, 0);
       cloudGroup.rotation.y = Math.sin(time * 0.5) * 0.2;
-
-      // Security shield forms and rotates smoothly
-      const shieldScale = 0.76 + easeOut * 0.26;
-      shieldGroup.scale.setScalar(shieldScale);
-      shieldMesh.rotation.y = time * 0.25;
-      shieldInner.rotation.y = -time * 0.18;
-      shieldRing.rotation.z = time * 0.32;
-      (shieldMesh.material as THREE_TYPE.MeshBasicMaterial).opacity = 0.14 + easeOut * 0.22;
+      loop.rotation.z = time * 0.1;
 
       packets.forEach((p) => {
         const raw = (time * p.speed + p.offset) % 1;
@@ -961,28 +1148,30 @@ function buildStage05Infrastructure(THREE: typeof THREE_TYPE): StageController {
   };
 }
 
+const TAN_HALF_FOV = Math.tan((40 * Math.PI) / 360);
+
 export function TechnologyStack3D({
   activeStage,
   stageProgress,
   overallProgress,
   progressRef,
   prefersReducedMotion = false,
-  shiftFraction = 0,
+  safeLeftPx = 0,
   onWebGLFallback,
   onReady,
 }: TechnologyStack3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef({ activeStage, stageProgress, overallProgress, prefersReducedMotion, shiftFraction });
+  const stateRef = useRef({ activeStage, stageProgress, overallProgress, prefersReducedMotion, safeLeftPx });
   const progressRefHolder = useRef(progressRef);
   const onReadyRef = useRef(onReady);
   const pointerRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
-    stateRef.current = { activeStage, stageProgress, overallProgress, prefersReducedMotion, shiftFraction };
+    stateRef.current = { activeStage, stageProgress, overallProgress, prefersReducedMotion, safeLeftPx };
     progressRefHolder.current = progressRef;
     onReadyRef.current = onReady;
-  }, [activeStage, stageProgress, overallProgress, prefersReducedMotion, shiftFraction, progressRef, onReady]);
+  }, [activeStage, stageProgress, overallProgress, prefersReducedMotion, safeLeftPx, progressRef, onReady]);
 
   useEffect(() => {
     if (prefersReducedMotion || webglFailed) return;
@@ -1046,6 +1235,14 @@ export function TechnologyStack3D({
         renderer.domElement.style.display = "block";
         container.innerHTML = "";
         container.appendChild(renderer.domElement);
+        // If the GPU context is lost (backgrounded mobile tab, driver reset) fall back to the still poster.
+        const onContextLost = (ev: Event) => {
+          ev.preventDefault();
+          if (disposed) return;
+          setWebglFailed(true);
+          onWebGLFallback?.();
+        };
+        renderer.domElement.addEventListener("webglcontextlost", onContextLost);
 
         const scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x0b0b0f, 0.03);
@@ -1103,7 +1300,7 @@ export function TechnologyStack3D({
           buildStage01Engineering,
           buildStage02Connected,
           buildStage03Workflows,
-          buildStage04AI,
+          buildStage04Automation,
           buildStage05Infrastructure,
         ];
         const stages: Array<StageController | null> = [null, null, null, null, null];
@@ -1138,12 +1335,17 @@ export function TechnologyStack3D({
         schedulePreload(stateRef.current.activeStage + 1);
 
         const sizeRef = { w: 1, h: 1 };
+        let appliedSafe = -1;
         // Push the scene to the right of the text column without changing perspective.
         const applyView = () => {
-          const shift = sizeRef.w / sizeRef.h > 1.35 ? stateRef.current.shiftFraction : 0;
-          if (shift > 0) camera.setViewOffset(sizeRef.w, sizeRef.h, -sizeRef.w * shift, 0, sizeRef.w, sizeRef.h);
-          else camera.clearViewOffset();
-          camera.updateProjectionMatrix();
+          // Centre the scene in the free space to the right of the text column.
+          const safe = Math.min(stateRef.current.safeLeftPx, sizeRef.w * 0.7);
+          if (safe !== appliedSafe) {
+            appliedSafe = safe;
+            if (safe > 0) camera.setViewOffset(sizeRef.w, sizeRef.h, -safe / 2, 0, sizeRef.w, sizeRef.h);
+            else camera.clearViewOffset();
+            camera.updateProjectionMatrix();
+          }
         };
         const resize = () => {
           if (!container) return;
@@ -1152,6 +1354,7 @@ export function TechnologyStack3D({
           camera.aspect = w / h;
           sizeRef.w = w;
           sizeRef.h = h;
+          appliedSafe = -1;
           applyView();
           renderer.setSize(w, h, false);
         };
@@ -1205,6 +1408,7 @@ export function TechnologyStack3D({
             schedulePreload(targetStage + 1);
           }
 
+          if (Math.min(stateRef.current.safeLeftPx, sizeRef.w * 0.7) !== appliedSafe) applyView();
           smoothedProgress += (targetProg - smoothedProgress) * Math.min(1, dt * 8);
           pointerRef.current.x += (pointerRef.current.tx - pointerRef.current.x) * Math.min(1, dt * 6);
           pointerRef.current.y += (pointerRef.current.ty - pointerRef.current.y) * Math.min(1, dt * 6);
@@ -1219,20 +1423,23 @@ export function TechnologyStack3D({
             st.update(elapsed, prog, visWeights[idx]);
           }
 
-          // Journey summary: when the last stage is reached the earlier scenes come back as
-          // small models around the finished infrastructure.
+          // Journey summary: on the last stage the four earlier systems dock around the
+          // finished platform, each at a readable size on its own pad.
           const summary = targetStage === stages.length - 1;
           for (let idx = 0; idx < stages.length - 1; idx++) {
             const st = stages[idx];
             if (!st) continue;
             summaryW[idx] += ((summary ? 1 : 0) - summaryW[idx]) * Math.min(1, dt * 3.2);
             const k = summaryW[idx];
+            const sat = SATELLITE_LAYOUT[idx];
             if (k > 0.01) {
-              const a = (idx / 3) * Math.PI * 1.0 + Math.PI * 1.0;
+              const ek = k * k * (3 - 2 * k);
+              const vis = visWeights[idx];
+              const startScale = sat.scale * 0.35 + (1 - sat.scale * 0.35) * vis;
               st.group.visible = true;
-              st.group.scale.setScalar(0.34 + (1 - k) * 0.66 * Math.max(visWeights[idx], 0.001));
-              st.group.position.set(Math.cos(a) * 3.9 * k, 0.15 * k + Math.sin(elapsed * 0.9 + idx) * 0.05 * k, Math.sin(a) * 2.0 * k);
-              st.group.rotation.y = elapsed * 0.35 * k;
+              st.group.scale.setScalar(startScale + (sat.scale - startScale) * ek);
+              st.group.position.set(sat.x * ek, sat.y * ek, sat.z * ek);
+              st.group.rotation.y = (sat.yaw + Math.sin(elapsed * 0.4 + idx) * 0.12) * ek;
             } else {
               st.group.position.set(0, 0, 0);
               st.group.rotation.y = 0;
@@ -1240,12 +1447,17 @@ export function TechnologyStack3D({
           }
 
           // One continuous camera path across all stages; framing eases between stages.
+          // The scene is fitted to the space to the right of the text column.
           const activeCfg = (stages[targetStage] || initialStage).cameraBase;
           const aspect = sizeRef.w / sizeRef.h;
-          const fit = aspect > 1.35 ? 1.38 : Math.min(2, Math.max(1.05, 1.3 / aspect));
-          const wantRadius = (activeCfg.radius + (summary ? 4.2 : 0)) * fit;
+          const wide = aspect > 1.35 || appliedSafe > 0;
+          const fit = wide ? 1.38 : Math.min(2, Math.max(1.05, 1.3 / aspect));
+          const effAspect = wide ? Math.max(0.4, (sizeRef.w - Math.max(0, appliedSafe)) / sizeRef.h) : aspect;
+          const baseRadius = activeCfg.radius * fit;
+          const needRadius = activeCfg.halfW ? (activeCfg.halfW * 1.04) / (TAN_HALF_FOV * effAspect) : 0;
+          const wantRadius = Math.max(baseRadius, needRadius);
           currentCamRadius += (wantRadius - currentCamRadius) * Math.min(1, dt * 3);
-          currentCamY += (activeCfg.y * (0.7 + 0.3 * fit) + (summary ? 1.6 : 0) - currentCamY) * Math.min(1, dt * 3);
+          currentCamY += (activeCfg.y * (0.7 + 0.3 * fit) * (wantRadius / baseRadius) - currentCamY) * Math.min(1, dt * 3);
           const wantAngle = activeCfg.startAngle + smoothedProgress * activeCfg.sweep + pointerRef.current.x * 0.24;
           currentCamAngle += (wantAngle - currentCamAngle) * Math.min(1, dt * 3.4);
 
@@ -1321,7 +1533,9 @@ export function TechnologyStack3D({
               disposeMaterial(mat);
             }
           });
+          renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
           renderer.dispose();
+          renderer.forceContextLoss();
           container.innerHTML = "";
         };
       })

@@ -128,6 +128,9 @@ export function TechnologyStack() {
   const [active, setActive] = useState(0);
   const [mount3D, setMount3D] = useState(false);
   const [ready, setReady] = useState(false);
+  const textRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [safeLeft, setSafeLeft] = useState(0);
 
   const prefersReduced = useMedia(reduced, false);
   const isDesktop = useMedia(desktop, true);
@@ -203,6 +206,23 @@ export function TechnologyStack() {
     };
   }, [prefersReduced, isDesktop]);
 
+  // Keep the 3D scene clear of the text column: measure where the copy ends and frame the scene to its right.
+  useEffect(() => {
+    if (!isDesktop || prefersReduced) return;
+    const text = textRef.current;
+    const stage = stageRef.current;
+    if (!text || !stage) return;
+    const measure = () => {
+      const gap = 56;
+      setSafeLeft(Math.max(0, Math.round(text.getBoundingClientRect().right - stage.getBoundingClientRect().left + gap)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(text);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, [isDesktop, prefersReduced]);
+
   const onReady = useCallback(() => setReady(true), []);
 
   const jumpTo = (i: number) => {
@@ -255,7 +275,7 @@ export function TechnologyStack() {
       key={s.id}
       aria-hidden={!current}
       inert={!current}
-      className={`col-start-1 row-start-1 transition-[opacity,transform] duration-700 ease-out ${current ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`}
+      className={`col-start-1 row-start-1 transition-[opacity,transform] ease-out ${current ? "translate-y-0 opacity-100 duration-500 delay-200" : "pointer-events-none translate-y-4 opacity-0 duration-200"}`}
     >
       <h3 className="v6-display text-[clamp(2.3rem,3.8vw,3.7rem)]">{s.title}</h3>
       <p className="mt-6 max-w-md text-lg leading-relaxed text-[#FFF9F4]/70">{s.description}</p>
@@ -304,7 +324,7 @@ export function TechnologyStack() {
           <div className="sticky top-0 h-screen overflow-hidden pt-[73px]">
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[70%] bg-[radial-gradient(ellipse_at_60%_50%,rgba(255,90,0,0.12),transparent_62%)]" />
             {/* The stage: poster first, live WebGL on top once it is ready. */}
-            <div className="absolute inset-0">
+            <div ref={stageRef} className="absolute inset-0">
               <Poster
                 index={active}
                 className={`absolute inset-y-[12%] right-0 w-[62%] transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
@@ -316,14 +336,14 @@ export function TechnologyStack() {
                   overallProgress={0}
                   progressRef={progressRef}
                   prefersReducedMotion={false}
-                  shiftFraction={0.2}
+                  safeLeftPx={safeLeft}
                   onReady={onReady}
                 />
               )}
             </div>
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-[#0B0B0F] via-[#0B0B0F]/80 to-transparent" />
             <Container className="relative z-10 flex h-full flex-col justify-center pb-24">
-              <div className="grid max-w-[30rem]">{STAGES.map((s, i) => stageCopy(s, i, i === active))}</div>
+              <div ref={textRef} className="grid max-w-[24rem] xl:max-w-[30rem]">{STAGES.map((s, i) => stageCopy(s, i, i === active))}</div>
             </Container>
             <div className="absolute inset-x-0 bottom-10 z-10">
               <Container>{indicator}</Container>

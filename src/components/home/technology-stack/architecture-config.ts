@@ -65,7 +65,7 @@ export const ARCHITECTURE_CONFIGS: Record<number, ArchitectureStageConfig> = {
   0: {
     stageId: "engineering",
     title: "Engineering without limitations.",
-    imageWebp: "/images/technology-stack/01-software-engineering.webp",
+    imageWebp: "/images/technology-stack/journey-1.webp",
     imagePng: "/images/technology-stack/01-software-engineering.webp",
     width: 1672,
     height: 941,
@@ -105,7 +105,7 @@ export const ARCHITECTURE_CONFIGS: Record<number, ArchitectureStageConfig> = {
   1: {
     stageId: "connected",
     title: "Connected systems. Seamless operations.",
-    imageWebp: "/images/technology-stack/02-connected-systems.webp",
+    imageWebp: "/images/technology-stack/journey-2.webp",
     imagePng: "/images/technology-stack/02-connected-systems.webp",
     width: 1672,
     height: 941,
@@ -141,7 +141,7 @@ export const ARCHITECTURE_CONFIGS: Record<number, ArchitectureStageConfig> = {
   2: {
     stageId: "workflow",
     title: "Built around your business.",
-    imageWebp: "/images/technology-stack/03-custom-workflows.webp",
+    imageWebp: "/images/technology-stack/journey-3.webp",
     imagePng: "/images/technology-stack/03-custom-workflows.webp",
     width: 1672,
     height: 941,
@@ -176,7 +176,7 @@ export const ARCHITECTURE_CONFIGS: Record<number, ArchitectureStageConfig> = {
   3: {
     stageId: "ai",
     title: "Intelligent workflows. Adaptive AI.",
-    imageWebp: "/images/technology-stack/04-adaptive-ai.webp",
+    imageWebp: "/images/technology-stack/journey-4.webp",
     imagePng: "/images/technology-stack/04-adaptive-ai.webp",
     width: 1672,
     height: 941,
@@ -209,7 +209,7 @@ export const ARCHITECTURE_CONFIGS: Record<number, ArchitectureStageConfig> = {
   4: {
     stageId: "infra",
     title: "Secure infrastructure. Built to scale.",
-    imageWebp: "/images/technology-stack/05-secure-infrastructure.webp",
+    imageWebp: "/images/technology-stack/journey-5.webp",
     imagePng: "/images/technology-stack/05-secure-infrastructure.webp",
     width: 1672,
     height: 941,
