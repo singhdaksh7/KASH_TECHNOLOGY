@@ -916,7 +916,7 @@ function buildStage04Automation(THREE: typeof THREE_TYPE): StageController {
 
   return {
     group,
-    cameraBase: { radius: 8.6, y: 5.6, startAngle: -0.45, sweep: 0.5, halfW: 5.15 },
+    cameraBase: { radius: 8.6, y: 5.6, startAngle: -0.45, sweep: 0.5, halfW: 5.55 },
     update: (time, progress, visibility) => {
       const e = 1 - Math.pow(1 - Math.min(1, Math.max(0, progress * 1.25)), 3);
 
@@ -1119,7 +1119,7 @@ function buildStage05Infrastructure(THREE: typeof THREE_TYPE): StageController {
 
   return {
     group,
-    cameraBase: { radius: 9.6, y: 5.0, startAngle: -0.3, sweep: 0.6, halfW: 5.4 },
+    cameraBase: { radius: 9.6, y: 5.0, startAngle: -0.3, sweep: 0.6, halfW: 6.0 },
     update: (time, progress, visibility) => {
       const easeOut = 1 - Math.pow(1 - Math.min(1, Math.max(0, progress * 1.2)), 3);
 
