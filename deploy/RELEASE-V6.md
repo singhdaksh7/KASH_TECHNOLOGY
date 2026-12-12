@@ -35,7 +35,7 @@ docker exec kash-postgres pg_dump -U kash -d kash -Fc > backups/kash-db-pre-v6.0
 ./backup-media.sh
 ```
 
-## 3. Install/refresh ops scripts (once)
+## 3. Install ops scripts (done 2026-12-12; healthcheck: 3 consecutive failures, DB-healthy guard, 60 min cooldown, max 3 restarts per 24 h)
 ```
 scp deploy/healthcheck.sh deploy/backup-media.sh <vps>:/opt/kash/ && ssh <vps> 'chmod +x /opt/kash/*.sh'
 scp deploy/cron/kash-health deploy/cron/kash-backup-media <vps>:/etc/cron.d/
@@ -48,11 +48,16 @@ ssh <vps> 'cd /opt/kash && cp .env .env.pre-v6 && sed -i "s#^KASH_IMAGE=.*#KASH_
 ```
 Only `web` is recreated; Postgres and the media volume are untouched. Restart policy is `unless-stopped` for both.
 
-## 5. Post-deploy SEO sync (CMS content lives in the DB and overrides code metadata)
-The shortened titles/descriptions in code only apply to pages with no CMS SEO override. Apply them to the production DB either by
-- Admin -> Pages -> SEO for each page, or
-- `docker exec kash-web node dist/sync-v5-cms.cjs` (updated in this release with the new strings; review its behaviour on a DB dump first because it writes CMS content).
-Then verify: `curl -s https://kash-technology.com/ | grep -o "<title>[^<]*"` -> `KASH Technology | Websites, Apps, Software & Marketing`.
+## 5. Post-deploy SEO update (CMS rows override code metadata; needs explicit approval)
+Production page SEO lives in the CMS (`SeoMetadata`, `PortfolioProject.content.seo`) and overrides the code strings. Project pages (`/work/*`) are fitted in code and need nothing.
+**Do not run `dist/sync-v5-cms.cjs` in production**: tested on a restored copy it rewrites 33 SEO rows, 17 portfolio projects, categories and header/footer/navigation settings.
+Use the narrow, tested script instead (updates only title/description/ogTitle/ogDescription; see `deploy/seo/SEO-COMPARISON.md`):
+```
+scp deploy/seo/seo-update-v6.sql <vps>:/opt/kash/ && ssh <vps> 'cd /opt/kash && ./backup.sh && docker exec -i kash-postgres psql -U kash -d kash -v ON_ERROR_STOP=1 < seo-update-v6.sql'
+```
+CMS reads are cached (`unstable_cache`), so the change appears after the cache is refreshed: recreate the container (same compose `up -d --no-deps --force-recreate web`) or republish a page in the admin.
+Verify: `curl -s https://kash-technology.com/ | grep -o "<title>[^<]*"` -> `KASH Technology | Websites, Apps, Software & Marketing`.
+Undo: restore the two tables from the pre-v6 dump, or re-save the previous strings from the comparison file.
 
 ## 6. Verify
 `/robots.txt` (Allow /, Disallow /admin /api/ /preview, sitemap link), `/sitemap.xml` (58 URLs), submit a test enquiry and confirm it appears in Admin -> Leads, admin login + 2FA, media upload/delete, `docker ps` health, `tail /opt/kash/logs/health.log`.
