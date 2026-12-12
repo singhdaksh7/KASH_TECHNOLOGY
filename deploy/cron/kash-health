@@ -1,0 +1,4 @@
+# KASH health monitor every 5 minutes. Log: /opt/kash/logs/health.log (failures/recovery only)
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root /opt/kash/healthcheck.sh

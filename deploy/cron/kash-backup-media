@@ -1,0 +1,4 @@
+# KASH nightly media backup at 02:45. Log: /opt/kash/backups/backup.log
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+45 2 * * * root /opt/kash/backup-media.sh >> /opt/kash/backups/backup.log 2>&1
