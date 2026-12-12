@@ -1,4 +1,4 @@
-import { fitMetaDescription } from "@/lib/seo/fit";
+import { fitMetaDescription, fitMetaTitle } from "@/lib/seo/fit";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cms, getSettings, getPortfolioProjects } from "@/lib/cms";
@@ -125,23 +125,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!loaded) return { robots: { index: false, follow: false } };
   const { project } = loaded;
   const settings = await getSettings();
-  const base = buildMetadata({
+  // Fit title/description to search-result lengths whether they come from the CMS record or the static fallback.
+  const stripBrand = (t: string) => t.replace(/\s*\|\s*KASH Technology\s*$/i, "");
+  const fittedTitle = fitMetaTitle(stripBrand(project.seo?.title || project.title), settings.siteName);
+  const fittedDescription = fitMetaDescription(project.seo?.description || project.description);
+  return buildMetadata({
     path: `/work/${slug}`,
     seo: {
-      title: `${project.title} | ${settings.siteName}`,
-      description: fitMetaDescription(project.description),
       ogImage: project.hero ?? project.thumbnail,
       ...project.seo,
+      title: fittedTitle,
+      ogTitle: fittedTitle,
+      description: fittedDescription,
+      ogDescription: fittedDescription,
     },
     settings,
   });
-  if (project.seo?.title) {
-    return {
-      ...base,
-      title: { absolute: project.seo.title },
-    };
-  }
-  return base;
 }
 
 export default async function ProjectPage({ params }: Props) {
