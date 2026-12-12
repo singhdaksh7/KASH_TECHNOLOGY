@@ -20,6 +20,10 @@ export function fitMetaTitle(title: string, brand = "KASH Technology", max = 60)
   const clean = title.replace(/\s+/g, " ").trim();
   if (clean.length + suffix.length <= max) return clean + suffix;
   const room = max - suffix.length - 1;
+  // Prefer ending on a natural separator ("Name — tagline") so the title stays a clean phrase.
+  const head = clean.slice(0, room + 1);
+  const seps = [" — ", " – ", ": ", " | ", " - "].map((x) => head.lastIndexOf(x)).filter((i) => i >= 15);
+  if (seps.length) return `${clean.slice(0, Math.max(...seps)).replace(/[\s,;:–—-]+$/, "")}${suffix}`;
   const cut = clean.slice(0, room);
   const word = cut.lastIndexOf(" ");
   return `${(word > 20 ? cut.slice(0, word) : cut).replace(/[\s,;:–—-]+$/, "")}…${suffix}`;

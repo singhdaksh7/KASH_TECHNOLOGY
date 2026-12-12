@@ -26,3 +26,8 @@ test("fitMetaTitle keeps the brand and stays within 60 characters", () => {
   assert.ok(out.endsWith(" | KASH Technology"));
   assert.ok(out.includes("…"));
 });
+
+test("fitMetaTitle prefers cutting at a separator over an ellipsis", () => {
+  assert.equal(fitMetaTitle("ICDS Learning Platform — Institute of Child Development Services"), "ICDS Learning Platform | KASH Technology");
+  assert.equal(fitMetaTitle("Aadya Vocational (Tushaqsa): Skill Training Institute Website and Admissions Portal"), "Aadya Vocational (Tushaqsa) | KASH Technology");
+});
