@@ -28,3 +28,25 @@ set -a; . /opt/kash/secrets/restic.env; set +a; restic init
 restic backup /opt/kash/backups --tag kash --exclude '*.log'
 ```
 Do not touch other applications' backup jobs on this host (`fuelops-backup`, `bookleaf-backup`).
+
+## Current on-VPS backups (V6.0.1): encrypted at rest
+
+Nightly jobs now write **encrypted** files to `/opt/kash/backups/` (AES-256-CBC, PBKDF2, key file `/opt/kash/secrets/backup.key`):
+
+| Job | Time (UTC) | File | Retention |
+|---|---|---|---|
+| `backup.sh` (DB) | 02:30 | `kash-db-nightly-<TS>.dump.enc` | 14 days |
+| `backup-media.sh` | 02:45 | `kash-media-nightly-<TS>.tar.gz.enc` | 14 days |
+
+Each run verifies itself (decrypt, then `pg_restore --list` / `tar -t`) before publishing the file; failed runs leave no partial file. Older plaintext `kash-db-nightly-*.dump` files age out under the same 14-day rule.
+
+Restorability was proven on 2026-12-12: a production encrypted dump was stream-decrypted and restored into a scratch database; Lead/User/Page/SeoMetadata/AuditLog/migration counts matched production exactly, and a wrong key fails with `bad decrypt`.
+
+### Restore
+```
+/opt/kash/restore-backup.sh /opt/kash/backups/<file>.dump.enc /opt/kash/secrets/backup.key <scratch_db_name>
+```
+Restores into a scratch database (refuses the name `kash`) and prints row counts. To restore for real, inspect the scratch DB, then follow the runbook in RELEASE-V6.0.1.md. Manual decrypt: `openssl enc -d -aes-256-cbc -pbkdf2 -pass file:<keyfile> -in <file>.enc > out.dump`.
+
+### Key recovery independent of the VPS
+The encrypted backups are useless without `backup.key`, and the key lives only on the VPS unless the owner stores a copy elsewhere. The owner must keep, in a password manager plus one offline copy: `/opt/kash/secrets/backup.key`, `/opt/kash/secrets/kash.env` (contains `TOTP_ENCRYPTION_KEY`, needed to decrypt stored settings/API keys) and the future restic repository password. Do this once; never paste these into chat, tickets or git. Until an off-host copy of the backups exists (restic plan above), a total VPS loss still loses the backups themselves.
