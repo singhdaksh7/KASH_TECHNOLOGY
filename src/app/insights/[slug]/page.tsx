@@ -1,3 +1,5 @@
+import { INSIGHT_ARTICLES } from "@/lib/insights-data";
+import { fitMetaDescription, fitMetaTitle } from "@/lib/seo/fit";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,14 +44,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return {};
   const settings = await getSettings();
 
+  // Curated short SEO wins; otherwise fit the on-page headline/excerpt into search-result lengths.
+  const curated = article.seo ?? INSIGHT_ARTICLES.find((a) => a.slug === article.slug)?.seo;
+  const shortTitle = fitMetaTitle(article.title);
+  const shortDescription = fitMetaDescription(article.excerpt);
+
   return buildMetadata({
     path: `/insights/${article.slug}`,
-    seo: article.seo ? { ogImage: article.cover, ...article.seo } : article.cover ? { ogImage: article.cover } : undefined,
+    seo: curated ? { ogImage: article.cover, ...curated } : article.cover ? { ogImage: article.cover } : undefined,
     // Existing static metadata is the second tier.
     fallback: {
-      title: `${article.title} | KASH Technology`,
-      description: article.excerpt,
-      openGraph: { title: article.title, description: article.excerpt },
+      title: shortTitle,
+      description: shortDescription,
+      openGraph: { title: article.title, description: shortDescription },
     },
     settings,
     ogType: "article",

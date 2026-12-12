@@ -49,7 +49,8 @@ export async function saveForm(id: string | null, d: z.infer<typeof formSchema>,
   // Shared Phase 2 validation: contiguous steps, options present, rules reference real fields, no self/circular references.
   const problems = validateFormConfig({
     fields: d.fields.map((f) => ({ name: f.name, label: f.label, type: FIELD_TYPE_TO_DB[f.type as keyof typeof FIELD_TYPE_TO_DB], required: f.required, options: f.options, step: d.isMultiStep ? f.step : 1, conditionalRules: rulesOf(f) })) as never,
-    settings: { multiStep: d.isMultiStep, steps: d.stepTitles },
+    // Step titles only apply to multi-step forms; an empty list on a single-step form is not "missing titles".
+    settings: { multiStep: d.isMultiStep, steps: d.isMultiStep ? d.stepTitles : undefined },
   });
   if (problems.length) throw new HttpError(400, "VALIDATION_ERROR", problems[0], { problems });
   const settings = {

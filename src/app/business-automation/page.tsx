@@ -11,13 +11,13 @@ import { CtaBanner } from "@/components/sections/CtaBanner";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "Business Process Automation & Software Engineering | KASH Technology",
+  title: "Business Process Automation Software | KASH Technology",
   description: "Business process automation services for companies across Delhi NCR. Eliminate manual spreadsheet entries, paper approvals, and repetitive tasks.",
   alternates: {
     canonical: "/business-automation",
   },
   openGraph: {
-    title: "Business Process Automation & Software Engineering | KASH Technology",
+    title: "Business Process Automation Software | KASH Technology",
     description: "Business process automation services for companies across Delhi NCR. Eliminate manual spreadsheet entries, paper approvals, and repetitive tasks.",
     url: "https://kash-technology.com/business-automation",
   },

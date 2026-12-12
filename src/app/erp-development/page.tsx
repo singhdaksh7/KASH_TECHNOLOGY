@@ -11,13 +11,13 @@ import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsS
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "Custom ERP Development Company in Delhi NCR & Western UP | KASH Technology",
+  title: "Custom ERP Development in Delhi NCR | KASH Technology",
   description: "Custom ERP software development for manufacturing, distribution, schools, and enterprises across Delhi NCR, Noida, Meerut, and Western UP.",
   alternates: {
     canonical: "/erp-development",
   },
   openGraph: {
-    title: "Custom ERP Development Company in Delhi NCR & Western UP | KASH Technology",
+    title: "Custom ERP Development in Delhi NCR | KASH Technology",
     description: "Custom ERP software development for manufacturing, distribution, schools, and enterprises across Delhi NCR, Noida, Meerut, and Western UP.",
     url: "https://kash-technology.com/erp-development",
   },

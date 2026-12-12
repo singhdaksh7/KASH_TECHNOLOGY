@@ -11,13 +11,13 @@ import { CtaBanner } from "@/components/sections/CtaBanner";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "Custom API Development & Systems Integration Company | KASH Technology",
+  title: "API Development & Systems Integration | KASH Technology",
   description: "Custom API development and third-party systems integration. Connect ERPs, CRMs, payment gateways, messaging services, and backend databases.",
   alternates: {
     canonical: "/api-integration",
   },
   openGraph: {
-    title: "Custom API Development & Systems Integration Company | KASH Technology",
+    title: "API Development & Systems Integration | KASH Technology",
     description: "Custom API development and third-party systems integration. Connect ERPs, CRMs, payment gateways, messaging services, and backend databases.",
     url: "https://kash-technology.com/api-integration",
   },

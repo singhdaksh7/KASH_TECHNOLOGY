@@ -60,6 +60,7 @@ const ARTICLES: ArticleDocument[] = INSIGHT_ARTICLES.map((a) => ({
   slug: a.slug,
   status: "published",
   excerpt: a.excerpt,
+  seo: a.seo,
   category: a.category,
   author: a.author,
   publishedAt: a.publishedAt,
@@ -72,7 +73,7 @@ const SETTINGS: GlobalSettings = {
   siteUrl: SITE_CONFIG.websiteUrl,
   tagline: SITE_CONFIG.tagline,
   defaultSeo: {
-    title: "KASH Technology | Websites, Mobile Apps, Custom Software & Digital Marketing",
+    title: "KASH Technology | Websites, Apps, Software & Marketing",
     description:
       "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing.",
     ogImage: "/images/logo/kash-logo-emblem.jpg",

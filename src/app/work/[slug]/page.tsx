@@ -1,3 +1,4 @@
+import { fitMetaDescription } from "@/lib/seo/fit";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cms, getSettings, getPortfolioProjects } from "@/lib/cms";
@@ -128,7 +129,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/work/${slug}`,
     seo: {
       title: `${project.title} | ${settings.siteName}`,
-      description: project.description,
+      description: fitMetaDescription(project.description),
       ogImage: project.hero ?? project.thumbnail,
       ...project.seo,
     },

@@ -4,7 +4,7 @@ import { ContactPage } from "@/components/pages/ContactPage";
 
 const baseMetadata: Metadata = {
   title: "Contact KASH Technology — Start Your Project",
-  description: "Tell us about your project. KASH Technology builds websites, apps, custom software, content and digital marketing for businesses across Delhi NCR, Western UP and beyond.",
+  description: "Tell us about your project. KASH Technology builds websites, apps, custom software and digital marketing for businesses in Delhi NCR, Western UP and beyond.",
   alternates: { canonical: "/contact" },
 };
 

@@ -11,13 +11,13 @@ import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsS
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "SaaS Application Development Company | Multi-Tenant Cloud Software | KASH Technology",
+  title: "SaaS Application Development Company | KASH Technology",
   description: "Multi-tenant SaaS application development. Scalable cloud architectures, subscription billing, tenant data isolation, and API engineering.",
   alternates: {
     canonical: "/saas-development",
   },
   openGraph: {
-    title: "SaaS Application Development Company | Multi-Tenant Cloud Software | KASH Technology",
+    title: "SaaS Application Development Company | KASH Technology",
     description: "Multi-tenant SaaS application development. Scalable cloud architectures, subscription billing, tenant data isolation, and API engineering.",
     url: "https://kash-technology.com/saas-development",
   },

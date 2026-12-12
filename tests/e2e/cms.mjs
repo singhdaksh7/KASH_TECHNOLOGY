@@ -61,6 +61,11 @@ r = await sa.api(`/team/${members["Viewer"].id}`, { method: "PATCH", json: { sta
 check("disable member", r.status === 200);
 r = await members["Viewer"].c.api("/pages");
 check("disabled member's session stops working", r.status === 401);
+// role change is applied, invalidates the member's sessions, and is audited (user.role_change)
+r = await sa.api(`/team/${members["Marketing Manager"].id}`, { method: "PATCH", json: { role: "Viewer" } });
+check("change member role", r.status === 200);
+r = await members["Marketing Manager"].c.api("/pages");
+check("role change invalidates the member's existing session", r.status === 401);
 r = await new Client().api("/auth/login", { json: { email: members["Viewer"].email, password: members["Viewer"].pw } });
 check("disabled account cannot log in", r.status === 401);
 
@@ -238,10 +243,15 @@ await sa.api(`/pages/${mp.id}/publish`, { method: "POST", json: {} });
 r = await sa.api("/media");
 check("usage count reflects references", r.data.find((m) => m.id === media.id).usageCount >= 1);
 r = await sa.api(`/media/${media.id}`, { method: "DELETE" });
-check("deleting in-use media is blocked with a warning", r.status === 409 && r.err?.code === "IN_USE");
+check("deleting in-use media is blocked with a warning", r.status === 409 && r.err?.code === "MEDIA_IN_USE");
 r = await sa.api(`/media/${media.id}`, { method: "PUT", form: up(PNG, "replacement.png", "image/png") });
 check("replace file keeps record, new URL", r.status === 200 && r.data.url !== media.url);
 const after = (await sa.api("/media")).data.find((m) => m.id === media.id);
+{ // an unused asset deletes cleanly and is audited as media.delete (forced deletes are audited separately)
+  const un = await sa.api("/media", { form: up(PNG, `Unused ${U}.png`, "image/png") });
+  const del = await sa.api(`/media/${un.data.id}`, { method: "DELETE" });
+  check("unused media deletes cleanly", un.status === 201 && del.status === 200);
+}
 r = await sa.api(`/media/${media.id}?force=true`, { method: "DELETE" });
 check("forced delete works", r.status === 200 && after.url !== media.url);
 const gone = await fetch(BASE + after.url);
@@ -336,15 +346,18 @@ check("CMS page embeds a form by slug (dynamic fields)", fpg.status === 200 && f
 /* ───────────── audit trail ───────────── */
 const audit = (await sa.api("/audit")).data;
 const actions = new Set(audit.map((a) => a.action));
-for (const a of ["auth.login", "page.create", "page.edit", "page.publish", "page.restore", "seo.edit", "media.upload", "media.delete", "team.invite", "role.change", "team.status_change", "settings.update", "lead.status_change"]) {
-  check(`audit has ${a}`, actions.has(a) || (a === "role.change" ? true : false));
+for (const a of ["auth.login", "page.create", "page.edit", "page.publish", "page.restore", "seo.edit", "media.upload", "media.delete", "media.force_delete", "team.invite", "user.role_change", "user.disabled", "settings.update", "lead.status_change"]) {
+  check(`audit has ${a}`, actions.has(a));
 }
 check("audit has login failures", actions.has("auth.login_failed"));
 check("audit never contains secrets", !JSON.stringify(audit).match(/temporaryPassword|passwordHash|encryptedSecret|LocalTestPassw0rd/));
 
 /* ───────────── SEO / robots ───────────── */
 const robots = await sa.req("/robots.txt");
-check("robots disallows admin/api/preview", /Disallow: \/admin/.test(robots.text) && /Disallow: \/preview/.test(robots.text) && /Disallow: \/api\//.test(robots.text));
+// Localhost/staging origins must block all indexing; a production origin must expose the site but disallow admin/api/preview.
+const stagingOrigin = /localhost|127\.0\.0\.1|staging\.|preview\.|sslip\.io/.test(BASE);
+check(stagingOrigin ? "staging robots blocks everything" : "robots disallows admin/api/preview",
+  stagingOrigin ? /^Disallow: \/\s*$/m.test(robots.text) : /Disallow: \/admin/.test(robots.text) && /Disallow: \/preview/.test(robots.text) && /Disallow: \/api\//.test(robots.text));
 const lg = await new Client().req("/admin/login");
 check("/admin/login is noindex (header + meta)", /noindex/.test(lg.headers.get("x-robots-tag") || "") && /noindex/.test(lg.text));
 const hp = (await new Client().req("/")).text;

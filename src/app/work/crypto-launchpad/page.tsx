@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/cms/JsonLd";
 import { breadcrumbSchema } from "@/lib/seo/schema";
 
 const cs = CASE_STUDIES["crypto-launchpad"];
-const pageTitle = `${cs.title} — ${cs.subtitle} | KASH Technology`;
+const pageTitle = `${cs.title} — Token Creation Prototype | KASH Technology`;
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },

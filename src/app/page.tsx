@@ -7,15 +7,15 @@ import { toPortfolioCard } from "@/lib/cms/portfolio-cards";
 
 const baseMetadata: Metadata = {
   title: {
-    absolute: "KASH Technology | Websites, Mobile Apps, Custom Software & Digital Marketing",
+    absolute: "KASH Technology | Websites, Apps, Software & Marketing",
   },
   description:
-    "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing. Serving Baghpat, Western UP, Delhi NCR and clients worldwide.",
+    "Websites, mobile apps, business software and digital marketing for growing companies in Baghpat, Western UP, Delhi NCR and worldwide.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "KASH Technology | Websites, Mobile Apps, Custom Software & Digital Marketing",
+    title: "KASH Technology | Websites, Apps, Software & Marketing",
     description:
       "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing.",
     url: "https://kash-technology.com/",

@@ -11,13 +11,13 @@ import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsS
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "E-Commerce Website & App Development | Delhi NCR | KASH Technology",
+  title: "E-Commerce Website & App Development | KASH Technology",
   description: "Custom e-commerce websites and mobile shopping apps built for fast browsing, smooth checkout and reliable order management.",
   alternates: {
     canonical: "/ecommerce-development",
   },
   openGraph: {
-    title: "E-Commerce Website & App Development | Delhi NCR | KASH Technology",
+    title: "E-Commerce Website & App Development | KASH Technology",
     description: "Custom e-commerce websites and mobile shopping apps built for fast browsing and smooth checkout.",
     url: "https://kash-technology.com/ecommerce-development",
   },

@@ -33,7 +33,7 @@ function LinkedinIcon({ className = "w-6 h-6" }: { className?: string }) {
 
 const baseMetadata: Metadata = {
   title: "Social Media Management Services | KASH Technology",
-  description: "End-to-end social media management for Instagram, LinkedIn, and Facebook. Consistent posting, custom content calendars, community engagement, and growth analytics.",
+  description: "Social media management for Instagram, LinkedIn and Facebook: consistent posting, content calendars, community engagement and growth analytics.",
   alternates: {
     canonical: "/social-media-management",
   },

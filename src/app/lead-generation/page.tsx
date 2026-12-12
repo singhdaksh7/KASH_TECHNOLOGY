@@ -19,13 +19,13 @@ import {
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "Lead Generation & Pipeline Automation Services | KASH Technology",
+  title: "Lead Generation & Pipeline Automation | KASH Technology",
   description: "End-to-end lead generation combining paid campaigns, high-converting landing pages, instant WhatsApp workflows, automated CRM capture, and lead qualification.",
   alternates: {
     canonical: "/lead-generation",
   },
   openGraph: {
-    title: "Lead Generation & Pipeline Automation Services | KASH Technology",
+    title: "Lead Generation & Pipeline Automation | KASH Technology",
     description: "Connect marketing directly to sales automation. High-intent paid campaigns paired with instant WhatsApp and CRM routing.",
     url: "https://kash-technology.com/lead-generation",
   },

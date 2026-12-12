@@ -11,13 +11,13 @@ import { CtaBanner } from "@/components/sections/CtaBanner";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "Custom CRM Software Development Company | Delhi NCR | KASH Technology",
+  title: "Custom CRM Development in Delhi NCR | KASH Technology",
   description: "Custom CRM development for businesses across Delhi NCR. Build sales pipelines, lead attribution, automated follow-ups, and customer databases.",
   alternates: {
     canonical: "/crm-development",
   },
   openGraph: {
-    title: "Custom CRM Software Development Company | Delhi NCR | KASH Technology",
+    title: "Custom CRM Development in Delhi NCR | KASH Technology",
     description: "Custom CRM development for businesses across Delhi NCR. Build sales pipelines, lead attribution, automated follow-ups, and customer databases.",
     url: "https://kash-technology.com/crm-development",
   },

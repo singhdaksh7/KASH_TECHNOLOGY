@@ -19,7 +19,7 @@ import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
   title: "Brand Strategy & Visual Identity Systems | KASH Technology",
-  description: "Bespoke brand identity engineering. Logo systems, typography, curated color palettes, social media identity, and comprehensive brand guidelines built for modern companies.",
+  description: "Brand identity design: logo systems, typography, color palettes, social media identity and complete brand guidelines for modern companies.",
   alternates: {
     canonical: "/branding",
   },

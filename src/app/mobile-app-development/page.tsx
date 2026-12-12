@@ -11,13 +11,13 @@ import { ServiceProjectsShowcase } from "@/components/portfolio/ServiceProjectsS
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "Mobile App Development Company in Delhi NCR | iOS & Android | KASH Technology",
+  title: "Mobile App Development in Delhi NCR | KASH Technology",
   description: "Custom mobile application development for iOS and Android. High-performance React Native and Flutter apps engineered for businesses in Delhi NCR and Western UP.",
   alternates: {
     canonical: "/mobile-app-development",
   },
   openGraph: {
-    title: "Mobile App Development Company in Delhi NCR | iOS & Android | KASH Technology",
+    title: "Mobile App Development in Delhi NCR | KASH Technology",
     description: "Custom mobile application development for iOS and Android. High-performance React Native and Flutter apps engineered for businesses in Delhi NCR and Western UP.",
     url: "https://kash-technology.com/mobile-app-development",
   },

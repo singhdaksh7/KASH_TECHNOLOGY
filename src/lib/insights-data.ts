@@ -12,6 +12,8 @@ export interface InsightArticle {
   slug: string;
   title: string;
   excerpt: string;
+  /** Search-result title/description (kept short, separate from the on-page headline). */
+  seo?: { title: string; description: string };
   category: InsightCategory;
   publishedAt: string;
   readTime: string;
@@ -38,6 +40,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     slug: "why-custom-software-outperforms-off-the-shelf-delhi-ncr",
     title: "Why Custom Software Outperforms Off-the-Shelf Packages for Growing Businesses in Delhi NCR",
     excerpt: "Commercial off-the-shelf software promises quick setup, but hidden subscription fees and rigid workflows often cripple growing companies. Here is why engineering custom solutions delivers higher long-term ROI.",
+    seo: { title: "Custom vs Off-the-Shelf Software | KASH Technology", description: "Off-the-shelf software promises quick setup, but hidden fees and rigid workflows hold growing companies back. See why custom software wins on long-term ROI." },
     category: "Custom Software",
     publishedAt: "August 2026",
     readTime: "6 min read",
@@ -56,6 +59,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     slug: "migrating-spreadsheets-to-custom-erp-blueprint",
     title: "Migrating from Spreadsheets to a Custom ERP: The Practical Blueprint",
     excerpt: "Spreadsheets run the world until version conflicts, formula breaks, and data silos create financial blind spots. Learn how to execute a zero-downtime transition to a relational cloud ERP.",
+    seo: { title: "Migrate from Spreadsheets to a Custom ERP | KASH Technology", description: "Spreadsheets break down through version conflicts and data silos. Learn how to move to a relational cloud ERP with zero downtime." },
     category: "ERP & CRM",
     publishedAt: "July 2026",
     readTime: "8 min read",
@@ -74,6 +78,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     slug: "nextjs-architecture-for-indian-ecommerce-conversion",
     title: "Building Fast, High-Converting Web Platforms: Next.js Architecture for Indian E-Commerce",
     excerpt: "Every 100ms of latency on mobile devices reduces checkout conversion rates. Discover how modern Next.js server-side rendering and edge caching maximize sales on Indian networks.",
+    seo: { title: "Next.js Architecture for Indian E-Commerce | KASH Technology", description: "Every 100ms of mobile latency cuts checkout conversion. See how Next.js server rendering and edge caching lift sales on Indian networks." },
     category: "Website Development",
     publishedAt: "June 2026",
     readTime: "5 min read",

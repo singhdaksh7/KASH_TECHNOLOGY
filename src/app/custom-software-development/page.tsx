@@ -12,13 +12,13 @@ import { Cpu, Database, Network, ShieldCheck, Cog, LineChart } from "lucide-reac
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "Custom Software Development Company in Delhi NCR & Western UP | KASH Technology",
-  description: "Bespoke software development, custom business software, ERP systems, CRM platforms, and workflow automation engineered for businesses across Delhi NCR, Noida, Meerut, Ghaziabad, and Western UP.",
+  title: "Custom Software Development in Delhi NCR | KASH Technology",
+  description: "Custom business software, ERP, CRM and workflow automation for businesses across Delhi NCR, Noida, Meerut, Ghaziabad and Western UP.",
   alternates: {
     canonical: "/custom-software-development",
   },
   openGraph: {
-    title: "Custom Software Development Company in Delhi NCR & Western UP | KASH Technology",
+    title: "Custom Software Development in Delhi NCR | KASH Technology",
     description: "Enterprise-grade custom software, ERP, CRM, and workflow automation built by lead engineers.",
     url: "https://kash-technology.com/custom-software-development",
   },

@@ -26,7 +26,7 @@ function YoutubeIcon({ className = "w-6 h-6" }: { className?: string }) {
 
 const baseMetadata: Metadata = {
   title: "Professional Video Editing Services | KASH Technology",
-  description: "High-retention video editing built for attention. Short-form reels, YouTube production, ad creatives, motion graphics, and sound design. Engineered for brands that care about quality.",
+  description: "High-retention video editing: short-form reels, YouTube production, ad creatives, motion graphics and sound design for brands that care about quality.",
   alternates: {
     canonical: "/video-editing",
   },

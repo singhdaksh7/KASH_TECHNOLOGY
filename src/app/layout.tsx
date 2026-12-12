@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || SITE_CONFIG.websiteUrl),
     title: {
-      default: "KASH Technology | Websites, Mobile Apps, Custom Software & Digital Marketing",
+      default: "KASH Technology | Websites, Apps, Software & Marketing",
       template: `%s | ${SITE_CONFIG.companyName}`,
     },
     description: "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing. Serving Delhi NCR, Western UP and clients globally.",

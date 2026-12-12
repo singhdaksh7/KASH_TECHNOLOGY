@@ -45,9 +45,9 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   {
     slug: "/",
     pageTitle: "Home",
-    seoTitle: "KASH Technology | Websites, Mobile Apps, Custom Software & Digital Marketing",
+    seoTitle: "KASH Technology | Websites, Apps, Software & Marketing",
     description:
-      "We build websites, mobile apps and business software, and help companies grow through design, content and digital marketing. Serving Baghpat, Western UP, Delhi NCR and clients worldwide.",
+      "Websites, mobile apps, business software and digital marketing for growing companies in Baghpat, Western UP, Delhi NCR and worldwide.",
     canonicalUrl: "/",
     ogImage: DEFAULT_OG,
     focusKeyword: "KASH Technology",
@@ -74,9 +74,9 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/services",
-    seoTitle: "Services — Custom Technology Services for Growing Businesses | KASH Technology",
+    seoTitle: "Custom Technology Services for Businesses | KASH Technology",
     description:
-      "End-to-end technology services: Web Development, Mobile Apps, Custom Software, AI Automation, ERP / CRM Systems, E-commerce Solutions, API Integrations, and Cloud Deployment.",
+      "Web development, mobile apps, custom software, AI automation, ERP & CRM, e-commerce, API integrations and cloud deployment for growing businesses.",
     canonicalUrl: "/services",
     ogImage: DEFAULT_OG,
     focusKeyword: "Technology and Digital Services",
@@ -128,7 +128,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
     slug: "/contact",
     seoTitle: "Contact KASH Technology — Start Your Project",
     description:
-      "Tell us about your project. KASH Technology builds websites, apps, custom software, content and digital marketing for businesses across Delhi NCR, Western UP and beyond.",
+      "Tell us about your project. KASH Technology builds websites, apps, custom software and digital marketing for businesses in Delhi NCR, Western UP and beyond.",
     canonicalUrl: "/contact",
     ogImage: DEFAULT_OG,
     focusKeyword: "Contact KASH Technology",
@@ -152,9 +152,9 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/custom-software-development",
-    seoTitle: "Custom Software Development Company in Delhi NCR & Western UP | KASH Technology",
+    seoTitle: "Custom Software Development in Delhi NCR | KASH Technology",
     description:
-      "Bespoke software development, custom business software, ERP systems, CRM platforms, and workflow automation engineered for businesses across Delhi NCR, Noida, Meerut, Ghaziabad, and Western UP.",
+      "Custom business software, ERP, CRM and workflow automation for businesses across Delhi NCR, Noida, Meerut, Ghaziabad and Western UP.",
     canonicalUrl: "/custom-software-development",
     ogImage: "/images/projects/fuelops-cover.webp",
     focusKeyword: "Custom Software Development Company",
@@ -165,7 +165,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/mobile-app-development",
-    seoTitle: "Mobile App Development Company in Delhi NCR | iOS & Android | KASH Technology",
+    seoTitle: "Mobile App Development in Delhi NCR | KASH Technology",
     description:
       "Custom mobile application development for iOS and Android. High-performance React Native and Flutter apps engineered for businesses in Delhi NCR and Western UP.",
     canonicalUrl: "/mobile-app-development",
@@ -178,7 +178,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/erp-development",
-    seoTitle: "Custom ERP Development Company in Delhi NCR & Western UP | KASH Technology",
+    seoTitle: "Custom ERP Development in Delhi NCR | KASH Technology",
     description:
       "Custom ERP software development for manufacturing, distribution, schools, and enterprises across Delhi NCR, Noida, Meerut, and Western UP.",
     canonicalUrl: "/erp-development",
@@ -191,7 +191,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/crm-development",
-    seoTitle: "Custom CRM Software Development Company | Delhi NCR | KASH Technology",
+    seoTitle: "Custom CRM Development in Delhi NCR | KASH Technology",
     description:
       "Custom CRM development for businesses across Delhi NCR. Build sales pipelines, lead attribution, automated follow-ups, and customer databases.",
     canonicalUrl: "/crm-development",
@@ -204,7 +204,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/ecommerce-development",
-    seoTitle: "E-Commerce Website & App Development | Delhi NCR | KASH Technology",
+    seoTitle: "E-Commerce Website & App Development | KASH Technology",
     description:
       "Custom e-commerce websites and mobile shopping apps built for fast browsing, smooth checkout and reliable order management.",
     canonicalUrl: "/ecommerce-development",
@@ -217,7 +217,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/ai-automation",
-    seoTitle: "AI & Business Automation Solutions Company | Delhi NCR | KASH Technology",
+    seoTitle: "AI & Business Automation Solutions | KASH Technology",
     description:
       "Custom AI integration, LLM agent development, document OCR parsing, and business process automation for enterprises in Delhi NCR and Western UP.",
     canonicalUrl: "/ai-automation",
@@ -230,7 +230,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/business-automation",
-    seoTitle: "Business Process Automation & Software Engineering | KASH Technology",
+    seoTitle: "Business Process Automation Software | KASH Technology",
     description:
       "Business process automation services for companies across Delhi NCR. Eliminate manual spreadsheet entries, paper approvals, and repetitive tasks.",
     canonicalUrl: "/business-automation",
@@ -243,7 +243,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/saas-development",
-    seoTitle: "SaaS Application Development Company | Multi-Tenant Cloud Software | KASH Technology",
+    seoTitle: "SaaS Application Development Company | KASH Technology",
     description:
       "Multi-tenant SaaS application development. Scalable cloud architectures, subscription billing, tenant data isolation, and API engineering.",
     canonicalUrl: "/saas-development",
@@ -256,7 +256,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/api-integration",
-    seoTitle: "Custom API Development & Systems Integration Company | KASH Technology",
+    seoTitle: "API Development & Systems Integration | KASH Technology",
     description:
       "Custom API development and third-party systems integration. Connect ERPs, CRMs, payment gateways, messaging services, and backend databases.",
     canonicalUrl: "/api-integration",
@@ -271,7 +271,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
     slug: "/social-media-management",
     seoTitle: "Social Media Management Services | KASH Technology",
     description:
-      "End-to-end social media management for Instagram, LinkedIn, and Facebook. Consistent posting, custom content calendars, community engagement, and growth analytics.",
+      "Social media management for Instagram, LinkedIn and Facebook: consistent posting, content calendars, community engagement and growth analytics.",
     canonicalUrl: "/social-media-management",
     ogImage: DEFAULT_OG,
     focusKeyword: "Social Media Management Services",
@@ -297,7 +297,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
     slug: "/video-editing",
     seoTitle: "Professional Video Editing Services | KASH Technology",
     description:
-      "High-retention video editing built for attention. Short-form reels, YouTube production, ad creatives, motion graphics, and sound design. Engineered for brands that care about quality.",
+      "High-retention video editing: short-form reels, YouTube production, ad creatives, motion graphics and sound design for brands that care about quality.",
     canonicalUrl: "/video-editing",
     ogImage: DEFAULT_OG,
     focusKeyword: "Professional Video Editing Services",
@@ -321,7 +321,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/performance-marketing",
-    seoTitle: "Performance Marketing Services | Meta & Google Ads | KASH Technology",
+    seoTitle: "Performance Marketing: Meta & Google Ads | KASH Technology",
     description:
       "Disciplined performance marketing on Meta Ads and Google Ads. Campaign strategy, audience targeting, conversion landing pages, and transparent reporting.",
     canonicalUrl: "/performance-marketing",
@@ -334,7 +334,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
   },
   {
     slug: "/lead-generation",
-    seoTitle: "Lead Generation & Pipeline Automation Services | KASH Technology",
+    seoTitle: "Lead Generation & Pipeline Automation | KASH Technology",
     description:
       "End-to-end lead generation combining paid campaigns, high-converting landing pages, instant WhatsApp workflows, automated CRM capture, and lead qualification.",
     canonicalUrl: "/lead-generation",
@@ -349,7 +349,7 @@ const PAGE_SEO_MAP: PageSeoSync[] = [
     slug: "/branding",
     seoTitle: "Brand Strategy & Visual Identity Systems | KASH Technology",
     description:
-      "Bespoke brand identity engineering. Logo systems, typography, curated color palettes, social media identity, and comprehensive brand guidelines built for modern companies.",
+      "Brand identity design: logo systems, typography, color palettes, social media identity and complete brand guidelines for modern companies.",
     canonicalUrl: "/branding",
     ogImage: DEFAULT_OG,
     focusKeyword: "Brand Strategy & Visual Identity",

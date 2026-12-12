@@ -43,7 +43,7 @@ export const CASE_STUDIES: Record<string, ExtendedCaseStudy> = {
     pricingLabel: "From ₹2,499 / year",
     annualPriceInr: 2499,
     freeTrialLabel: "7-day free trial",
-    seoTitle: "RestroClik – Restaurant Billing & POS Software | KASH Technology",
+    seoTitle: "RestroClik – Restaurant Billing & POS | KASH Technology",
     seoDescription:
       "RestroClik is an affordable restaurant billing and POS software by KASH Technology, designed for restaurants, cafés and food businesses.",
     desktopScreenshots: [

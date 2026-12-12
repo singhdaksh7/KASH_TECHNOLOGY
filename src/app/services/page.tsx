@@ -3,8 +3,8 @@ import { createCmsRoute } from "@/components/cms/createCmsRoute";
 import { ServicesPage } from "@/components/pages/ServicesPage";
 
 const baseMetadata: Metadata = {
-  title: "Services — Custom Technology Services for Growing Businesses | KASH Technology",
-  description: "End-to-end technology services: Web Development, Mobile Apps, Custom Software, AI Automation, ERP / CRM Systems, E-commerce Solutions, API Integrations, and Cloud Deployment.",
+  title: "Custom Technology Services for Businesses | KASH Technology",
+  description: "Web development, mobile apps, custom software, AI automation, ERP & CRM, e-commerce, API integrations and cloud deployment for growing businesses.",
   alternates: { canonical: "/services" },
 };
 

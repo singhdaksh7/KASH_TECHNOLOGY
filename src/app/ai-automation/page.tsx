@@ -10,13 +10,13 @@ import { CtaBanner } from "@/components/sections/CtaBanner";
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "AI & Business Automation Solutions Company | Delhi NCR | KASH Technology",
+  title: "AI & Business Automation Solutions | KASH Technology",
   description: "Custom AI integration, LLM agent development, document OCR parsing, and business process automation for enterprises in Delhi NCR and Western UP.",
   alternates: {
     canonical: "/ai-automation",
   },
   openGraph: {
-    title: "AI & Business Automation Solutions Company | Delhi NCR | KASH Technology",
+    title: "AI & Business Automation Solutions | KASH Technology",
     description: "Custom AI integration, LLM agent development, document OCR parsing, and business process automation for enterprises in Delhi NCR and Western UP.",
     url: "https://kash-technology.com/ai-automation",
   },

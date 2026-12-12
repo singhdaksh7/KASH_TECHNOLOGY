@@ -19,13 +19,13 @@ import {
 import { createCmsRoute } from "@/components/cms/createCmsRoute";
 
 const baseMetadata: Metadata = {
-  title: "Performance Marketing Services | Meta & Google Ads | KASH Technology",
+  title: "Performance Marketing: Meta & Google Ads | KASH Technology",
   description: "Disciplined performance marketing on Meta Ads and Google Ads. Campaign strategy, audience targeting, conversion landing pages, and transparent reporting.",
   alternates: {
     canonical: "/performance-marketing",
   },
   openGraph: {
-    title: "Performance Marketing Services | Meta & Google Ads | KASH Technology",
+    title: "Performance Marketing: Meta & Google Ads | KASH Technology",
     description: "Data-driven paid advertising on Meta and Google Ads paired with high-conversion landing page engineering.",
     url: "https://kash-technology.com/performance-marketing",
   },
