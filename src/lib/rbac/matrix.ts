@@ -60,6 +60,8 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { key: "leads.view", description: "View inbound project leads" },
       { key: "leads.edit", description: "Update lead status and add notes" },
       { key: "leads.assign", description: "Assign leads to team members" },
+      { key: "leads.archive", description: "Archive and restore leads, mark as test or spam" },
+      { key: "leads.delete", description: "Permanently delete archived leads (cannot be undone)" },
       { key: "leads.manage_followup", description: "Schedule follow-up dates and tasks" },
     ],
   },

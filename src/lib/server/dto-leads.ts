@@ -20,6 +20,7 @@ export function toLeadItem(l: LeadRow, tasks: TaskRow[] = []): LeadItem {
     utm: { source: l.utmSource ?? undefined, medium: l.utmMedium ?? undefined, campaign: l.utmCampaign ?? undefined, term: l.utmTerm ?? undefined, content: l.utmContent ?? undefined },
     statusHistory: Array.isArray(l.statusHistory) ? (l.statusHistory as LeadItem["statusHistory"]) : [],
     date: l.createdAt.toISOString().replace("T", " ").slice(0, 16), status: l.status,
+    classification: l.classification, archivedAt: l.archivedAt?.toISOString(),
     priority: l.priority, assignedToId: l.assignedToId ?? undefined, assignedTo: l.assignedTo ? l.assignedTo.name || l.assignedTo.email : undefined,
     leadValue: l.estimatedValue == null ? undefined : Number(l.estimatedValue), nextFollowUp: l.nextFollowUpAt?.toISOString(), tags: l.tags,
     lastActivity: stamp(l.lastActivityAt),

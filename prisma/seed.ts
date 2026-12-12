@@ -27,7 +27,7 @@ const ALL = [...V1_ALL, ...PHASE2_KEYS];
 const VIEW = V1_ALL.filter((p) => p.endsWith(".view") && !["users.view", "audit.view"].includes(p));
 const ROLES: Record<string, { description: string; permissions: string[] }> = {
   SUPER_ADMIN: { description: "Unrestricted platform administrator", permissions: ALL },
-  ADMINISTRATOR: { description: "Manages content, SEO, media, forms, leads and settings; cannot manage users", permissions: ALL.filter((p) => p !== "users.manage") },
+  ADMINISTRATOR: { description: "Manages content, SEO, media, forms, leads and settings; cannot manage users", permissions: ALL.filter((p) => p !== "users.manage" && p !== "leads.delete") },
   SEO_MANAGER: { description: "Search metadata, redirects and indexing", permissions: ["pages.view", "pages.edit", "seo.view", "seo.edit", "media.view", "portfolio.view", "articles.view", "articles.edit", "settings.view"] },
   CONTENT_EDITOR: { description: "Drafts pages, portfolio and articles; uploads media; cannot publish", permissions: ["pages.view", "pages.create", "pages.edit", "portfolio.view", "portfolio.edit", "articles.view", "articles.edit", "media.view", "media.upload", "forms.view", "seo.view"] },
   MARKETING_MANAGER: { description: "Leads, forms and Insights content", permissions: ["leads.view", "leads.edit", "forms.view", "forms.edit", "pages.view", "articles.view", "articles.edit", "articles.publish", "seo.view", "media.view", "media.upload"] },

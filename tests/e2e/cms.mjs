@@ -42,6 +42,37 @@ r = await members["Content Editor"].c.api(`/pages/${editorPage.id}/publish`, { m
 check("CONTENT_EDITOR cannot publish", r.status === 403);
 r = await members["Marketing Manager"].c.api("/leads");
 check("MARKETING_MANAGER can view leads", r.status === 200);
+// V6.0.1 lead housekeeping: archive / restore / classify / permanent delete (RBAC + audit)
+{
+  const mm = members["Marketing Manager"].c, vw = members["Viewer"].c;
+  r = await new Client().req("/api/contact", { json: { fullName: "Housekeeping Tester", email: "housekeeping@example.test", phone: "+919999999998", company: "Co", serviceInterested: "Website", message: "Lead used to exercise archive and delete.", projectBudget: "", honeypot: "" } });
+  check("housekeeping fixture enquiry accepted", r.status === 200);
+  const target = (await sa.api("/leads")).data.find((l) => l.email === "housekeeping@example.test");
+  r = await vw.api(`/leads/${target.id}/archive`, { method: "PATCH", json: { archived: true } });
+  check("viewer cannot archive a lead", r.status === 403);
+  r = await mm.api(`/leads/${target.id}/archive`, { method: "PATCH", json: { archived: true } });
+  check("marketing manager can archive a lead", r.status === 200);
+  check("archived lead is hidden from the default list", !(await sa.api("/leads")).data.some((l) => l.id === target.id));
+  check("archived lead appears in the archived view", (await sa.api("/leads?view=archived")).data.some((l) => l.id === target.id && !!l.archivedAt));
+  r = await mm.api(`/leads/${target.id}`, { method: "DELETE", json: { confirm: target.id } });
+  check("marketing manager cannot permanently delete", r.status === 403);
+  r = await members["Administrator"].c.api(`/leads/${target.id}`, { method: "DELETE", json: { confirm: target.id } });
+  check("administrator cannot permanently delete either (leads.delete is super-admin only)", r.status === 403);
+  r = await sa.api(`/leads/${target.id}/archive`, { method: "PATCH", json: { archived: false } });
+  check("restore brings the lead back", r.status === 200 && (await sa.api("/leads")).data.some((l) => l.id === target.id));
+  r = await sa.api(`/leads/${target.id}`, { method: "DELETE", json: { confirm: target.id } });
+  check("permanent delete refused while the lead is not archived", r.status === 409);
+  r = await mm.api(`/leads/${target.id}/classify`, { method: "PATCH", json: { classification: "TEST" } });
+  check("lead can be marked as test", r.status === 200 && (await sa.api("/leads")).data.find((l) => l.id === target.id)?.classification === "TEST");
+  await sa.api(`/leads/${target.id}/archive`, { method: "PATCH", json: { archived: true } });
+  r = await sa.api(`/leads/${target.id}`, { method: "DELETE", json: { confirm: "not-the-id" } });
+  check("permanent delete needs the exact confirmation", r.status === 400 && (await sa.api("/leads?view=archived")).data.some((l) => l.id === target.id));
+  r = await sa.api(`/leads/${target.id}`, { method: "DELETE", json: { confirm: target.id } });
+  check("permanent delete with confirmation succeeds", r.status === 200 && !(await sa.api("/leads?view=all")).data.some((l) => l.id === target.id));
+  const audit = (await sa.api("/audit?limit=200")).data ?? [];
+  check("lead archive/classify/delete are audited", ["lead.archive", "lead.restore", "lead.classify", "lead.delete_permanent"].every((a) => JSON.stringify(audit).includes(a)));
+}
+
 r = await members["Marketing Manager"].c.api("/pages", { json: { title: "m", slug: `m-${U}` } });
 check("MARKETING_MANAGER cannot create pages", r.status === 403);
 r = await members["Administrator"].c.api("/team", { json: { name: "x", email: `y-${U}@example.test`, role: "Viewer" } });

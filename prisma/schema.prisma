@@ -491,6 +491,10 @@ model Lead {
   estimatedValue Decimal?         @db.Decimal(12, 2)
   lastActivityAt DateTime?
   tags           String[]         @default([])
+  /// GENUINE enquiries count in business reporting; TEST and SPAM are excluded from analytics.
+  classification LeadClassification @default(GENUINE)
+  /// Archived leads are hidden from the default list but kept (restorable). Permanent deletion is a separate permission.
+  archivedAt     DateTime?
   deletedAt      DateTime?
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
@@ -501,9 +505,17 @@ model Lead {
   @@index([email])
   @@index([status, createdAt])
   @@index([deletedAt])
+  @@index([archivedAt])
+  @@index([classification])
   @@index([assignedToId])
   @@index([priority])
   @@index([nextFollowUpAt])
+}
+
+enum LeadClassification {
+  GENUINE
+  TEST
+  SPAM
 }
 
 model LeadNote {
@@ -688,11 +700,14 @@ model PortfolioTemplate {
   createdAt   DateTime @default(now())
 }
 
+/// QUEUED = pending; SENT = accepted by the provider (NOT proof of delivery); DELIVERED/BOUNCED come from provider webhooks.
 enum EmailDeliveryStatus {
   QUEUED
   SENT
   FAILED
   SKIPPED
+  DELIVERED
+  BOUNCED
 }
 
 /// Single-row outbound email configuration. The Resend API key is stored ONLY as AES-256-GCM ciphertext
@@ -732,8 +747,12 @@ model EmailDelivery {
   dedupeKey         String?             @unique
   createdAt         DateTime            @default(now())
   sentAt            DateTime?
+  deliveredAt       DateTime?
+  /// Set for transient failures that the scheduler will retry (controlled backoff); cleared on success or when attempts are exhausted.
+  nextRetryAt       DateTime?
   updatedAt         DateTime            @updatedAt
 
+  @@index([nextRetryAt])
   @@index([entityType, entityId])
   @@index([status, createdAt])
   @@index([createdAt])

@@ -44,7 +44,7 @@ export const GET = admin("settings.view", async () => {
 
   const [lastEmailSuccess, lastEmailFailure] = await Promise.all([
     prisma.emailDelivery.findFirst({
-      where: { status: "SENT" },
+      where: { status: { in: ["SENT", "DELIVERED"] } },
       orderBy: { sentAt: "desc" },
       select: { sentAt: true },
     }),

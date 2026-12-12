@@ -484,7 +484,7 @@ async function fetchSearchConsoleReport(
   };
 }
 
-async function countCrmEnquiriesInRange(range: AnalyticsDateRange): Promise<number> {
+export async function countCrmEnquiriesInRange(range: AnalyticsDateRange): Promise<number> {
   if (!hasDatabase()) return 0;
   try {
     const start = new Date(`${range.startDate}T00:00:00.000Z`);
@@ -492,6 +492,8 @@ async function countCrmEnquiriesInRange(range: AnalyticsDateRange): Promise<numb
     return await prisma.lead.count({
       where: {
         createdAt: { gte: start, lte: end },
+        // Test and spam enquiries are not business results.
+        classification: "GENUINE",
       },
     });
   } catch {

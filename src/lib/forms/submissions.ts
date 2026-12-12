@@ -85,8 +85,8 @@ export async function saveSubmission(formSlug: string, raw: Record<string, unkno
       : await notifyLead({ type: "FormSubmission", id: submission.id }, { name: str(values.name) ?? form.name, email, message: Object.entries(values).map(([k, v]) => `${k}: ${String(v)}`).join("\n"), source: `form:${formSlug}`, submittedAt: submission.createdAt }, { confirmation: false });
     if (isNewsletter && email) await sendTemplatedEmail("newsletter_confirmation", email, { email }, { type: "FormSubmission", id: submission.id }).catch(() => undefined);
     const internal = out.internal;
-    status = internal?.status === "SENT" ? "SENT" : internal?.status === "FAILED" ? "FAILED" : internal?.status === "SKIPPED" && internal.errorCode !== "TOGGLE_OFF" ? "FAILED" : "PENDING";
-    emailError = internal && internal.status !== "SENT" ? internal.errorMessage ?? undefined : undefined;
+    status = internal?.status === "SENT" || internal?.status === "DELIVERED" ? "SENT" : internal?.status === "FAILED" ? "FAILED" : internal?.status === "SKIPPED" && internal.errorCode !== "TOGGLE_OFF" ? "FAILED" : "PENDING";
+    emailError = internal && internal.status !== "SENT" && internal.status !== "DELIVERED" ? internal.errorMessage ?? undefined : undefined;
     if (lead && internal?.status === "SENT" && !internal.duplicate) await logEmailSent(lead.id, { template: "lead_internal", form: formSlug });
   }
   const updated = await prisma.formSubmission.update({ where: { id: submission.id }, data: { emailStatus: status, emailError: emailError?.slice(0, 500) } });

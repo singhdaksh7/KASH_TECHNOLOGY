@@ -213,7 +213,10 @@ export const adminClient = {
   deleteRedirect: (id: string) => api(`/redirects/${id}`, { method: "DELETE" }).then(() => true),
 
   /* ───── leads ───── */
-  getLeads: () => api<LeadItem[]>("/leads"),
+  getLeads: (q?: { view?: "active" | "archived" | "all" }) => api<LeadItem[]>(`/leads${q?.view ? `?view=${q.view}` : ""}`),
+  archiveLead: (id: string, archived: boolean) => api(`/leads/${id}/archive`, { method: "PATCH", json: { archived } }).then(() => true),
+  classifyLead: (id: string, classification: "GENUINE" | "TEST" | "SPAM") => api(`/leads/${id}/classify`, { method: "PATCH", json: { classification } }).then(() => true),
+  deleteLeadPermanently: (id: string) => api(`/leads/${id}`, { method: "DELETE", json: { confirm: id } }).then(() => true),
   updateLeadStatus: (id: string, status: LeadItem["status"]) => api("/leads", { method: "PATCH", json: { id, status } }).then(() => true),
   addLeadNote: (id: string, text: string) => api(`/leads/${id}/notes`, { json: { text } }).then(() => true),
 

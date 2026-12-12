@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { LeadPriority, LeadStatus } from "@prisma/client";
+import type { LeadClassification, LeadPriority, LeadStatus } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { admin, body } from "@/lib/server/api";
 import { ok } from "@/lib/server/http";
@@ -15,6 +15,8 @@ export const GET = admin("leads.view", async ({ request, session }) => {
     status: list(sp, "status")?.map((s) => s.toUpperCase()) as LeadStatus[] | undefined, priority: list(sp, "priority")?.map((s) => s.toUpperCase()) as LeadPriority[] | undefined,
     assignee: sp.get("assignee") ?? undefined, service: sp.get("service") ?? undefined, source: sp.get("source") ?? undefined, tag: sp.get("tag") ?? undefined, q: sp.get("q") ?? undefined,
     from: date(sp, "from"), to: date(sp, "to"), followUpDue: flag(sp, "followUpDue"),
+    view: ((["active", "archived", "all"] as const).find((v) => v === sp.get("view")) ?? "active"),
+    classification: list(sp, "classification")?.map((s) => s.toUpperCase()).filter((s) => ["GENUINE", "TEST", "SPAM"].includes(s)) as LeadClassification[] | undefined,
   }, session.userId);
   const [rows, total] = await Promise.all([prisma.lead.findMany({ where, include: lead, orderBy: { createdAt: "desc" }, take: Math.min(int(sp, "limit", 500), 1000) }), prisma.lead.count({ where })]);
   const tasks = await loadLeadTasks(rows.map((r) => r.id));

@@ -2,14 +2,9 @@ import React from "react";
 import { Metadata } from "next";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
 import { SITE_CONFIG } from "@/lib/constants";
+import { legalMetadata } from "@/lib/seo/legal";
 
-export const metadata: Metadata = {
-  title: { absolute: `Privacy Policy | ${SITE_CONFIG.companyName}` },
-  description: "Learn how KASH Technology collects, uses, processes, and protects your information.",
-  alternates: {
-    canonical: "/privacy",
-  },
-};
+export const metadata: Metadata = legalMetadata("/privacy", "Privacy Policy", "Learn how KASH Technology collects, uses, processes, and protects your information.");
 
 export default function PrivacyPage() {
   return (

@@ -284,6 +284,10 @@ export interface LeadItem {
   statusHistory?: Array<{ status: string; at: string; by?: string }>;
   date: string;
   status: LeadStatus;
+  /** GENUINE enquiries count in business reporting; TEST and SPAM do not. */
+  classification?: "GENUINE" | "TEST" | "SPAM";
+  /** ISO time when archived (hidden from the default list), otherwise undefined. */
+  archivedAt?: string;
   priority?: LeadPriority;
   assignedTo?: string;
   assignedToId?: string;
@@ -646,7 +650,8 @@ export interface EmailStatusView {
   state: "connected" | "not_configured" | "disabled" | "error"; provider: string; from: string | null; internalRecipient: string; apiKeySource: string;
   lastSuccess: string | null; lastFailure: { at: string; code: string | null; message: string | null; template: string } | null;
 }
-export type EmailDeliveryStatus = "QUEUED" | "SENT" | "FAILED" | "SKIPPED";
+/** QUEUED = pending; SENT = accepted by the email provider (not proof of delivery); DELIVERED / BOUNCED are confirmed by provider webhooks. */
+export type EmailDeliveryStatus = "QUEUED" | "SENT" | "FAILED" | "SKIPPED" | "DELIVERED" | "BOUNCED";
 export interface EmailDeliveryItem {
   id: string; templateKey: string; provider: string; recipient: string; subject: string; entityType: string | null; entityId: string | null; status: EmailDeliveryStatus;
   errorCode: string | null; errorMessage: string | null; attempts: number; createdAt: string; sentAt: string | null; leadName?: string | null;

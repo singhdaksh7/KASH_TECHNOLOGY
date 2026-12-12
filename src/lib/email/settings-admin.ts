@@ -72,7 +72,7 @@ export async function emailStatus(actor: Actor) {
   assertCan(actor, "email_settings.view");
   const cfg = await getEmailConfig();
   const [lastSent, lastFailed] = await Promise.all([
-    prisma.emailDelivery.findFirst({ where: { status: "SENT" }, orderBy: { sentAt: "desc" }, select: { sentAt: true, templateKey: true } }),
+    prisma.emailDelivery.findFirst({ where: { status: { in: ["SENT", "DELIVERED"] } }, orderBy: { sentAt: "desc" }, select: { sentAt: true, templateKey: true } }),
     prisma.emailDelivery.findFirst({ where: { status: "FAILED" }, orderBy: { createdAt: "desc" }, select: { createdAt: true, errorCode: true, errorMessage: true, templateKey: true } }),
   ]);
   const failingNow = !!lastFailed && (!lastSent?.sentAt || lastFailed.createdAt > lastSent.sentAt);

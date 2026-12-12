@@ -6,12 +6,13 @@ import type { AdminTask, EmailDeliveryItem, LeadItem, LeadPriority, LeadStatus }
 import { adminClient, errorMessage } from "@/lib/admin-client";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { useToast } from "@/components/admin/ToastContext";
+import { EMAIL_STATUS_CLASS, EMAIL_STATUS_LABEL, EMAIL_STATUS_TONE } from "@/lib/email/status-labels";
 
 const COLUMNS: LeadStatus[] = ["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL", "WON", "LOST"];
 const PRIORITIES: LeadPriority[] = ["LOW", "MEDIUM", "HIGH", "URGENT"];
 const STATUS_CLS: Record<LeadStatus, string> = { NEW: "bg-blue-50 text-blue-700 border-blue-200", CONTACTED: "bg-amber-50 text-amber-700 border-amber-200", QUALIFIED: "bg-purple-50 text-purple-700 border-purple-200", PROPOSAL: "bg-indigo-50 text-indigo-700 border-indigo-200", WON: "bg-emerald-50 text-emerald-700 border-emerald-200", LOST: "bg-stone-100 text-stone-600 border-stone-200" };
 const PRIO_CLS: Record<LeadPriority, string> = { LOW: "bg-stone-100 text-stone-600", MEDIUM: "bg-blue-100 text-blue-700", HIGH: "bg-amber-100 text-amber-700", URGENT: "bg-red-100 text-red-700 font-bold" };
-const ACTIVITY_LABEL: Record<string, string> = { CREATED: "Lead created", STATUS_CHANGED: "Status changed", ASSIGNED: "Assignment changed", NOTE_ADDED: "Note added", FOLLOW_UP_SET: "Follow-up set", EMAIL_SENT: "Email sent", TASK_CREATED: "Task created", PRIORITY_CHANGED: "Priority changed", UPDATED: "Details updated" };
+const ACTIVITY_LABEL: Record<string, string> = { CREATED: "Lead created", STATUS_CHANGED: "Status changed", ASSIGNED: "Assignment changed", NOTE_ADDED: "Note added", FOLLOW_UP_SET: "Follow-up set", EMAIL_SENT: "Email sent", TASK_CREATED: "Task created", PRIORITY_CHANGED: "Priority changed", UPDATED: "Details updated", ARCHIVED: "Archived", RESTORED: "Restored from archive", CLASSIFIED: "Marked as" };
 type Person = { id: string; name: string };
 
 const when = (iso?: string) => (iso ? new Date(iso).toLocaleString() : "—");
@@ -25,6 +26,7 @@ const describe = (a: NonNullable<LeadItem["activities"]>[number], who: (id?: unk
   if (a.type === "FOLLOW_UP_SET") return m.to ? `Due ${when(String(m.to))}` : "Follow-up cleared";
   if (a.type === "TASK_CREATED") return String(m.title ?? "");
   if (a.type === "CREATED") return m.source ? `Source: ${m.source}` : "";
+  if (a.type === "CLASSIFIED") return `${m.from} → ${m.to}`;
   return "";
 };
 
@@ -39,6 +41,9 @@ export default function LeadsPage() {
   const [fPrio, setFPrio] = useState("ALL");
   const [fAssignee, setFAssignee] = useState("ALL");
   const [fDue, setFDue] = useState(false);
+  const [scope, setScope] = useState<"active" | "archived" | "all">("active");
+  const [fClass, setFClass] = useState("ALL");
+  const [confirmDelete, setConfirmDelete] = useState("");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<LeadItem | null>(null);
   const [checked, setChecked] = useState<string[]>([]);
@@ -49,7 +54,7 @@ export default function LeadsPage() {
   const [emailOn, setEmailOn] = useState<boolean | null>(null);
 
   const who = useCallback((id?: unknown) => (id ? people.find((p) => p.id === id)?.name ?? "Unknown user" : "Unassigned"), [people]);
-  const reloadList = useCallback(async () => { const l = await adminClient.getLeads(); setLeads(l); return l; }, []);
+  const reloadList = useCallback(async () => { const l = await adminClient.getLeads({ view: scope }); setLeads(l); return l; }, [scope]);
   const openLead = useCallback(async (id: string) => { adminClient.getLeadEmails(id).then(setLeadEmails).catch(() => setLeadEmails([])); try { setOpen(await adminClient.getLead(id)); } catch (e) { addToast({ title: "Could not open lead", message: errorMessage(e), type: "error" }); } }, [addToast]);
   const refresh = useCallback(async (id?: string) => { await reloadList(); if (id) await openLead(id); }, [reloadList, openLead]);
   const act = async (id: string, fn: () => Promise<unknown>, ok: string) => {
@@ -57,24 +62,24 @@ export default function LeadsPage() {
   };
 
   useEffect(() => {
-    adminClient.getLeads().then((l) => {
+    adminClient.getLeads({ view: scope }).then((l) => {
       setLeads(l);
       const want = new URLSearchParams(window.location.search).get("lead");
       if (want) void openLead(want);
     }).catch((e) => setError(errorMessage(e))).finally(() => setLoading(false));
     adminClient.getAssignees().then((a) => setPeople(a.map((x) => ({ id: x.id, name: x.name })))).catch(() => undefined);
     adminClient.getEmailStatus().then((s) => setEmailOn(s.configured)).catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the Active/Archived scope changes
+  }, [scope]);
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     return leads.filter((l) =>
-      (fStatus === "ALL" || l.status === fStatus) && (fPrio === "ALL" || l.priority === fPrio)
+      (fStatus === "ALL" || l.status === fStatus) && (fPrio === "ALL" || l.priority === fPrio) && (fClass === "ALL" || (l.classification ?? "GENUINE") === fClass)
       && (fAssignee === "ALL" || (fAssignee === "NONE" ? !l.assignedToId : l.assignedToId === fAssignee))
       && (!fDue || (l.nextFollowUp && new Date(l.nextFollowUp) <= new Date() && l.status !== "WON" && l.status !== "LOST"))
       && (!q || `${l.name} ${l.email} ${l.company} ${l.service} ${l.source}`.toLowerCase().includes(q)));
-  }, [leads, fStatus, fPrio, fAssignee, fDue, search]);
+  }, [leads, fStatus, fPrio, fClass, fAssignee, fDue, search]);
 
   const bulk = async (run: () => Promise<{ changed: number; skipped: number }>, label: string) => {
     try { const r = await run(); setChecked([]); await refresh(open?.id); addToast({ title: label, message: `${r.changed} updated${r.skipped ? `, ${r.skipped} unchanged` : ""}.`, type: "success" }); }
@@ -100,6 +105,7 @@ export default function LeadsPage() {
           {l.priority ?? "MEDIUM"}
         </span>
       </div>
+      {l.classification && l.classification !== "GENUINE" && <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 text-[10px] font-bold uppercase">{l.classification}</span>}
       {l.company && <p className="text-[11px] text-stone-500 truncate mt-0.5">{l.company}</p>}
       <p className="mt-1 text-[11px] text-stone-600 truncate">{l.service || l.source}</p>
       <div className="mt-2.5 pt-2 border-t border-stone-100 flex items-center justify-between text-[10px] text-stone-400">
@@ -123,6 +129,8 @@ export default function LeadsPage() {
       <div className="bg-white rounded-xl border border-[#E8E5E2] p-4 flex flex-wrap gap-3 items-center text-xs">
         <div className="relative flex-1 min-w-[200px]"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, email, company, service…" className="w-full pl-9 pr-3 py-2 border border-[#E8E5E2] rounded-lg" /></div>
         <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} className="px-2 py-2 border border-[#E8E5E2] rounded-lg bg-white"><option value="ALL">All statuses</option>{COLUMNS.map((s) => <option key={s}>{s}</option>)}</select>
+        <select value={scope} onChange={(e) => { setLoading(true); setScope(e.target.value as typeof scope); setOpen(null); setChecked([]); }} aria-label="Show active or archived leads" className="px-2 py-2 border border-[#E8E5E2] rounded-lg bg-white"><option value="active">Active leads</option><option value="archived">Archived leads</option><option value="all">Active + archived</option></select>
+        <select value={fClass} onChange={(e) => setFClass(e.target.value)} aria-label="Show genuine, test or spam enquiries" className="px-2 py-2 border border-[#E8E5E2] rounded-lg bg-white"><option value="ALL">All enquiries</option><option value="GENUINE">Genuine</option><option value="TEST">Test</option><option value="SPAM">Spam</option></select>
         <select value={fPrio} onChange={(e) => setFPrio(e.target.value)} className="px-2 py-2 border border-[#E8E5E2] rounded-lg bg-white"><option value="ALL">All priorities</option>{PRIORITIES.map((s) => <option key={s}>{s}</option>)}</select>
         <select value={fAssignee} onChange={(e) => setFAssignee(e.target.value)} className="px-2 py-2 border border-[#E8E5E2] rounded-lg bg-white"><option value="ALL">Anyone</option><option value="NONE">Unassigned</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
         <label className="flex items-center gap-1.5 font-semibold"><input type="checkbox" checked={fDue} onChange={(e) => setFDue(e.target.checked)} />Follow-up due</label>
@@ -204,6 +212,24 @@ export default function LeadsPage() {
               <label className="col-span-2">Estimated value (₹)<input type="number" min={0} defaultValue={open.leadValue ?? ""} key={`${open.id}-v-${open.leadValue ?? ""}`} onBlur={(e) => { const v = e.target.value === "" ? null : Number(e.target.value); if (v !== (open.leadValue ?? null)) void act(open.id, () => adminClient.updateLeadDetails(open.id, { estimatedValue: v }), "Value saved"); }} className="mt-1 w-full px-2 py-1.5 border border-[#E8E5E2] rounded-lg" /></label>
             </div>
 
+            <div className="rounded-lg border border-[#E8E5E2] p-3 space-y-2" data-testid="lead-housekeeping">
+              <label className="block font-semibold">Enquiry type<select aria-label="Enquiry type" value={open.classification ?? "GENUINE"} onChange={(e) => void act(open.id, () => adminClient.classifyLead(open.id, e.target.value as "GENUINE" | "TEST" | "SPAM"), "Enquiry type updated")} className="mt-1 w-full px-2 py-1.5 border border-[#E8E5E2] rounded-lg bg-white font-normal"><option value="GENUINE">Genuine enquiry</option><option value="TEST">Test (excluded from reports)</option><option value="SPAM">Spam (excluded from reports)</option></select></label>
+              {open.archivedAt ? (
+                <div className="space-y-2">
+                  <p className="text-stone-500">Archived {when(open.archivedAt)}. It is hidden from the active list but nothing was deleted.</p>
+                  <button type="button" onClick={() => void act(open.id, () => adminClient.archiveLead(open.id, false), "Lead restored")} className="px-3 py-1.5 border border-[#E8E5E2] rounded-lg font-semibold hover:bg-stone-50">Restore lead</button>
+                  <div className="pt-2 border-t border-red-100 space-y-1.5">
+                    <p className="font-semibold text-red-700">Delete permanently</p>
+                    <p className="text-stone-500">This removes the lead, its notes and its email log. It cannot be undone. Type <b className="font-mono">{open.id}</b> to confirm.</p>
+                    <input value={confirmDelete} onChange={(e) => setConfirmDelete(e.target.value)} aria-label="Type the lead id to confirm permanent deletion" placeholder="Lead id" className="w-full px-2 py-1.5 border border-red-200 rounded-lg font-mono" />
+                    <button type="button" disabled={confirmDelete !== open.id} onClick={() => { const id = open.id; void (async () => { try { await adminClient.deleteLeadPermanently(id); setConfirmDelete(""); setOpen(null); await reloadList(); addToast({ title: "Lead deleted permanently", message: "Recorded in the audit log.", type: "success" }); } catch (e) { addToast({ title: "Not deleted", message: errorMessage(e), type: "error" }); } })(); }} className="px-3 py-1.5 rounded-lg font-semibold bg-red-600 text-white disabled:opacity-40">Delete permanently</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => void act(open.id, () => adminClient.archiveLead(open.id, true), "Lead archived")} className="px-3 py-1.5 border border-[#E8E5E2] rounded-lg font-semibold hover:bg-stone-50">Archive lead</button>
+              )}
+            </div>
+
             <div><span className="font-semibold block mb-1">Tags</span><div className="flex flex-wrap gap-1.5">{(open.tags ?? []).map((t) => <button key={t} onClick={() => void act(open.id, () => adminClient.updateLeadDetails(open.id, { tags: (open.tags ?? []).filter((x) => x !== t) }), "Tag removed")} className="px-2 py-0.5 rounded bg-stone-100 hover:bg-red-50" title="Remove tag">{t} ×</button>)}<input value={tagText} onChange={(e) => setTagText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && tagText.trim()) { e.preventDefault(); const t = tagText.trim(); setTagText(""); void act(open.id, () => adminClient.updateLeadDetails(open.id, { tags: [...(open.tags ?? []), t] }), "Tag added"); } }} placeholder="Add tag + Enter" className="px-2 py-0.5 border border-[#E8E5E2] rounded text-[11px] w-28" /></div></div>
 
             <div className="space-y-1 pt-2 border-t border-[#E8E5E2]"><span className="font-semibold block">Where it came from</span>
@@ -215,7 +241,7 @@ export default function LeadsPage() {
                 const d = leadEmails.find((x) => x.templateKey === key);
                 return (
                   <div key={key} className="flex items-center justify-between gap-2">
-                    <span>{label}: <b className={d?.status === "SENT" ? "text-green-700" : d?.status === "FAILED" ? "text-red-600" : "text-stone-500"}>{d?.status ?? "NOT SENT"}</b>{d?.errorMessage && d.status !== "SENT" ? <span className="block text-[10px] text-stone-400">{d.errorMessage}</span> : null}</span>
+                    <span>{label}: <b className={d ? EMAIL_STATUS_CLASS[EMAIL_STATUS_TONE[d.status]] : "text-stone-500"}>{d ? EMAIL_STATUS_LABEL[d.status] : "Not sent"}</b>{d?.errorMessage && ["FAILED", "SKIPPED", "BOUNCED"].includes(d.status) ? <span className="block text-[10px] text-stone-400">{d.errorMessage}</span> : null}</span>
                     {d && (d.status === "FAILED" || d.status === "SKIPPED") && <button type="button" onClick={() => void act(open.id, () => adminClient.retryEmailDelivery(d.id), "Email retried")} className="px-2 py-1 border border-[#E8E5E2] rounded font-semibold hover:bg-stone-50 shrink-0">Retry {key === "lead_internal" ? "Internal" : "Visitor"} Email</button>}
                   </div>
                 );

@@ -1,5 +1,6 @@
 "use client";
 
+import { EMAIL_STATUS_LABEL } from "@/lib/email/status-labels";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { 
   Mail, 
@@ -690,7 +691,7 @@ export default function EmailHubView({ initialTab = "overview" }: EmailHubProps)
       {activeTab === "logs" && (
         <div className="space-y-4 pt-2">
           <div className="flex gap-2">
-            {["", "SENT", "FAILED", "SKIPPED"].map((f) => (
+            {["", "QUEUED", "SENT", "DELIVERED", "BOUNCED", "FAILED", "SKIPPED"].map((f) => (
               <button
                 key={f || "all"}
                 onClick={() => setLogFilter(f)}
@@ -741,15 +742,17 @@ export default function EmailHubView({ initialTab = "overview" }: EmailHubProps)
                           <td className="p-3">
                             <StatusBadge
                               variant={
-                                r.status === "SENT"
+                                r.status === "DELIVERED"
                                   ? "success"
-                                  : r.status === "FAILED"
+                                  : r.status === "SENT"
+                                  ? "info"
+                                  : r.status === "FAILED" || r.status === "BOUNCED"
                                   ? "danger"
                                   : "neutral"
                               }
                               size="sm"
                             >
-                              {r.status}
+                              {EMAIL_STATUS_LABEL[r.status]}
                             </StatusBadge>
                           </td>
                           <td className="p-3 text-stone-500">{r.provider}</td>

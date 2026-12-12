@@ -1,11 +1,11 @@
-import { Prisma, type LeadPriority, type LeadStatus } from "@prisma/client";
+import { Prisma, type LeadClassification, type LeadPriority, type LeadStatus } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { HttpError } from "@/lib/server/api";
 import { auditTx } from "@/lib/server/audit-tx";
 import { assertCan, can, type Actor } from "@/lib/rbac/actor";
 import { notifySafe, usersWithPermission } from "@/lib/notifications";
 
-export const LEAD_ACTIVITY_TYPES = ["CREATED", "STATUS_CHANGED", "ASSIGNED", "NOTE_ADDED", "FOLLOW_UP_SET", "EMAIL_SENT", "TASK_CREATED", "PRIORITY_CHANGED", "UPDATED"] as const;
+export const LEAD_ACTIVITY_TYPES = ["CREATED", "STATUS_CHANGED", "ASSIGNED", "NOTE_ADDED", "FOLLOW_UP_SET", "EMAIL_SENT", "TASK_CREATED", "PRIORITY_CHANGED", "UPDATED", "ARCHIVED", "RESTORED", "CLASSIFIED"] as const;
 export type LeadActivityType = (typeof LEAD_ACTIVITY_TYPES)[number];
 
 type Db = Prisma.TransactionClient | typeof prisma;
@@ -37,10 +37,16 @@ export const logEmailSent = (leadId: string, metadata: Record<string, unknown>) 
 export interface LeadFilters {
   status?: LeadStatus[]; priority?: LeadPriority[]; assignee?: string; service?: string; source?: string; tag?: string; q?: string;
   from?: Date; to?: Date; followUpDue?: boolean; limit?: number;
+  /** active (default) hides archived leads; archived shows only them; all shows both. */
+  view?: "active" | "archived" | "all";
+  classification?: LeadClassification[];
 }
 
 export function buildLeadWhere(f: LeadFilters, actorId: string): Prisma.LeadWhereInput {
   const and: Prisma.LeadWhereInput[] = [{ deletedAt: null }];
+  if (f.view === "archived") and.push({ archivedAt: { not: null } });
+  else if (f.view !== "all") and.push({ archivedAt: null });
+  if (f.classification?.length) and.push({ classification: { in: f.classification } });
   if (f.status?.length) and.push({ status: { in: f.status } });
   if (f.priority?.length) and.push({ priority: { in: f.priority } });
   if (f.assignee === "unassigned") and.push({ assignedToId: null });
@@ -166,6 +172,63 @@ export async function updateLeadMeta(actor: Actor, id: string, input: { priority
     await auditTx(tx, { actorId: actor.id, action: "lead.update", entity: "Lead", entityId: id, metadata: json(changes) });
   });
   return getLeadDetail(id);
+}
+
+/** Archive hides a lead from the default list without losing anything; it is reversible. */
+export async function archiveLead(actor: Actor, id: string) {
+  assertCan(actor, "leads.archive");
+  const cur = await mustLead(id);
+  if (cur.archivedAt) return getLeadDetail(id);
+  await prisma.$transaction(async (tx) => {
+    await tx.lead.update({ where: { id }, data: { archivedAt: new Date() } });
+    await recordActivity(tx, id, "ARCHIVED", actor.id);
+    await auditTx(tx, { actorId: actor.id, action: "lead.archive", entity: "Lead", entityId: id });
+  });
+  return getLeadDetail(id);
+}
+
+export async function restoreLead(actor: Actor, id: string) {
+  assertCan(actor, "leads.archive");
+  const cur = await mustLead(id);
+  if (!cur.archivedAt) return getLeadDetail(id);
+  await prisma.$transaction(async (tx) => {
+    await tx.lead.update({ where: { id }, data: { archivedAt: null } });
+    await recordActivity(tx, id, "RESTORED", actor.id);
+    await auditTx(tx, { actorId: actor.id, action: "lead.restore", entity: "Lead", entityId: id });
+  });
+  return getLeadDetail(id);
+}
+
+/** Marks an enquiry GENUINE / TEST / SPAM. TEST and SPAM are excluded from business analytics. */
+export async function classifyLead(actor: Actor, id: string, classification: LeadClassification) {
+  assertCan(actor, "leads.archive");
+  const cur = await mustLead(id);
+  if (cur.classification === classification) return getLeadDetail(id);
+  await prisma.$transaction(async (tx) => {
+    await tx.lead.update({ where: { id }, data: { classification } });
+    await recordActivity(tx, id, "CLASSIFIED", actor.id, { from: cur.classification, to: classification });
+    await auditTx(tx, { actorId: actor.id, action: "lead.classify", entity: "Lead", entityId: id, metadata: { from: cur.classification, to: classification } });
+  });
+  return getLeadDetail(id);
+}
+
+/**
+ * Permanent, irreversible deletion. Requires the separate `leads.delete` permission, an archived lead, and the caller must
+ * echo the lead's exact id as confirmation. The audit entry is written in the same transaction and outlives the lead.
+ * Notes and activity cascade; form submissions keep their data (leadId is set to null); email-log rows for the lead are removed.
+ */
+export async function deleteLeadPermanently(actor: Actor, id: string, confirm: string) {
+  assertCan(actor, "leads.delete");
+  const cur = await mustLead(id);
+  if (!cur.archivedAt) throw new HttpError(409, "CONFLICT", "Archive the lead before deleting it permanently");
+  if (confirm !== id) throw new HttpError(400, "CONFIRMATION_REQUIRED", "Confirmation does not match this lead");
+  await prisma.$transaction(async (tx) => {
+    await tx.emailDelivery.deleteMany({ where: { entityType: "Lead", entityId: id } });
+    await tx.notification.deleteMany({ where: { entityType: "Lead", entityId: id } });
+    await tx.lead.delete({ where: { id } });
+    await auditTx(tx, { actorId: actor.id, action: "lead.delete_permanent", entity: "Lead", entityId: id, metadata: { classification: cur.classification, status: cur.status, createdAt: cur.createdAt.toISOString() } });
+  });
+  return { deleted: true as const, id };
 }
 
 /** Used by bulk operations to decide per-action permission. */

@@ -6,6 +6,16 @@ import { genericEmail } from "./layout";
 
 export const MAX_ATTEMPTS = 5;
 
+/** Only these provider failures can plausibly succeed later. Auth, sender, recipient and validation errors never auto-retry. */
+export const TRANSIENT_CODES: ReadonlySet<string> = new Set(["NETWORK", "TIMEOUT", "RATE_LIMITED", "PROVIDER_ERROR"]);
+/** Controlled backoff: delay before retry n (n = attempts already made): 1 min, 5 min, 30 min, 2 h. */
+export const RETRY_BACKOFF_MS = [60_000, 5 * 60_000, 30 * 60_000, 2 * 60 * 60_000] as const;
+export function nextRetryAt(attemptsMade: number, code: string, now = new Date()): Date | null {
+  if (!TRANSIENT_CODES.has(code) || attemptsMade >= MAX_ATTEMPTS) return null;
+  const delay = RETRY_BACKOFF_MS[Math.min(attemptsMade - 1, RETRY_BACKOFF_MS.length - 1)];
+  return new Date(now.getTime() + delay);
+}
+
 export interface DeliverInput {
   templateKey: string; to: string; subject: string; html: string; text: string; replyTo?: string | null;
   entityType?: string; entityId?: string;
@@ -14,6 +24,8 @@ export interface DeliverInput {
   /** Which on/off switch governs this email. `null` = always attempted (tests, system mail). Ignored for manual retries. */
   toggle?: "internal" | "visitor" | null;
   manual?: boolean;
+  /** Set by the retry worker itself so a failure schedules the next backoff step only through nextRetryAt. */
+  noAutoRetry?: boolean;
   /** Admin "Send test email": allowed while delivery is still switched off, as long as a key and From address exist. */
   testMode?: boolean;
   /** Existing row to update (manual retry) instead of creating a new one. */
@@ -61,12 +73,14 @@ export async function deliver(input: DeliverInput): Promise<DeliverResult> {
     }
     const skip = skipReason(input, cfg);
     if (skip) {
-      return result(await prisma.emailDelivery.update({ where: { id: row.id }, data: { status: "SKIPPED", errorCode: skip, errorMessage: SAFE_ERROR[skip] } }));
+      return result(await prisma.emailDelivery.update({ where: { id: row.id }, data: { status: "SKIPPED", errorCode: skip, errorMessage: SAFE_ERROR[skip], nextRetryAt: null } }));
     }
     const sent = await sendEmail({ to: input.to, subject: input.subject, html: input.html, text: input.text, replyTo: input.replyTo, tags: [{ name: "template", value: input.templateKey }] }, cfg);
     return result(await prisma.emailDelivery.update({
       where: { id: row.id },
-      data: sent.ok ? { status: "SENT", sentAt: new Date(), providerMessageId: sent.messageId, errorCode: null, errorMessage: null } : { status: "FAILED", errorCode: sent.code, errorMessage: sent.message },
+      data: sent.ok
+        ? { status: "SENT", sentAt: new Date(), providerMessageId: sent.messageId, errorCode: null, errorMessage: null, nextRetryAt: null }
+        : { status: "FAILED", errorCode: sent.code, errorMessage: sent.message, nextRetryAt: input.noAutoRetry ? null : nextRetryAt(row.attempts, sent.code) },
     }));
   } catch (e) {
     console.error("[email] delivery bookkeeping failed:", e instanceof Error ? e.message : "unknown");

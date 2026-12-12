@@ -81,7 +81,7 @@ async function dataFor(entityType: string, entityId: string): Promise<LeadMailDa
 
 /** Deliveries for one lead (used by the lead detail panel). */
 export const deliveriesForLead = (leadId: string) => prisma.emailDelivery.findMany({ where: { entityType: "Lead", entityId: leadId }, orderBy: { createdAt: "desc" }, take: 20, select: safeSelect });
-export const safeSelect = { id: true, templateKey: true, provider: true, recipient: true, subject: true, entityType: true, entityId: true, status: true, errorCode: true, errorMessage: true, attempts: true, createdAt: true, sentAt: true } as const;
+export const safeSelect = { id: true, templateKey: true, provider: true, recipient: true, subject: true, entityType: true, entityId: true, status: true, errorCode: true, errorMessage: true, attempts: true, createdAt: true, sentAt: true, deliveredAt: true, nextRetryAt: true } as const;
 
 /** Manual retry of a FAILED or SKIPPED lead email: re-rendered from the stored lead with the current template + settings. Bounded by MAX_ATTEMPTS. */
 export async function retryDelivery(actor: Actor, id: string) {
@@ -114,4 +114,38 @@ export async function renderPreview(key: string, subject: string, body: string, 
   const cfg = await getEmailConfig();
   const m = key === "lead_internal" ? await buildInternal(sample, { type: "Lead", id: "preview" }, cfg, { subject, body }) : await buildVisitor(sample, cfg, { subject, body });
   return { subject: m.subject, text: m.text, html: m.html };
+}
+
+/**
+ * Automatic retry worker (called every minute by the scheduler tick). Retries only transient provider failures whose backoff has elapsed.
+ * Each row is claimed atomically (nextRetryAt cleared in a conditional UPDATE) so concurrent runs never send twice, and the
+ * lead's dedupe key means the same logical email can never be sent twice. TEST/SPAM/archived leads and removed leads are never retried.
+ */
+export async function processEmailRetries(now = new Date(), limit = 20) {
+  const due = await prisma.emailDelivery.findMany({
+    where: { status: "FAILED", nextRetryAt: { lte: now }, attempts: { lt: MAX_ATTEMPTS }, templateKey: { in: ["lead_internal", "lead_confirmation"] } },
+    orderBy: { nextRetryAt: "asc" }, take: limit,
+  });
+  const out = { retried: 0, sent: 0, failed: 0, dropped: 0 };
+  for (const row of due) {
+    const claimed = await prisma.emailDelivery.updateMany({ where: { id: row.id, status: "FAILED", nextRetryAt: { lte: now } }, data: { nextRetryAt: null } });
+    if (claimed.count !== 1) continue;
+    try {
+      if (!row.entityType || !row.entityId) { out.dropped++; continue; }
+      if (row.entityType === "Lead") {
+        const lead = await prisma.lead.findUnique({ where: { id: row.entityId }, select: { classification: true, archivedAt: true } });
+        if (!lead || lead.classification !== "GENUINE" || lead.archivedAt) { out.dropped++; continue; }
+      }
+      const data = await dataFor(row.entityType, row.entityId);
+      if (!data) { out.dropped++; continue; }
+      const cfg = await getEmailConfig();
+      const entity = { type: row.entityType as MailEntity["type"], id: row.entityId };
+      const m = row.templateKey === "lead_internal" ? await buildInternal(data, entity, cfg) : await buildVisitor(data, cfg);
+      const r = await deliver({ templateKey: row.templateKey, to: m.to, subject: m.subject, html: m.html, text: m.text, replyTo: m.replyTo, entityType: row.entityType, entityId: row.entityId, existingId: row.id, manual: false, toggle: row.templateKey === "lead_internal" ? "internal" : "visitor" });
+      out.retried++; if (r.status === "SENT") out.sent++; else out.failed++;
+    } catch (e) {
+      console.error("[email] retry failed:", e instanceof Error ? e.message : "unknown");
+    }
+  }
+  return out;
 }

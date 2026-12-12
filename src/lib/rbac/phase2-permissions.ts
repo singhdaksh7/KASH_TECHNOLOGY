@@ -13,6 +13,8 @@ export const PHASE2_PERMISSIONS: Record<string, string> = {
   "media.folders": "Manage media folders and move assets",
   "media.force_delete": "Delete media that is still in use",
   "leads.assign": "Assign leads to team members",
+  "leads.archive": "Archive and restore leads, and mark them as test or spam",
+  "leads.delete": "Permanently delete archived leads (cannot be undone)",
   "leads.manage_followup": "Set lead follow-up dates",
   "tasks.view": "View own tasks",
   "tasks.manage": "Create, edit and delete any task",
@@ -34,12 +36,12 @@ const everything = PHASE2_KEYS;
 /** Grants are ADDED to existing roles (never removed). SUPER_ADMIN always receives everything. */
 export const PHASE2_ROLE_GRANTS: Record<string, string[]> = {
   SUPER_ADMIN: everything,
-  ADMINISTRATOR: everything,
+  ADMINISTRATOR: everything.filter((k) => k !== "leads.delete"),
   SEO_MANAGER: ["templates.view", "global_blocks.view", "content.submit_review", "content.review", "seo.audit", "notifications.view", "tasks.view", "search.use"],
   CONTENT_EDITOR: ["templates.view", "global_blocks.view", "content.submit_review", "media.folders", "notifications.view", "tasks.view", "search.use", "showcase.view", "showcase.manage"],
   MARKETING_MANAGER: [
     "templates.view", "global_blocks.view", "content.submit_review", "content.review", "content.approve", "content.schedule", "media.folders",
-    "leads.assign", "leads.manage_followup", "tasks.view", "tasks.manage", "notifications.view", "email_templates.view", "import_export.use", "search.use", "showcase.view", "showcase.manage",
+    "leads.assign", "leads.archive", "leads.manage_followup", "tasks.view", "tasks.manage", "notifications.view", "email_templates.view", "import_export.use", "search.use", "showcase.view", "showcase.manage",
   ],
   VIEWER: ["templates.view", "global_blocks.view", "notifications.view", "search.use", "showcase.view"],
 };

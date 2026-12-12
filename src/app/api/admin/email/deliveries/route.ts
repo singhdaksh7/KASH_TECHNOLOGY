@@ -9,7 +9,7 @@ import { safeSelect } from "@/lib/email/lead-mail";
 export const GET = admin(null, async ({ request, session }) => {
   assertCan(actorFromSession(session), "email_logs.view");
   const u = new URL(request.url);
-  const status = z.enum(["QUEUED", "SENT", "FAILED", "SKIPPED"]).safeParse(u.searchParams.get("status") ?? undefined);
+  const status = z.enum(["QUEUED", "SENT", "FAILED", "SKIPPED", "DELIVERED", "BOUNCED"]).safeParse(u.searchParams.get("status") ?? undefined);
   const limit = Math.min(Math.max(Number(u.searchParams.get("limit")) || 100, 1), 200);
   const rows = await prisma.emailDelivery.findMany({ where: status.success ? { status: status.data } : {}, orderBy: { createdAt: "desc" }, take: limit, select: safeSelect });
   const leadIds = [...new Set(rows.filter((r) => r.entityType === "Lead" && r.entityId).map((r) => r.entityId as string))];

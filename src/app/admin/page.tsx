@@ -60,7 +60,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   const inReviewPages = pages.filter((p) => p.status === "In_Review").length;
-  const newLeads = leads.filter((l) => l.status === "NEW").length;
+  const newLeads = leads.filter((l) => l.status === "NEW" && (l.classification ?? "GENUINE") === "GENUINE").length;
   const criticalSeo = seoIssues.filter((i) => i.severity === "high" || i.severity === "critical").length;
   const pendingTasks = tasks.filter((t) => t.status !== "DONE" && t.status !== "CANCELLED").length;
 

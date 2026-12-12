@@ -2,14 +2,9 @@ import React from "react";
 import { Metadata } from "next";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
 import { SITE_CONFIG } from "@/lib/constants";
+import { legalMetadata } from "@/lib/seo/legal";
 
-export const metadata: Metadata = {
-  title: { absolute: `Terms of Service | ${SITE_CONFIG.companyName}` },
-  description: "Read the Terms of Service governing the use of KASH Technology's portfolio, demos, and project inquiry tools.",
-  alternates: {
-    canonical: "/terms",
-  },
-};
+export const metadata: Metadata = legalMetadata("/terms", "Terms of Service", "Read the Terms of Service governing the use of KASH Technology's portfolio, demos, and project inquiry tools.");
 
 export default function TermsPage() {
   return (
